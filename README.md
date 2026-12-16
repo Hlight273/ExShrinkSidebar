@@ -34,13 +34,13 @@ msbuild ExShrinkSidebar.sln /restore /p:Configuration=Debug
 
 ## 打包与发布
 
-**本地发布**需要 PowerShell 7、.NET 8 SDK，以及装有 .NET 桌面开发组件的 Visual Studio 或 Build Tools。在仓库根目录运行：
+**本地发布**支持 Windows PowerShell 5.1 和 PowerShell 7，需要 .NET 8 SDK，以及装有 .NET 桌面开发组件的 Visual Studio 或 Build Tools。可以在资源管理器中右键点击 `scripts/Publish-Windows.ps1`，选择「使用 PowerShell 运行」。也可以在仓库根目录的 PowerShell 中执行以下命令。
 
 ```powershell
-pwsh -NoProfile -File ./scripts/Publish-Windows.ps1
+./scripts/Publish-Windows.ps1
 ```
 
-成功后自动打开 `dist/windows-x64/`，其中有单文件 `ExShrinkSidebar.exe` 和分发用的 `ExShrinkSidebar-Windows.zip`。追加 `-NoOpen` 可跳过打开目录。
+成功后自动打开 `dist/windows-x64/`，其中有单文件 `ExShrinkSidebar.exe` 和分发用的 `ExShrinkSidebar-Windows.zip`。本地控制台会保留打包结果，按 Enter 后退出脚本。自动化调用可追加 `-NoOpen`，跳过打开目录和等待输入。如果运行失败，可在 `%TEMP%` 中按修改时间查找最新的 `ExShrinkSidebar-Publish-*.log`。
 
 **GitHub 发布**可推送 `v` 开头的标签，或到 **Actions → Build and Release WPF App → Run workflow** 选择分支并填写标签。已有标签按其对应提交构建，新标签在打包成功后指向本次构建的提交。完成后从 **Releases** 下载 ZIP。
 
