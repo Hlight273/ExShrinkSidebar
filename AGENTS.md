@@ -113,7 +113,7 @@ msbuild ExShrinkSidebar.sln /restore /t:Publish `
   /p:IncludeAllContentForSelfExtract=true
 ```
 
-GitHub Actions 的发布目录为 `bin/Release/net8.0-windows/win-x64/publish/`，打包文件为 `artifacts/ExShrinkSidebar-Windows.zip`。`Properties/PublishProfiles/FolderProfile.pubxml` 当前指定的目录另有一层 `win-x64/`；使用发布配置文件时应检查实际输出，不能混用两种路径。不要随意更改发布属性，尤其是 `PublishSingleFile`、`SelfContained` 和原生库自解压选项；相关修改必须同时验证发布产物。
+本地和 GitHub Actions 共用 `scripts/Publish-Windows.ps1`，分发用的 EXE 和 ZIP 输出到 `dist/windows-x64/`。直接运行上面的 MSBuild 发布命令或使用 Visual Studio 文件夹发布时，输出到 `dist/visual-studio/windows-x64/`。修改 `PublishSingleFile`、`SelfContained` 或原生库自解压选项时，必须同时验证发布产物。
 
 ## OpenSpec 主规格维护
 

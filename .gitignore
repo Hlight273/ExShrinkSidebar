@@ -51,6 +51,7 @@ packages/
 *.nupkg
 
 # 发布配置
+/dist/
 app.publish/
 publish/
 publish.ps1

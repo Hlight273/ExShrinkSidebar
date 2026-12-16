@@ -32,6 +32,18 @@ msbuild ExShrinkSidebar.sln /restore /p:Configuration=Debug
 5. 点击侧边栏末尾的脚本编辑入口，打开配置编辑器。
 6. 在编辑器中调整根配置顺序、子动作和额外参数后保存，Dock 随根配置顺序更新。
 
+## 打包与发布
+
+**本地发布**需要 PowerShell 7、.NET 8 SDK，以及装有 .NET 桌面开发组件的 Visual Studio 或 Build Tools。在仓库根目录运行：
+
+```powershell
+pwsh -NoProfile -File ./scripts/Publish-Windows.ps1
+```
+
+成功后自动打开 `dist/windows-x64/`，其中有单文件 `ExShrinkSidebar.exe` 和分发用的 `ExShrinkSidebar-Windows.zip`。追加 `-NoOpen` 可跳过打开目录。
+
+**GitHub 发布**可推送 `v` 开头的标签，或到 **Actions → Build and Release WPF App → Run workflow** 选择分支并填写标签。已有标签按其对应提交构建，新标签在打包成功后指向本次构建的提交。完成后从 **Releases** 下载 ZIP。
+
 ## 相关文档
 
 - [AI 上下文与编码工作流](./docs/AIContextAndCodingWorkflow.md)
