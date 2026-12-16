@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -175,11 +175,16 @@ public class DockManager
         window.Height = logicalSize.Y;
     }
 
-    private void ScheduleWpfBoundsSync(double left, double top)
+    private void ScheduleWpfBoundsSync()
     {
         window.Dispatcher.BeginInvoke(
             DispatcherPriority.Render,
-            new Action(() => SyncWpfBoundsFromNative(left, top)));
+            new Action(() =>
+            {
+                if (hwnd == IntPtr.Zero) return;
+                var current = GetWindowBounds();
+                SyncWpfBoundsFromNative(current.Left, current.Top);
+            }));
     }
 
     private void EnsureCachedSize()
@@ -247,9 +252,38 @@ public class DockManager
 
         // 2. 使用 Win32 API 瞬间定位，避免 WPF 布局延迟
         ApplyNativePosition(newLeft, newTop, cachedWidth, cachedHeight);
-        ScheduleWpfBoundsSync(newLeft, newTop);
+        ScheduleWpfBoundsSync();
 
         Debug.WriteLine("Edge w h:"+ cachedWidth + " " + cachedHeight);
+    }
+
+    /// <summary>仅调整沿边长度与越界坐标，保留垂直于边缘的显隐动画和目标。</summary>
+    public void ResizeForButtons(int count)
+    {
+        var screen = ScreenHelper.GetBounds(DockState.CurrentScreenIndex);
+        var bounds = GetWindowBounds();
+        // 与容量公式共用每项 88 DIP 及三个预留位置，空方案仍能容纳编辑和停靠控件。
+        var scale = CurrentScreenScale;
+        var length = (Math.Max(5, count) + 3d) * 88 * scale;
+        var saved = ConfigManager.Instance.Config.dockPlacement;
+        double? offset = saved != null && saved.edge == DockState.CurrentEdge &&
+            saved.device == ScreenHelper.GetScreen(DockState.CurrentScreenIndex).DeviceName
+            ? saved.offsetDip * scale : null;
+        double left = bounds.Left, top = bounds.Top;
+        if (DockState.curDockOrientation == DockOrientation.Horizontal)
+        {
+            cachedWidth = Math.Min(length, screen.Width * 0.9);
+            left = screen.Left + Math.Clamp(offset ?? (screen.Width - cachedWidth) / 2, 0, screen.Width - cachedWidth);
+            animCurrentLeft = animTargetLeft = left;
+        }
+        else
+        {
+            cachedHeight = Math.Min(length, screen.Height * 0.9);
+            top = screen.Top + Math.Clamp(offset ?? (screen.Height - cachedHeight) / 2, 0, screen.Height - cachedHeight);
+            animCurrentTop = animTargetTop = top;
+        }
+        ApplyNativePosition(left, top, cachedWidth, cachedHeight);
+        SyncWpfBoundsFromNative(left, top);
     }
 
     private void OnMouseMove(int x, int y)
@@ -386,7 +420,7 @@ public class DockManager
             ApplyNativePosition(animTargetLeft, animTargetTop, cachedWidth, cachedHeight);
 
             // 动画结束时，将物理像素坐标同步回 WPF 的逻辑坐标。
-            ScheduleWpfBoundsSync(animTargetLeft, animTargetTop);
+            ScheduleWpfBoundsSync();
             visibilityState = visibilityState == DockVisibilityState.AnimatingToShown
                 ? DockVisibilityState.Shown
                 : DockVisibilityState.Hidden;

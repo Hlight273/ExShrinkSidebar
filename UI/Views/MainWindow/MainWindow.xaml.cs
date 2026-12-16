@@ -15,6 +15,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
     public partial class MainWindow : WindowBase
     {
         private DockManager? dockMgr;
+        private static bool _placementRestored;
 
         public MainWindow()
         {
@@ -30,6 +31,11 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
 
         void Init(object sender, RoutedEventArgs e)
         {
+            if (!_placementRestored)
+            {
+                _placementRestored = true;
+                DockState.RestorePlacement(ConfigManager.Instance.Config.dockPlacement);
+            }
             dockMgr = new DockManager(this);
             updateView(null, DockState.Model);
         }
@@ -46,6 +52,14 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
             if (newModel == null)
             {
                 return;
+            }
+
+            // 换屏和换边是主动重定位，清除旧记录，避免切回来又跳到旧位置。
+            if (oldModel != null && (oldModel.edge != newModel.edge || oldModel.screenIndex != newModel.screenIndex))
+            {
+                var manager = ConfigManager.Instance;
+                if (manager.Config.dockPlacement != null)
+                    manager.UpdateAndSave(manager.Config, positionOnly: true);
             }
 
             if (oldModel != null && oldModel.screenIndex != newModel.screenIndex)
@@ -101,6 +115,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
             }
             var orientation = ScreenHelper.getMainLayoutOrientation(DockState.CurrentEdge);
             ButtonPanel.Orientation = InnerPanel.Orientation = orientation;
+            dockMgr?.ResizeForButtons(targetCount);
 
         }
 
@@ -240,11 +255,23 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
 
         private void DragBar_MouseUp(object sender, MouseButtonEventArgs e)
         {
+            if (!isDragging) return;
             isDragging = false;
 
             Mouse.Capture(null);
 
             dockMgr?.Resume();
+
+            // 点击拖动条不应把默认居中变为手动定位，只有沿边移动后才写盘。
+            bool horizontal = DockState.curDockOrientation == DockOrientation.Horizontal;
+            if (Math.Abs(horizontal ? Left - startLeft : Top - startTop) < 0.5) return;
+            var screen = ScreenHelper.GetScreen(DockState.CurrentScreenIndex);
+            var bounds = ScreenBoundsToDip(screen.Bounds);
+            var offset = horizontal ? Left - bounds.Left : Top - bounds.Top;
+            var manager = ConfigManager.Instance;
+            var placement = new DockPlacement(screen.DeviceName, DockState.CurrentEdge, Math.Max(0, offset));
+            if (!manager.UpdateAndSave(manager.Config, positionOnly: true, placement: placement))
+                refreshButtons();
         }
 
         #endregion

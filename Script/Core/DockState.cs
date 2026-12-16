@@ -1,4 +1,4 @@
-﻿using ExShrinkSidebar.Script.Core.Event;
+using ExShrinkSidebar.Script.Core.Event;
 using ExShrinkSidebar.Script.Model;
 using ExShrinkSidebar.Script.Utils;
 using System;
@@ -31,6 +31,16 @@ namespace ExShrinkSidebar.Script.Core
         }
 
         
+
+        /// <summary>首次创建窗口时恢复仍可用的边缘，不向尚未初始化的窗口发送重建事件。</summary>
+        internal static void RestorePlacement(DockPlacement? placement)
+        {
+            if (placement == null || !Enum.IsDefined(placement.edge)) return;
+            int index = Array.FindIndex(Screen.AllScreens, screen => screen.DeviceName == placement.device);
+            if (index < 0 || ScreenHelper.IsEdgeConnected(index, placement.edge)) return;
+            CurrentScreenIndex = index;
+            CurrentEdge = placement.edge;
+        }
 
         public static void SetEdge(DockEdge edge)
         {

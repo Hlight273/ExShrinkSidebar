@@ -36,6 +36,8 @@
 
 MainWindow 决定入口容量、根列表顺序截取及布局；拖动时暂停 DockManager 的鼠标显隐处理，释放后恢复。物理像素与 DIP 不可混用，屏幕变化要核对重建、缩放与边缘可用性。
 
+ResizeForButtons 按至少五个用户按钮和三个预留位计算沿边长度，受屏幕 90% 上限约束。未定位时按最终尺寸居中。松手将显示器设备名、边缘和相对屏幕起点的 DIP 偏移写入全局 dockPlacement；换边或换屏清除。位置提交只使用正式树，方案提交读取最新位置。启动时仅恢复可用的屏幕和边缘。
+
 排查入口：DockState → MainWindow.updateView → DockManager；入口缺失先检查根列表位置、容量与缩放，不应首先怀疑配置丢失。
 
 ## 配置所有权与保存
@@ -44,19 +46,21 @@ MainWindow 决定入口容量、根列表顺序截取及布局；拖动时暂停
 
 编辑器持有 CloneConfig 的工作副本，正式配置仅在 UpdateAndSave 时更新。规范化重建父引用、补集合与参数、兼容旧 script 目标；Parent/IsExpanded 不持久化。新增编辑器节点使用 ReserveNextId，不能用根列表最大 ID 替代全树预留。
 
-当前写入不是事务式：UpdateAndSave 先替换正式对象再写文件，读取异常回退还可能覆盖旧文件。不能在未实现备份或回滚时承诺保存失败不影响状态；改善此行为需要独立变更。
+版本 2 按 profiles 数组顺序保存方案，activeProfileId 引用活动 GUID。所有方案共用节点 ID 空间；复制方案或子树时递归重新编号。旧 buttons 树在内存迁移，首次写入前保留 config.v1.bak。不可读或未知结构进入写保护。UpdateAndSave 将独立快照写入同目录临时文件并刷新，原子替换成功后才发布正式对象和 ON_CONFIG_SAVED。文件系统不支持替换时不降级为覆盖。旧动作持有触发时的树。
 
 ## 编辑器与配置链路
 
 ```text
-AddConfigButton 打开或激活编辑器
+AddConfigButton 或托盘通过 App.OpenEditor 打开或激活唯一编辑器
 → AddConfigPanel.Init / CloneConfig
 → SubConfigView 修改树、名称、类型；NodeReorderSession 处理即时同级落点与排序提交
 → NodeDetailWindow 确认参数写回工作副本
 → 保存：UpdateAndSave → ON_CONFIG_SAVED → MainWindow 刷新
 ```
 
-AddConfigPanel 处理节点删除和拖拽会话；非保存关闭丢弃编辑。Dock 直接按根列表顺序截取容量，旧 dockDisplayOrder 仅兼容保存，不补齐、不排序、不筛选或去重。节点详情的确认仍只写工作副本，不独立持久化。
+方案、节点类型和目录角落共享 EditorControls.xaml 的 EditorDropdown 模板，展开状态由 ComboBox 管理。ProfileManagerWindow 负责列表内命名、复制、删除、搜索与排序。
+
+AddConfigPanel 处理节点删除和拖拽会话；按方案保留选中节点、滚动和展开状态。保存全部草稿后继续编辑；有修改时关闭或托盘退出须先选择保存、放弃或取消。编辑会话存在时托盘只能查看正式方案，关闭后允许立即提交选择。Dock 根据活动方案按钮数调整沿边长度并限位，按根列表顺序截取容量，旧 dockDisplayOrder 仅兼容保存，不补齐、不排序、不筛选或去重。节点详情的确认仍只写工作副本，不独立持久化。
 
 节点拖拽由 AddConfigPanel 管理自动滚动生命周期：定时读取系统指针位置并转换为内容视口坐标，在上下边缘按距离调整滚动速度；离开视口停止位移，结束、取消拖拽或关闭窗口停止定时器。滚动条轨道使用独立透明模板与横纵翻页命令，避免系统按钮悬浮样式干扰编辑器外观。
 
