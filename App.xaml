@@ -4,5 +4,6 @@
              xmlns:local="clr-namespace:ExShrinkSidebar"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
+        <ResourceDictionary Source="UI/Views/EditConfigView/EditorControls.xaml"/>
     </Application.Resources>
 </Application>

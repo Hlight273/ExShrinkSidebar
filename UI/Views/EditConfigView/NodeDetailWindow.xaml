@@ -67,7 +67,7 @@
             </Grid.ColumnDefinitions>
 
             <TextBlock x:Name="CornerLabel" Grid.Column="0" VerticalAlignment="Center" Foreground="White" Text="角落"/>
-            <ComboBox x:Name="CornerBox" Grid.Column="1" Margin="0,0,8,0"/>
+            <ComboBox x:Name="CornerBox" Style="{StaticResource EditorDropdown}" Grid.Column="1" Margin="0,0,8,0"/>
             <TextBlock x:Name="WidthLabel" Grid.Column="2" VerticalAlignment="Center" Foreground="White" Text="宽"/>
             <TextBox x:Name="WidthBox" Grid.Column="3" Margin="0,0,8,0" Background="#333" Foreground="White" BorderThickness="0" Padding="8,6"/>
             <TextBlock x:Name="HeightLabel" Grid.Column="4" VerticalAlignment="Center" Foreground="White" Text="高"/>
