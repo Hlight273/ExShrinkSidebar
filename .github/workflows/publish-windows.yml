@@ -3,80 +3,142 @@ name: Build and Release WPF App
 on:
   push:
     tags:
-      - "v*" 
+      - 'v*'
   workflow_dispatch:
     inputs:
       tag:
-        description: '手动指定发布的版本号 (例如 v1.0.2)'
+        description: '要发布的版本标签，例如 v1.0.2'
         required: true
-        default: 'v1.0.2'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: windows-latest
-    
-    # 添加写入权限，解决 403 错误
-    permissions:
-      contents: write
+    defaults:
+      run:
+        shell: pwsh
 
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
+      # 手动重发旧标签时，也使用触发工作流所在版本的发布脚本。
+      - name: Checkout release tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: release-tooling
+          persist-credentials: false
 
-      # 设置 .NET SDK
+      - name: Resolve release commit
+        id: release
+        working-directory: release-tooling
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          RELEASE_EVENT: ${{ github.event_name }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $tagRef = "refs/tags/$env:RELEASE_TAG"
+          git check-ref-format $tagRef
+          if ($LASTEXITCODE -ne 0 -or -not $env:RELEASE_TAG.StartsWith('v', [StringComparison]::Ordinal)) {
+            throw 'Enter a valid Git tag starting with v, for example v1.0.2.'
+          }
+
+          $remoteRefs = @(git ls-remote --refs origin $tagRef)
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not look up $tagRef on origin."
+          }
+          $tagExists = $remoteRefs | Where-Object { ($_ -creplace '^[0-9a-f]+\s+', '') -ceq $tagRef }
+          $commitRef = 'HEAD'
+          if ($tagExists) {
+            git fetch --no-tags origin $tagRef
+            if ($LASTEXITCODE -ne 0) {
+              throw "Could not fetch $tagRef."
+            }
+            $commitRef = 'FETCH_HEAD'
+          } elseif ($env:RELEASE_EVENT -eq 'push') {
+            throw "$tagRef disappeared before the build."
+          }
+
+          # 解引用附注标签，后续检出、创建标签和校验都使用提交 SHA。
+          $buildCommit = git rev-parse "$commitRef^{commit}"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not resolve $commitRef to a commit."
+          }
+          if ($env:RELEASE_EVENT -eq 'push' -and $buildCommit -cne (git rev-parse HEAD)) {
+            throw "$tagRef moved after the workflow was triggered."
+          }
+
+          "tag=$env:RELEASE_TAG" >> $env:GITHUB_OUTPUT
+          "commit=$buildCommit" >> $env:GITHUB_OUTPUT
+          "create_tag=$(-not $tagExists)" >> $env:GITHUB_OUTPUT
+          Write-Host "Building $env:RELEASE_TAG from $buildCommit"
+
+      - name: Checkout source to publish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.commit }}
+          path: source
+          persist-credentials: false
+
       - name: Set up .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 8.0.x
 
-      # 设置 MSBuild
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
 
-      # 还原依赖
-      - name: Restore dependencies
-        run: dotnet restore ExShrinkSidebar.sln
-
-      # 使用 MSBuild 发布
-      - name: Publish single-file EXE
+      - name: Package Windows release
+        id: package
         run: |
-          msbuild ExShrinkSidebar.sln `
-            /p:Configuration=Release `
-            /p:RuntimeIdentifier=win-x64 `
-            /p:SelfContained=true `
-            /p:PublishSingleFile=true `
-            /p:PublishTrimmed=false `
-            /p:IncludeNativeLibrariesForSelfExtract=true `
-            /p:IncludeAllContentForSelfExtract=true `
-            /t:Publish
-
-      - name: Zip published output
-        run: |
-          $publishDir = Join-Path $(Get-Location) "bin/Release/net8.0-windows/win-x64/publish"
-          $zipPath = Join-Path $(Get-Location) "artifacts/ExShrinkSidebar-Windows.zip"
-          if (-Not (Test-Path (Split-Path $zipPath))) {
-            New-Item -ItemType Directory -Path (Split-Path $zipPath) | Out-Null
-          }
-          if (Test-Path $zipPath) {
-            Remove-Item $zipPath
-          }
-          Compress-Archive -Path "$publishDir/*" -DestinationPath $zipPath -Force
+          $zip = & ./release-tooling/scripts/Publish-Windows.ps1 -RepoRoot ./source -NoOpen
+          "zip=$($zip.FullName)" >> $env:GITHUB_OUTPUT
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ExShrinkSidebar-Windows
-          path: artifacts/ExShrinkSidebar-Windows.zip
+          path: ${{ steps.package.outputs.zip }}
+          if-no-files-found: error
+          compression-level: 0
 
-      - name: Release to GitHub
-        uses: softprops/action-gh-release@v1
-        # 当是标签触发 或 手动触发时执行
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+      - name: Verify or create release tag
+        working-directory: release-tooling
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          BUILD_COMMIT: ${{ steps.release.outputs.commit }}
+          CREATE_TAG: ${{ steps.release.outputs.create_tag }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $tagRef = "refs/tags/$env:RELEASE_TAG"
+          if ($env:CREATE_TAG -eq 'true') {
+            # 先创建精确指向构建提交的引用，避免 Release API 按默认分支建标签。
+            gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" -f "ref=$tagRef" -f "sha=$env:BUILD_COMMIT" | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+              Write-Warning "Could not create $tagRef. Checking whether it already points to the build commit."
+            }
+          }
+
+          git fetch --no-tags origin $tagRef
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not fetch $tagRef before publishing."
+          }
+          $tagCommit = git rev-parse 'FETCH_HEAD^{commit}'
+          if ($LASTEXITCODE -ne 0 -or $tagCommit -cne $env:BUILD_COMMIT) {
+            throw "$tagRef does not match the build commit $env:BUILD_COMMIT."
+          }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
-          # 手动触发时使用输入的版本号，标签触发时使用标签名
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
-          files: artifacts/ExShrinkSidebar-Windows.zip
+          tag_name: ${{ steps.release.outputs.tag }}
+          target_commitish: ${{ steps.release.outputs.commit }}
+          files: ${{ steps.package.outputs.zip }}
+          fail_on_unmatched_files: true
           draft: false
           prerelease: false
