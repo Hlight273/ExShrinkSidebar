@@ -5,6 +5,54 @@ namespace ExShrinkSidebar.Script.Localization
 {
     public static class UiTextCatalog
     {
+        /// <summary>方案界面：默认方案</summary>
+        public const string ProfileDefault = "Ui_ProfileDefault";
+        /// <summary>方案界面：新方案</summary>
+        public const string ProfileNew = "Ui_ProfileNew";
+        /// <summary>方案界面：复制方案</summary>
+        public const string ProfileCopy = "Ui_ProfileCopy";
+        /// <summary>方案界面：副本</summary>
+        public const string ProfileSuffix = "Ui_ProfileSuffix";
+        /// <summary>方案界面：重命名</summary>
+        public const string ProfileRename = "Ui_ProfileRename";
+        /// <summary>方案界面：删除方案</summary>
+        public const string ProfileDelete = "Ui_ProfileDelete";
+        /// <summary>方案界面：管理方案</summary>
+        public const string ProfileManage = "Ui_ProfileManage";
+        /// <summary>方案界面：切换方案</summary>
+        public const string ProfileSwitch = "Ui_ProfileSwitch";
+        /// <summary>方案界面：当前方案</summary>
+        public const string ProfileCurrent = "Ui_ProfileCurrent";
+        /// <summary>方案界面：使用中</summary>
+        public const string ProfileActive = "Ui_ProfileActive";
+        /// <summary>方案界面：搜索方案</summary>
+        public const string ProfileSearch = "Ui_ProfileSearch";
+        /// <summary>方案界面：更多操作</summary>
+        public const string ProfileMore = "Ui_ProfileMore";
+        /// <summary>方案界面：保存</summary>
+        public const string ProfileSave = "Ui_ProfileSave";
+        /// <summary>方案界面：不保存</summary>
+        public const string ProfileDiscard = "Ui_ProfileDiscard";
+        /// <summary>方案界面：取消</summary>
+        public const string ProfileCancel = "Ui_ProfileCancel";
+        /// <summary>方案界面：确定</summary>
+        public const string ProfileOk = "Ui_ProfileOk";
+        /// <summary>方案界面：存在未保存的方案修改，是否保存？</summary>
+        public const string ProfilePrompt = "Ui_ProfilePrompt";
+        /// <summary>方案界面：确定删除方案“{0}”吗？</summary>
+        public const string ProfileRemove = "Ui_ProfileRemove";
+        /// <summary>方案界面：请输入不重复的名称（1 至 32 个字符）。</summary>
+        public const string ProfileInvalid = "Ui_ProfileInvalid";
+        /// <summary>方案界面：复制到方案</summary>
+        public const string ProfileCopyTo = "Ui_ProfileCopyTo";
+        /// <summary>方案界面：已复制到“{0}”</summary>
+        public const string ProfileCopied = "Ui_ProfileCopied";
+        /// <summary>方案界面：配置不可读、已损坏或版本不受支持。已禁止写入，请修复配置后重启。</summary>
+        public const string ProfileProtected = "Ui_ProfileProtected";
+        /// <summary>方案界面：保存失败，配置未更新。</summary>
+        public const string ProfileSaveFailed = "Ui_ProfileSaveFailed";
+        /// <summary>方案界面：已保存</summary>
+        public const string ProfileSaved = "Ui_ProfileSaved";
         public const string ConfigEditorTitle = "Ui_ConfigEditorTitle";
         public const string NewConfigName = "Ui_NewConfigName";
         public const string NewStepName = "Ui_NewStepName";

@@ -6,6 +6,33 @@ namespace ExShrinkSidebar.Script.Model
 {
     public class AppConfig
     {
+        /// <summary>多方案配置使用版本 2。</summary>
+        public int version { get; set; } = 2;
+        /// <summary>正式配置表示生效项，工作副本表示待提交的选择。</summary>
+        public Guid activeProfileId { get; set; }
+        /// <summary>按用户指定顺序存储的全部方案。</summary>
+        public List<ConfigProfile> profiles { get; set; } = [];
+
+        /// <summary>所有方案共用的手动停靠位置；空值表示默认居中。</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public DockPlacement? dockPlacement { get; set; }
+
+        /// <summary>规范化后必有且仅有一个活动方案。</summary>
+        [JsonIgnore]
+        public ConfigProfile Active => profiles.First(p => p.id == activeProfileId);
+    }
+
+    /// <summary>使用显示器设备名和逻辑坐标，避免显示器枚举顺序或缩放变化造成偏移。</summary>
+    public sealed record DockPlacement(string device, DockEdge edge, double offsetDip);
+
+    /// <summary>具有稳定标识和独立动作树的配置方案。</summary>
+    public sealed class ConfigProfile
+    {
+        /// <summary>重命名和重排时保持不变的标识。</summary>
+        public Guid id { get; set; } = Guid.NewGuid();
+        /// <summary>去除首尾空白后唯一的显示名。</summary>
+        public string name { get; set; } = string.Empty;
+        /// <summary>根节点顺序决定此方案的展示顺序。</summary>
         public List<ButtonConfig> buttons { get; set; } = new List<ButtonConfig>();
     }
 
@@ -26,7 +53,7 @@ namespace ExShrinkSidebar.Script.Model
         [JsonIgnore]
         public bool useChainLogic { get => configType == ExConfigType.Combine; }
         [JsonIgnore]
-        public ButtonConfig Parent { get; set; }
+        public ButtonConfig? Parent { get; set; }
         [JsonIgnore]
         public bool IsExpanded { get; set; } = true;
     }

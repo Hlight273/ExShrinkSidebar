@@ -46,6 +46,22 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         public SubConfigView()
         {
             InitializeComponent();
+            Loaded += (_, _) =>
+            {
+                if (Window.GetWindow(this) is AddConfigPanel editor)
+                    editor.SelectNode(_cfg, NodeBorder, true);
+            };
+            NodeBorder.PreviewMouseDown += (_, _) =>
+            {
+                if (Window.GetWindow(this) is AddConfigPanel editor)
+                    editor.SelectNode(_cfg, NodeBorder, false);
+            };
+            NodeBorder.MouseRightButtonUp += (_, e) =>
+            {
+                if (Window.GetWindow(this) is not AddConfigPanel editor) return;
+                editor.OpenCopyMenu(_cfg, NodeBorder);
+                e.Handled = true;
+            };
             TypeComboBox.ItemsSource = Enum.GetValues(typeof(ExConfigType));
             ConfigNameLabelText.Text = UiTextCatalog.Get(UiTextCatalog.ConfigNameLabel);
             FunctionLabelText.Text = UiTextCatalog.Get(UiTextCatalog.FunctionLabel);

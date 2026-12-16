@@ -322,6 +322,222 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 使用中 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileActive {
+            get {
+                return ResourceManager.GetString("Ui_ProfileActive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 取消 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileCancel {
+            get {
+                return ResourceManager.GetString("Ui_ProfileCancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已复制到“{0}” 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileCopied {
+            get {
+                return ResourceManager.GetString("Ui_ProfileCopied", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 复制方案 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileCopy {
+            get {
+                return ResourceManager.GetString("Ui_ProfileCopy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 复制到方案 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileCopyTo {
+            get {
+                return ResourceManager.GetString("Ui_ProfileCopyTo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 当前方案 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileCurrent {
+            get {
+                return ResourceManager.GetString("Ui_ProfileCurrent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 默认方案 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileDefault {
+            get {
+                return ResourceManager.GetString("Ui_ProfileDefault", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 删除方案 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileDelete {
+            get {
+                return ResourceManager.GetString("Ui_ProfileDelete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 不保存 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileDiscard {
+            get {
+                return ResourceManager.GetString("Ui_ProfileDiscard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请输入不重复的名称（1 至 32 个字符）。 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileInvalid {
+            get {
+                return ResourceManager.GetString("Ui_ProfileInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 管理方案 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileManage {
+            get {
+                return ResourceManager.GetString("Ui_ProfileManage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 更多操作 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileMore {
+            get {
+                return ResourceManager.GetString("Ui_ProfileMore", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 新方案 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileNew {
+            get {
+                return ResourceManager.GetString("Ui_ProfileNew", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 确定 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileOk {
+            get {
+                return ResourceManager.GetString("Ui_ProfileOk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 存在未保存的方案修改，是否保存？ 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfilePrompt {
+            get {
+                return ResourceManager.GetString("Ui_ProfilePrompt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 配置不可读、已损坏或版本不受支持。已禁止写入，请修复配置后重启。 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileProtected {
+            get {
+                return ResourceManager.GetString("Ui_ProfileProtected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 确定删除方案“{0}”吗？ 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileRemove {
+            get {
+                return ResourceManager.GetString("Ui_ProfileRemove", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 重命名 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileRename {
+            get {
+                return ResourceManager.GetString("Ui_ProfileRename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 保存 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileSave {
+            get {
+                return ResourceManager.GetString("Ui_ProfileSave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已保存 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileSaved {
+            get {
+                return ResourceManager.GetString("Ui_ProfileSaved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 保存失败，配置未更新。 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileSaveFailed {
+            get {
+                return ResourceManager.GetString("Ui_ProfileSaveFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 搜索方案 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileSearch {
+            get {
+                return ResourceManager.GetString("Ui_ProfileSearch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 副本 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileSuffix {
+            get {
+                return ResourceManager.GetString("Ui_ProfileSuffix", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 切换方案 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfileSwitch {
+            get {
+                return ResourceManager.GetString("Ui_ProfileSwitch", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 保存并关闭 的本地化字符串。
         /// </summary>
         public static string Ui_SaveAndClose {

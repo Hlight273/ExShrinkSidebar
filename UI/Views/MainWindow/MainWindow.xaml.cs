@@ -68,9 +68,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
         void refreshButtons()
         {
             var config = ConfigManager.Instance.Config;
-            if (config?.buttons == null) return;
-
-            var visibleButtons = GetVisibleDockButtons(config.buttons);
+            var visibleButtons = GetVisibleDockButtons(config.Active.buttons);
 
             int currentCount = ButtonPanel.Children.Count;
             int targetCount = visibleButtons.Count;

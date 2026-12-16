@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -10,7 +10,6 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
 {
     public partial class AddConfigButton : System.Windows.Controls.UserControl
     {
-        private AddConfigPanel _configPanelInstance = null;
 
         public AddConfigButton()
         {
@@ -22,18 +21,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
 
         private void OnClick(object sender, MouseButtonEventArgs e)
         {
-            if (_configPanelInstance != null && _configPanelInstance.IsLoaded)
-            {
-                _configPanelInstance.Activate();
-                return;
-            }
-
-            _configPanelInstance = new AddConfigPanel();
-            
-            _configPanelInstance.Closed += (s, args) => _configPanelInstance = null;
-            _configPanelInstance.Init();
-
-            _configPanelInstance.Show();
+            ((App)System.Windows.Application.Current).OpenEditor();
         }
 
         private void OnHover(object sender, System.Windows.Input.MouseEventArgs e)

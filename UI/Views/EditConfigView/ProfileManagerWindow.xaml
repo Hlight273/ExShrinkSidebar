@@ -1,0 +1,141 @@
+<Window x:Class="ExShrinkSidebar.UI.Views.EditConfigView.ProfileManagerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="540" Height="480" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Foreground="#E8EDF5" UseLayoutRounding="True"
+        PreviewKeyDown="OnKey">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#B6C5D9"/>
+            <Setter Property="MinWidth" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#36547B"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="#263C59"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.32"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ProfileGlyph" TargetType="Path">
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+            <Setter Property="StrokeThickness" Value="1.6"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="#F0F4FA"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Field" Background="#141920" BorderBrush="#384354" BorderThickness="1" CornerRadius="5" Padding="10,0">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="#71A6FF"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Border Background="#1B2029" BorderBrush="#465269" BorderThickness="1" CornerRadius="8" Padding="20,10,20,16">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="44"/><RowDefinition Height="58"/><RowDefinition/><RowDefinition Height="52"/>
+            </Grid.RowDefinitions>
+            <Grid Background="Transparent" MouseLeftButtonDown="MoveWindow">
+                <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button HorizontalAlignment="Right" Click="Finish" ToolTip="{DynamicResource Done}"><Path Style="{StaticResource ProfileGlyph}" Data="{StaticResource CloseGlyph}"/></Button>
+            </Grid>
+            <DockPanel Grid.Row="1" Margin="0,8,0,14">
+                <Button x:Name="Create" DockPanel.Dock="Right" Height="36" Margin="10,0,0,0" Background="#386BC0" Foreground="White" Padding="14,0" Click="StartEdit">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="15" Height="15" Fill="White" OpacityMask="{StaticResource ProfileAddIcon}"/>
+                        <TextBlock Text="{DynamicResource New}" Margin="7,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Grid>
+                    <TextBox x:Name="Search" TextChanged="Filter"/>
+                    <TextBlock x:Name="Hint" Text="{DynamicResource Search}" IsHitTestVisible="False" Foreground="#8EA0B8" Margin="11,0" VerticalAlignment="Center"/>
+                </Grid>
+            </DockPanel>
+            <Border Grid.Row="2" BorderBrush="#333E4D" BorderThickness="1" Background="#202630" CornerRadius="6" Padding="4">
+                <ListBox x:Name="Rows" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="False" HorizontalContentAlignment="Stretch" AllowDrop="True" Drop="DropRow">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Line" Height="48" Background="Transparent" CornerRadius="4">
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Line" Property="Background" Value="#293343"/></Trigger>
+                                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Line" Property="Background" Value="#283D59"/></Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="6,0">
+                                <DockPanel x:Name="Read">
+                                    <Border Background="Transparent" Width="30" Cursor="SizeNS" ToolTip="{DynamicResource Sort}"
+                                            PreviewMouseLeftButtonDown="Grab" PreviewMouseMove="Drag">
+                                        <Path Style="{StaticResource ProfileGlyph}" Data="{StaticResource GripGlyph}" Stroke="#8596B0" StrokeThickness="2.5"/>
+                                    </Border>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding CanEdit}">
+                                        <Button ToolTip="{DynamicResource Rename}" Click="StartEdit" Tag="rename"><Path Style="{StaticResource ProfileGlyph}" Data="{StaticResource EditGlyph}"/></Button>
+                                        <Button ToolTip="{DynamicResource Copy}" Click="StartEdit" Tag="copy"><Path Style="{StaticResource ProfileGlyph}" Data="{StaticResource CopyGlyph}"/></Button>
+                                        <Button ToolTip="{DynamicResource Delete}" Click="Remove" IsEnabled="{Binding CanDelete}">
+                                            <Rectangle Width="15" Height="15" Fill="#DC9B9E" OpacityMask="{StaticResource ProfileDeleteIcon}"/>
+                                        </Button>
+                                    </StackPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Badge}" Margin="10,0,16,0" Foreground="#89D6BE" VerticalAlignment="Center" FontSize="12"/>
+                                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" Foreground="#ECF1F9" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                                <DockPanel x:Name="Write" Visibility="Collapsed">
+                                    <Button DockPanel.Dock="Right" Click="CancelEdit" AutomationProperties.Name="{DynamicResource Cancel}" ToolTip="{DynamicResource Cancel}"><Path Style="{StaticResource ProfileGlyph}" Data="{StaticResource CloseGlyph}"/></Button>
+                                    <Button DockPanel.Dock="Right" Click="Accept" AutomationProperties.Name="{DynamicResource Done}" ToolTip="{DynamicResource Done}" Foreground="#89D6BE"><Path Style="{StaticResource ProfileGlyph}" Data="{StaticResource CheckGlyph}"/></Button>
+                                    <TextBox Height="34" Margin="4,0,8,0" Text="{Binding DraftName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsVisibleChanged="FocusName"/>
+                                </DockPanel>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Editing}" Value="True">
+                                    <Setter TargetName="Read" Property="Visibility" Value="Collapsed"/>
+                                    <Setter TargetName="Write" Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+            <DockPanel Grid.Row="3" Margin="0,16,0,0">
+                <Button DockPanel.Dock="Right" Content="{DynamicResource Done}" Background="#34435A" Foreground="White" MinWidth="84" Height="36" Click="Finish"/>
+                <TextBlock x:Name="Error" Foreground="#FFABA8" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>

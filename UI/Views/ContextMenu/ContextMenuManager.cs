@@ -1,4 +1,4 @@
-﻿using ExShrinkSidebar.Script.Core;
+using ExShrinkSidebar.Script.Core;
 using ExShrinkSidebar.Script.Core.Event;
 using ExShrinkSidebar.Script.Localization;
 using System;
@@ -26,6 +26,37 @@ namespace ExShrinkSidebar.UI.Views.ContextMenu
             //清空旧菜单
             _menu.Items.Clear();
 
+            var app = (App)System.Windows.Application.Current;
+            _menu.Items.Add(UiTextCatalog.Get(UiTextCatalog.ConfigEditorTitle), null, (_, _) => app.OpenEditor());
+            var profiles = new ToolStripMenuItem(UiTextCatalog.Get(UiTextCatalog.ProfileSwitch));
+            profiles.DropDownItems.Add(string.Empty);
+            profiles.DropDownOpening += (_, _) =>
+            {
+                // 点击时再次检查编辑器，避免菜单展开后出现过期选择。
+                profiles.DropDownItems.Clear();
+                var manager = ConfigManager.Instance;
+                foreach (var profile in manager.Config.profiles)
+                {
+                    var id = profile.id;
+                    var item = new ToolStripMenuItem(profile.name.Replace("&", "&&"))
+                    {
+                        Checked = id == manager.Config.activeProfileId,
+                        Enabled = app.Editor == null
+                    };
+                    item.Click += (_, _) => app.Dispatcher.Invoke(() =>
+                    {
+                        if (app.Editor != null || id == manager.Config.activeProfileId ||
+                            !manager.Config.profiles.Any(p => p.id == id)) return;
+                        var draft = manager.CloneConfig(manager.Config);
+                        draft.activeProfileId = id;
+                        manager.UpdateAndSave(draft);
+                    });
+                    profiles.DropDownItems.Add(item);
+                }
+            };
+            _menu.Items.Add(profiles);
+            _menu.Items.Add(new ToolStripSeparator());
+
             //切换语言功能
             var languageMenu = new ToolStripMenuItem(UiTextCatalog.Get(UiTextCatalog.TrayLanguageMenu));
             var zhItem = CreateLanguageMenuItem("zh-CN", UiTextCatalog.Get(UiTextCatalog.LanguageZhCn));
@@ -47,7 +78,11 @@ namespace ExShrinkSidebar.UI.Views.ContextMenu
 
             //退出功能
             var exitItem = new ToolStripMenuItem(UiTextCatalog.Get(UiTextCatalog.TrayExit));
-            exitItem.Click += (s, e) => System.Windows.Application.Current.Shutdown();
+            exitItem.Click += (_, _) =>
+            {
+                app.Editor?.Close();
+                if (app.Editor == null) app.Shutdown();
+            };
             _menu.Items.Add(exitItem);
 
             //设置新菜单

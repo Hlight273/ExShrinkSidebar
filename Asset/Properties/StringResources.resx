@@ -234,4 +234,76 @@
   <data name="Ui_NodeOrdinal" xml:space="preserve">
     <value>第 {0} 项</value>
   </data>
+  <data name="Ui_ProfileDefault" xml:space="preserve">
+    <value>默认方案</value>
+  </data>
+  <data name="Ui_ProfileNew" xml:space="preserve">
+    <value>新方案</value>
+  </data>
+  <data name="Ui_ProfileCopy" xml:space="preserve">
+    <value>复制方案</value>
+  </data>
+  <data name="Ui_ProfileSuffix" xml:space="preserve">
+    <value>副本</value>
+  </data>
+  <data name="Ui_ProfileRename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="Ui_ProfileDelete" xml:space="preserve">
+    <value>删除方案</value>
+  </data>
+  <data name="Ui_ProfileManage" xml:space="preserve">
+    <value>管理方案</value>
+  </data>
+  <data name="Ui_ProfileSwitch" xml:space="preserve">
+    <value>切换方案</value>
+  </data>
+  <data name="Ui_ProfileCurrent" xml:space="preserve">
+    <value>当前方案</value>
+  </data>
+  <data name="Ui_ProfileActive" xml:space="preserve">
+    <value>使用中</value>
+  </data>
+  <data name="Ui_ProfileSearch" xml:space="preserve">
+    <value>搜索方案</value>
+  </data>
+  <data name="Ui_ProfileMore" xml:space="preserve">
+    <value>更多操作</value>
+  </data>
+  <data name="Ui_ProfileSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Ui_ProfileDiscard" xml:space="preserve">
+    <value>不保存</value>
+  </data>
+  <data name="Ui_ProfileCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Ui_ProfileOk" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="Ui_ProfilePrompt" xml:space="preserve">
+    <value>存在未保存的方案修改，是否保存？</value>
+  </data>
+  <data name="Ui_ProfileRemove" xml:space="preserve">
+    <value>确定删除方案“{0}”吗？</value>
+  </data>
+  <data name="Ui_ProfileInvalid" xml:space="preserve">
+    <value>请输入不重复的名称（1 至 32 个字符）。</value>
+  </data>
+  <data name="Ui_ProfileCopyTo" xml:space="preserve">
+    <value>复制到方案</value>
+  </data>
+  <data name="Ui_ProfileCopied" xml:space="preserve">
+    <value>已复制到“{0}”</value>
+  </data>
+  <data name="Ui_ProfileProtected" xml:space="preserve">
+    <value>配置不可读、已损坏或版本不受支持。已禁止写入，请修复配置后重启。</value>
+  </data>
+  <data name="Ui_ProfileSaveFailed" xml:space="preserve">
+    <value>保存失败，配置未更新。</value>
+  </data>
+  <data name="Ui_ProfileSaved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
 </root>

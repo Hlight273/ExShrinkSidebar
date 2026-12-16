@@ -191,6 +191,7 @@
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="52"/>
+                <RowDefinition Height="50"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="64"/>
             </Grid.RowDefinitions>
@@ -216,7 +217,24 @@
                         Margin="0,0,10,0"/>
             </Grid>
 
-            <AdornerDecorator Grid.Row="1">
+            <DockPanel Grid.Row="1" Margin="20,0,20,12">
+                <TextBlock x:Name="ProfileLabel" VerticalAlignment="Center" Foreground="#C7D5E8" Margin="0,0,12,0"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Click="ManageProfiles" Margin="12,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="16" Height="16" Fill="#ACCAF2" OpacityMask="{StaticResource ProfileMoreIcon}" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="ManageLabel" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <ComboBox x:Name="Picker" Height="36" Style="{StaticResource EditorDropdown}" IsTextSearchEnabled="False"
+                          DropDownOpened="OpenPicker" SelectionChanged="ChooseProfile">
+                    <ComboBox.Tag>
+                        <TextBox x:Name="SearchBox" Padding="9,6" Margin="2,2,2,6" BorderBrush="#40516A"
+                                 Foreground="White" CaretBrush="White" Background="#161B23" TextChanged="FilterProfiles"/>
+                    </ComboBox.Tag>
+                </ComboBox>
+            </DockPanel>
+
+            <AdornerDecorator Grid.Row="2">
                 <ScrollViewer x:Name="TreeScrollViewer"
                               AllowDrop="True"
                               PreviewDragOver="TreeScrollViewer_PreviewDragOver"
@@ -229,7 +247,9 @@
                 </ScrollViewer>
             </AdornerDecorator>
 
-            <Border Grid.Row="2" Background="#1B2029" BorderBrush="#2E3847" BorderThickness="0,1,0,0" CornerRadius="0,0,10,10">
+            <Border Grid.Row="3" Background="#1B2029" BorderBrush="#2E3847" BorderThickness="0,1,0,0" CornerRadius="0,0,10,10">
+            <Grid>
+            <TextBlock x:Name="Notice" Margin="20,0,320,0" TextTrimming="CharacterEllipsis" Foreground="#9BC8FA" VerticalAlignment="Center"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0">
                 <Button x:Name="AddRootBtn"
                         Content="&#x6DFB;&#x52A0;&#x6839;&#x8282;&#x70B9;"
@@ -242,9 +262,10 @@
                         Click="OnConfirmClick"
                         Style="{StaticResource FlatButtonStyle}"/>
             </StackPanel>
+            </Grid>
             </Border>
 
-            <primitives:Thumb Grid.RowSpan="3"
+            <primitives:Thumb Grid.RowSpan="4"
                               Panel.ZIndex="10"
                               HorizontalAlignment="Left"
                               VerticalAlignment="Top"
@@ -265,7 +286,7 @@
                 </primitives:Thumb.Template>
             </primitives:Thumb>
 
-            <primitives:Thumb Grid.RowSpan="3"
+            <primitives:Thumb Grid.RowSpan="4"
                               Panel.ZIndex="10"
                               HorizontalAlignment="Right"
                               VerticalAlignment="Top"
@@ -286,7 +307,7 @@
                 </primitives:Thumb.Template>
             </primitives:Thumb>
 
-            <primitives:Thumb Grid.RowSpan="3"
+            <primitives:Thumb Grid.RowSpan="4"
                               Panel.ZIndex="10"
                               HorizontalAlignment="Left"
                               VerticalAlignment="Bottom"
@@ -307,7 +328,7 @@
                 </primitives:Thumb.Template>
             </primitives:Thumb>
 
-            <primitives:Thumb Grid.RowSpan="3"
+            <primitives:Thumb Grid.RowSpan="4"
                               Panel.ZIndex="10"
                               HorizontalAlignment="Right"
                               VerticalAlignment="Bottom"

@@ -41,14 +41,16 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             EVENT.on<LanguageChangedEventArg>(EventIds.ON_LANGUAGE_CHANGED, OnLanguageChanged);
         }
 
+        /// <summary>打开全部方案的独立工作副本。</summary>
         public void Init()
         {
             TitleText.Text = UiTextCatalog.Get(UiTextCatalog.ConfigEditorTitle);
             AddRootBtn.ToolTip = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
             AddRootBtn.Content = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
-            ConfirmBtn.Content = UiTextCatalog.Get(UiTextCatalog.SaveAndClose);
-            _workingConfig = ConfigManager.Instance.CloneConfig();
-            _rootList = _workingConfig.buttons;
+            ConfirmBtn.Content = UiTextCatalog.Get(UiTextCatalog.ProfileSave);
+            _workingConfig = ConfigManager.Instance.CloneConfig(ConfigManager.Instance.Config);
+            _rootList = _workingConfig.Active.buttons;
+            EVENT.on<ConfigNodeEventArg>(EventIds.ON_CONFIG_NODE_UPDATED, OnNodeChanged);
             RenderTree();
         }
 
@@ -66,6 +68,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private void RenderTree()
         {
+            RefreshProfileBar();
+            _highlight = null;
             TreeContainer.Children.Clear();
             if (_rootList == null)
             {
@@ -250,6 +254,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             }
             e.Effects = System.Windows.DragDropEffects.Move;
             _reorderSession?.Commit(_dragNode.Parent == null ? _rootList : _dragNode.Parent.logicChain);
+            RefreshProfileBar();
         }
 
         /// <summary>
@@ -301,9 +306,11 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private void OnConfirmClick(object sender, RoutedEventArgs e)
         {
-            ConfigManager.Instance.UpdateAndSave(_workingConfig);
-            EVENT.emit(EventIds.ON_CONFIG_SAVED, this, new ConfigSavedEventArg());
-            Close();
+            if (ConfigManager.Instance.UpdateAndSave(_workingConfig))
+            {
+                RefreshProfileBar();
+                Notice.Text = UiTextCatalog.Get(UiTextCatalog.ProfileSaved);
+            }
         }
 
         private void OnDragMove(object sender, MouseButtonEventArgs e)
@@ -374,7 +381,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             TitleText.Text = UiTextCatalog.Get(UiTextCatalog.ConfigEditorTitle);
             AddRootBtn.ToolTip = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
             AddRootBtn.Content = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
-            ConfirmBtn.Content = UiTextCatalog.Get(UiTextCatalog.SaveAndClose);
+            ConfirmBtn.Content = UiTextCatalog.Get(UiTextCatalog.ProfileSave);
             RenderTree();
         }
 
@@ -391,6 +398,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
                 _dragAdorner = null;
             }
             base.OnClosed(e);
+            EVENT.off<ConfigNodeEventArg>(EventIds.ON_CONFIG_NODE_UPDATED, OnNodeChanged);
             EVENT.off<ConfigNodeEventArg>(EventIds.ON_CONFIG_NODE_DELETE_REQUEST, OnNodeDeleteRequest);
             EVENT.off<LanguageChangedEventArg>(EventIds.ON_LANGUAGE_CHANGED, OnLanguageChanged);
         }

@@ -234,4 +234,76 @@
   <data name="Ui_NodeOrdinal" xml:space="preserve">
     <value>Item {0}</value>
   </data>
+  <data name="Ui_ProfileDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Ui_ProfileNew" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="Ui_ProfileCopy" xml:space="preserve">
+    <value>Duplicate profile</value>
+  </data>
+  <data name="Ui_ProfileSuffix" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Ui_ProfileRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Ui_ProfileDelete" xml:space="preserve">
+    <value>Delete profile</value>
+  </data>
+  <data name="Ui_ProfileManage" xml:space="preserve">
+    <value>Manage profiles</value>
+  </data>
+  <data name="Ui_ProfileSwitch" xml:space="preserve">
+    <value>Switch profile</value>
+  </data>
+  <data name="Ui_ProfileCurrent" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Ui_ProfileActive" xml:space="preserve">
+    <value>In use</value>
+  </data>
+  <data name="Ui_ProfileSearch" xml:space="preserve">
+    <value>Search profiles</value>
+  </data>
+  <data name="Ui_ProfileMore" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="Ui_ProfileSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Ui_ProfileDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Ui_ProfileCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Ui_ProfileOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Ui_ProfilePrompt" xml:space="preserve">
+    <value>Save changes to your profiles?</value>
+  </data>
+  <data name="Ui_ProfileRemove" xml:space="preserve">
+    <value>Delete profile “{0}”?</value>
+  </data>
+  <data name="Ui_ProfileInvalid" xml:space="preserve">
+    <value>Enter a unique name (1 to 32 characters).</value>
+  </data>
+  <data name="Ui_ProfileCopyTo" xml:space="preserve">
+    <value>Copy to profile</value>
+  </data>
+  <data name="Ui_ProfileCopied" xml:space="preserve">
+    <value>Copied to “{0}”</value>
+  </data>
+  <data name="Ui_ProfileProtected" xml:space="preserve">
+    <value>Unreadable, damaged or unsupported configuration. Saving is disabled. Repair the file and restart.</value>
+  </data>
+  <data name="Ui_ProfileSaveFailed" xml:space="preserve">
+    <value>Save failed. Configuration was not updated.</value>
+  </data>
+  <data name="Ui_ProfileSaved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
 </root>
