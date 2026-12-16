@@ -7,18 +7,18 @@
 ## Requirements
 
 ### Requirement: 用户配置位置与首次初始化
-系统 SHALL 在 `%APPDATA%/ExShrinkBar/Config/config.json` 读写缩进 JSON；首次无文件时生成并保存一个 ID 为 1 的 Notepad 根节点。
+系统 SHALL 在 `%APPDATA%/ExShrinkBar/Config/config.json` 读写缩进 JSON。仅首次无文件时初始化并启用一套本地化默认方案，含 ID 为 1 的 Notepad 根节点。
 
 #### Scenario: 首次启动
-- **WHEN** 用户配置文件不存在且目录可写
-- **THEN** 创建必要目录和默认配置文件，并将默认节点加载到内存。
+- **WHEN** 配置文件不存在且目录可写
+- **THEN** 创建必要目录及版本 2 文件，并加载默认方案。
 
 ### Requirement: 配置树序列化
-系统 SHALL 持久化根列表 `buttons` 和节点的 `id`、`name`、`icon`、`dockDisplayOrder`、`configType`、`logicChain`、`arg`；`Parent`、`IsExpanded`、`useChainLogic` 不写入 JSON。`dockDisplayOrder` 仅保留为旧配置兼容字段，不参与任何展示或排序行为。动作枚举数值保持 Combine=0、OpenFolder=1、Execute=2、Notepad=3。
+系统 SHALL 保存 `version: 2`、`activeProfileId` 与按自定义顺序排列的 `profiles`。每套方案含稳定 GUID `id`、`name`、独立 `buttons`。节点保留 `id`、`name`、`icon`、`dockDisplayOrder`、`configType`、`logicChain`、`arg`；`Parent`、`IsExpanded`、`useChainLogic` 和视图状态不写盘。旧展示序号仅兼容保留，不影响展示或排序。枚举保持 Combine=0、OpenFolder=1、Execute=2、Notepad=3。
 
 #### Scenario: 保存后重新加载
-- **WHEN** 保存具有嵌套 Combine 和动作参数的配置并重新加载
-- **THEN** 保留节点列表顺序和参数，由规范化重建父引用，而不从 JSON 恢复 UI 展开状态。
+- **WHEN** 重命名和重排含嵌套组合的方案，启用另一空方案后保存并重启
+- **THEN** 恢复相同活动 GUID、方案顺序、节点顺序和参数；重建父引用，不从文件恢复展开状态，空方案仍为空。
 
 ### Requirement: 规范化与旧配置兼容
 系统 SHALL 将空根集合、空子集合、空节点参数补齐，将空名称和图标补为空字符串，重建父引用；Combine 默认展开。Execute 的 `arg.path` 为空白且旧 `arg.script` 非空白时 SHALL 将 script 迁入 path。
@@ -32,19 +32,59 @@
 - **THEN** 不补齐或重新赋值该字段，根列表及动作链顺序保持原样。
 
 ### Requirement: 工作副本与编辑器 ID 预留
-系统 SHALL 提供独立的深拷贝配置用于编辑，并通过 `ReserveNextId()` 为编辑器新节点预留大于正式配置整棵树最大 ID 的递增 ID。
+系统 SHALL 深拷贝全部方案供编辑，使用 `ReserveNextId()` 为所有新增及复制的根和后代节点预留跨方案唯一、递增且大于正式配置全树最大值的 ID。
 
 #### Scenario: 连续新增尚未保存的节点
-- **WHEN** 编辑器连续调用 ReserveNextId 创建根或子节点
-- **THEN** 每次返回不同的递增 ID，不与正式配置树中的 ID 冲突。
+- **WHEN** 在多套草稿中交替新增和复制嵌套节点
+- **THEN** 每个新增节点 ID 均不同，不与任何已保存节点或未保存节点冲突。
 
 ### Requirement: 读取异常回退
-系统 SHALL 在配置读取或反序列化抛出异常时回退到空配置，规范化后尝试保存。
+系统 SHALL 对读取失败、损坏 JSON、无法识别的结构及不支持的版本提示异常并保护原件，不得将回退数据自动写回。
 
 #### Scenario: 损坏的 JSON
-- **WHEN** 配置内容不是有效 JSON 且文件可写
-- **THEN** 使用空 buttons 配置并覆盖保存，不自动恢复为首次启动的 Notepad 示例。
+- **WHEN** 文件可写但解析失败
+- **THEN** 提示用户，保持原文件内容不变，不执行首次初始化。
+
+#### Scenario: 更高版本
+- **WHEN** 读取到高于 2 的版本
+- **THEN** 不按旧格式迁移，不以回退配置覆盖原件。
+
+### Requirement: 旧单树配置升级
+系统 SHALL 将旧根 buttons 在内存中迁入唯一且生效的默认方案，保留原树次序与参数，对所有方案执行既有空值、父引用、展开和 script 兼容规范化。首次写新版前在同目录保留旧文件备份 `config.v1.bak`，不重复覆盖。
+
+#### Scenario: 仅加载旧文件
+- **WHEN** 旧树包含空参数和只有 arg.script 的 Execute
+- **THEN** 补齐参数并迁入 arg.path，原文件保持不变。
+
+#### Scenario: 首次写入
+- **WHEN** 迁移后首次保存且尚无备份
+- **THEN** 先备份原始内容再替换，备份失败则中止；以后保存不覆盖备份。
+
+### Requirement: 方案集合修复
+系统 SHALL 在内存补齐空方案列表、空名称及缺失或重复的方案 GUID，按名称规则为重名项追加数字后缀，重新分配冲突节点 ID；无法匹配活动方案时选择首项。
+
+#### Scenario: 空列表
+- **WHEN** 版本 2 的 profiles 为空
+- **THEN** 创建并选中一个默认空白方案，不加入示例按钮。
+
+#### Scenario: 可修复冲突
+- **WHEN** 活动 ID 无效，多个方案存在重名、重复 GUID 或重复节点 ID
+- **THEN** 保留原顺序与动作，修复后名称和标识各自唯一，首项生效。
+
+### Requirement: 原子提交配置
+系统 SHALL 先完整写入同目录临时文件，再原子替换正式文件；成功后才更新正式内存并通知 Dock。
+
+#### Scenario: 写盘失败
+- **WHEN** 编辑器保存或托盘切换时写入或替换失败
+- **THEN** 提示错误，原文件、正式选择与 Dock 不变，不发成功通知，已有编辑草稿可重试。
+
+### Requirement: 持久化全局停靠位置
+系统 SHALL 独立于方案保存可选的显示器、边缘和沿边 DIP 偏移，旧文件无此字段时居中。拖动仅提交正式配置及位置，编辑器保存保留最新位置。
+
+#### Scenario: 拖动与草稿并存
+- **WHEN** 用户编辑未保存的方案时拖动 Dock，再关闭编辑器放弃修改并重启
+- **THEN** 恢复有效的手动位置，不恢复已放弃的草稿，显示器或边缘不可用时回退居中。
 
 ## Known limitations
 
-当前没有损坏文件备份、原子写入或保存失败恢复机制；读取异常的回退可能覆盖原文件。规范化不保证修复重复 ID 或列表中的 null 节点。`AddButton` 的旧快捷接口仅按根列表分配 ID，不应视为编辑器的全树 ID 预留接口。
+包含 `null` 节点的列表不在规范化修复范围内。旧文件备份只保留迁移前内容。

@@ -11,7 +11,7 @@
 - `App.xaml` 使用 `OnExplicitShutdown`；主窗口关闭不等于主动退出应用。
 - `App.xaml.cs` 的 OnStartup 选择初始语言、请求顶部停靠、创建主窗口和托盘并显示窗口。顶部是否可用仍由 DockState 校验。
 - MainWindow Loaded 时创建 DockManager、布局并刷新按钮；显示器改变时 App 重建主窗口。
-- 托盘退出调用 Shutdown；App 释放 NotifyIcon，主窗口 Cleanup 释放 DockManager 的动画、Hook 和相关窗口订阅。
+- 托盘退出先请求关闭编辑器，编辑器关闭后才调用 Shutdown。App 释放 NotifyIcon，主窗口 Cleanup 释放 DockManager 的动画、Hook 和相关窗口订阅。
 
 排查窗口重建时同时检查旧实例清理和新实例订阅，不能仅检查新窗口是否显示。
 
