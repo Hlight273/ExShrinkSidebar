@@ -30,12 +30,13 @@
 | 业务提案、实现、排错、重构、评审、OpenSpec apply | [business-context-router](../.agents/skills/business-context-router/SKILL.md) |
 | 生成提交信息或总结拟提交内容 | [git-commit-message](../.agents/skills/git-commit-message/SKILL.md) |
 | 根因分析、缺陷修复和回归验证 | [bugfix-delivery](../.agents/skills/bugfix-delivery/SKILL.md) |
+| WPF 窗口、控件、资源或交互开发与验收 | [wpf-ui-delivery](../.agents/skills/wpf-ui-delivery/SKILL.md) · [界面指南](WpfUiGuidelines.md) |
 | 结构、依赖和生命周期重构 | [refactor-delivery](../.agents/skills/refactor-delivery/SKILL.md) |
 | 工作区或指定补丁评审 | [git-diff-review](../.agents/skills/git-diff-review/SKILL.md) |
 
 使用前说明名称和用途。当前任务已读取且未变化的上下文不重复读；只涉及文字修正或提交信息的任务无需强制完整业务路由。
 
-业务路由完成后，按任务进入缺陷修复、重构或差异评审 skill。修复需有根因证据，重构需有行为基线，评审默认只报告可操作问题。三个技能均沿用 AGENTS.md 的验证分层与授权范围，不自动创建测试产物或执行 Git 提交。
+业务路由完成后，按任务进入缺陷修复、重构或差异评审 skill。修复需有根因证据，重构需有行为基线，评审默认只报告可操作问题。涉及 WPF 界面时同时按界面交付技能检查。各技能均沿用 AGENTS.md 的验证分层与授权范围，不自动创建测试产物或执行 Git 提交。
 
 ## 从需求到交付
 

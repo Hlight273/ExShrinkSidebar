@@ -15,6 +15,7 @@
 | 业务提案、实现、排错、重构、评审及 OpenSpec apply | [business-context-router](.agents/skills/business-context-router/SKILL.md) |
 | 生成中文 Git 提交信息 | [git-commit-message](.agents/skills/git-commit-message/SKILL.md) |
 | 定位并修复已有缺陷或回归 | [bugfix-delivery](.agents/skills/bugfix-delivery/SKILL.md) |
+| 新增、修改、修复或验收 WPF 界面与控件 | [wpf-ui-delivery](.agents/skills/wpf-ui-delivery/SKILL.md) |
 | 保持行为基线的结构重构 | [refactor-delivery](.agents/skills/refactor-delivery/SKILL.md) |
 | 审查 Git 差异或指定补丁 | [git-diff-review](.agents/skills/git-diff-review/SKILL.md) |
 
@@ -149,6 +150,14 @@ msbuild ExShrinkSidebar.sln /restore /t:Publish `
 - `DockManager` 和 `DockState` 共同维护靠边、滑入滑出及屏幕位置。修改停靠行为时同时检查四个边缘、横纵布局、DPI 坐标转换以及拖拽暂停/恢复逻辑。
 - 现有编辑器包含一定量 code-behind；小范围 UI 交互可沿用此模式，跨视图状态或可复用状态应优先放入对应 ViewModel/核心模块，避免把业务规则堆进 XAML code-behind。
 - WPF 资源的 Build Action 和运行时文件的 CopyToOutputDirectory 都在 `.csproj` 中显式声明。新增图标时，按其使用方式选择 `Resource` 或 `Content`，并验证发布目录中需要的运行时文件仍存在。
+
+### WPF 界面交付
+
+- 先查现有控件与样式；复杂布局用 XAML，复用与验收标准见 [WPF 界面指南](docs/WpfUiGuidelines.md)。
+- 功能图标使用资源，不用文本符号代替；模板内显式指定关键绘制样式或属性。
+- 表单优先绑定草稿；业务初始化和提交不得依赖控件引用、焦点或可见性事件。
+- 用户操作失败必须给出可见、可处理的反馈；不要静默丢弃输入。
+- 实际操作每个新增或改动的交互入口；发布相关问题须从发布目录复验。未实测时标明缺口，不得宣称已验收或已验证修复。
 
 ### 本地化与文本编码
 
