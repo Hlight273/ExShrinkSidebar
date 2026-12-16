@@ -32,7 +32,7 @@ openspec validate --all --strict --no-interactive
 ## 边界
 
 - `config.yaml` 提供项目上下文与产物规则；根目录 `AGENTS.md` 提供持久协作入口。
-- `changes/` 当前没有待实施变更；新增提案时创建对应子目录。
+- `changes/` 保存待实施变更；使用 `openspec list` 查看当前活动提案。
 - 初始化采用 `--tools none`，流程可直接通过 CLI 使用，不依赖未生成的 `/opsx:*` 快捷命令。
 - 已知限制不代表待实现承诺，改善这些行为需另建变更。
 
