@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using ExShrinkSidebar.Script.Core.Event;
 using ExShrinkSidebar.Script.Localization;
 using ExShrinkSidebar.UI.Views.EditConfigView;
@@ -24,15 +23,6 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
             ((App)System.Windows.Application.Current).OpenEditor();
         }
 
-        private void OnHover(object sender, System.Windows.Input.MouseEventArgs e)
-        {
-            RootBorder.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(60, 255, 255, 255));
-        }
-
-        private void OnLeave(object sender, System.Windows.Input.MouseEventArgs e)
-        {
-            RootBorder.Background = System.Windows.Media.Brushes.Transparent;
-        }
 
         private void OnLanguageChanged(object sender, LanguageChangedEventArg e)
         {

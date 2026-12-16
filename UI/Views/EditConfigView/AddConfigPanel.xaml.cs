@@ -78,46 +78,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
             foreach (var cfg in _rootList)
             {
-                var card = new Border
-                {
-                    Margin = new Thickness(0, 0, 0, 14),
-                    Padding = new Thickness(12, 10, 12, 6),
-                    CornerRadius = new CornerRadius(10),
-                    BorderBrush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#344052")),
-                    BorderThickness = new Thickness(1),
-                    Background = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#212731"))
-                };
-
-                var content = new StackPanel();
-                var header = new TextBlock
-                {
-                    Text = UiTextCatalog.Get(UiTextCatalog.RootCardTitle),
-                    Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(135, 163, 201)),
-                    FontSize = 11,
-                    FontWeight = FontWeights.SemiBold,
-                    Margin = new Thickness(4, 0, 0, 3)
-                };
-                var view = new SubConfigView();
-                view.SetData(cfg, 0, null, TreeContainer.Children.Count + 1);
-                // 让卡片标题和内边距也能定位到对应根节点。
-                card.Tag = view;
-                content.Children.Add(header);
-                content.Children.Add(view);
-                // 独立底部区域容纳根配置抓取角，不遮住展开子树或窗口缩放角。
-                var rootHandle = new System.Windows.Controls.Control
-                {
-                    Style = (Style)FindResource("RootDragHandleStyle"),
-                    HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
-                    Margin = new Thickness(0, 4, 0, 0),
-                    ToolTip = UiTextCatalog.Get(UiTextCatalog.DragToReorder)
-                };
-                rootHandle.PreviewMouseLeftButtonDown += view.DragHandle_MouseDown;
-                rootHandle.PreviewMouseMove += view.DragHandle_MouseMove;
-                rootHandle.PreviewMouseLeftButtonUp += view.DragHandle_EndCapture;
-                rootHandle.LostMouseCapture += view.DragHandle_EndCapture;
-                content.Children.Add(rootHandle);
-                card.Child = content;
-                TreeContainer.Children.Add(card);
+                TreeContainer.Children.Add(new RootConfigCard(cfg, TreeContainer.Children.Count + 1));
             }
         }
 
@@ -382,6 +343,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             AddRootBtn.ToolTip = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
             AddRootBtn.Content = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
             ConfirmBtn.Content = UiTextCatalog.Get(UiTextCatalog.ProfileSave);
+            CloseBtn.ToolTip = Asset.Properties.StringResources.Ui_CloseEditor;
             RenderTree();
         }
 

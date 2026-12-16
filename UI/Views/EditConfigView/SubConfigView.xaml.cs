@@ -136,9 +136,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             AddChildBtn.Visibility = isCombine ? Visibility.Visible : Visibility.Collapsed;
             ExpandBtn.Visibility = isCombine ? Visibility.Visible : Visibility.Collapsed;
             ChildrenContainer.Visibility = isCombine && _cfg.IsExpanded ? Visibility.Visible : Visibility.Collapsed;
-            ExpandIconMask.OpacityMask = new ImageBrush(new BitmapImage(new Uri(_cfg.IsExpanded
-                ? "pack://application:,,,/Asset/Resource/Icons/pandown.png"
-                : "pack://application:,,,/Asset/Resource/Icons/panend.png")));
+            ExpandIconMask.OpacityMask = (ImageBrush)FindResource(_cfg.IsExpanded ? "Icon.Expanded" : "Icon.Collapsed");
             MoreParamsBtn.Visibility = NeedsDetailPanel(_cfg.configType) ? Visibility.Visible : Visibility.Collapsed;
         }
 

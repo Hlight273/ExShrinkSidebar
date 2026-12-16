@@ -6,9 +6,7 @@ using ExShrinkSidebar.Script.Core;
 using ExShrinkSidebar.Script.Core.Event;
 using ExShrinkSidebar.Script.Model;
 using static ExShrinkSidebar.Script.Localization.UiTextCatalog;
-using Button = System.Windows.Controls.Button;
 using MenuItem = System.Windows.Controls.MenuItem;
-using Brushes = System.Windows.Media.Brushes;
 
 namespace ExShrinkSidebar.UI.Views.EditConfigView;
 
@@ -143,28 +141,8 @@ public partial class AddConfigPanel
         base.OnClosing(e);
         _workingConfig.dockPlacement = ConfigManager.Instance.Config.dockPlacement;
         if (e.Cancel || JsonSerializer.Serialize(_workingConfig) == JsonSerializer.Serialize(ConfigManager.Instance.Config)) return;
-        var panel = new StackPanel { Margin = new Thickness(22) };
-        var prompt = new Window
-        {
-            Owner = this, Title = Get(ConfigEditorTitle), Content = panel,
-            SizeToContent = SizeToContent.WidthAndHeight, ResizeMode = ResizeMode.NoResize,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(27,32,41))
-        };
-        panel.Children.Add(new TextBlock { Text = Get(ProfilePrompt), Foreground = Brushes.White, Margin = new Thickness(0,0,0,20) });
-        var bar = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-        panel.Children.Add(bar);
-        foreach (var action in new[] { ProfileSave, ProfileDiscard, ProfileCancel })
-        {
-            var button = new Button
-            {
-                Content = Get(action), Margin = new Thickness(4,0,4,0), IsCancel = action == ProfileCancel,
-                Style = (Style)FindResource(action == ProfileSave ? "FlatButtonStyle" : "SecondaryButtonStyle")
-            };
-            if (action != ProfileCancel)
-                button.Click += (_, _) => prompt.DialogResult = action == ProfileDiscard || ConfigManager.Instance.UpdateAndSave(_workingConfig);
-            bar.Children.Add(button);
-        }
-        e.Cancel = prompt.ShowDialog() != true;
+        var prompt = new EditorClosePrompt { Owner = this };
+        e.Cancel = prompt.ShowDialog() != true ||
+            (prompt.SaveRequested && !ConfigManager.Instance.UpdateAndSave(_workingConfig));
     }
 }

@@ -306,4 +306,19 @@
   <data name="Ui_ProfileSaved" xml:space="preserve">
     <value>已保存</value>
   </data>
+  <data name="Ui_CloseEditor" xml:space="preserve">
+    <value>关闭编辑器</value>
+  </data>
+  <data name="Ui_ToggleChildren" xml:space="preserve">
+    <value>展开或折叠子节点</value>
+  </data>
+  <data name="Ui_AddChild" xml:space="preserve">
+    <value>添加子节点</value>
+  </data>
+  <data name="Ui_DeleteNode" xml:space="preserve">
+    <value>删除节点</value>
+  </data>
+  <data name="Ui_NodeParameters" xml:space="preserve">
+    <value>编辑节点参数</value>
+  </data>
 </root>

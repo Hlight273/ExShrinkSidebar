@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ImageBrush x:Key="ProfileAddIcon" ImageSource="/Asset/Resource/Icons/add.png"/>
+    <ImageBrush x:Key="ProfileMoreIcon" ImageSource="/Asset/Resource/Icons/more.png"/>
+    <ImageBrush x:Key="ProfileDeleteIcon" ImageSource="/Asset/Resource/Icons/delete.png"/>
+    <Geometry x:Key="EditGlyph">M3,13 L3,17 7,17 17,7 13,3 Z M11,5 L15,9</Geometry>
+    <Geometry x:Key="CopyGlyph">M6,6 H17 V17 H6 Z M3,13 H2 V2 H13 V3</Geometry>
+    <Geometry x:Key="CloseGlyph">M4,4 L16,16 M16,4 L4,16</Geometry>
+    <Geometry x:Key="CheckGlyph">M2,10 L8,16 18,4</Geometry>
+    <Geometry x:Key="GripGlyph">M7,5 h0.1 M13,5 h0.1 M7,10 h0.1 M13,10 h0.1 M7,15 h0.1 M13,15 h0.1</Geometry>
+
+    <Style x:Key="Icon.Stroke" TargetType="Path">
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+        <Setter Property="StrokeThickness" Value="1.6"/>
+        <Setter Property="StrokeLineJoin" Value="Round"/>
+        <Setter Property="StrokeStartLineCap" Value="Round"/>
+        <Setter Property="StrokeEndLineCap" Value="Round"/>
+    </Style>
+    <ImageBrush x:Key="Icon.Expanded" ImageSource="/Asset/Resource/Icons/pandown.png" Stretch="Uniform"/>
+    <ImageBrush x:Key="Icon.Collapsed" ImageSource="/Asset/Resource/Icons/panend.png" Stretch="Uniform"/>
+</ResourceDictionary>

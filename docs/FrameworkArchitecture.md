@@ -58,7 +58,9 @@ AddConfigButton 或托盘通过 App.OpenEditor 打开或激活唯一编辑器
 → 保存：UpdateAndSave → ON_CONFIG_SAVED → MainWindow 刷新
 ```
 
-方案、节点类型和目录角落共享 EditorControls.xaml 的 EditorDropdown 模板，展开状态由 ComboBox 管理。ProfileManagerWindow 负责列表内命名、复制、删除、搜索与排序。
+方案、节点类型和目录角落共享 UI/Styles/Inputs.xaml 的 EditorDropdown 模板，展开状态由 ComboBox 管理。ProfileManagerWindow 负责列表内命名、复制、删除、搜索与排序。
+
+App.xaml 合并 UI/Styles 下的主题、图标、按钮、输入和滚动条字典。树和方案列表在各自作用域启用滚动条模板。RootConfigCard 的根 Border 是拖拽容器，其 Tag 指向同一张卡片里的节点视图。详情窗口从独立参数草稿提交，EditorClosePrompt 只返回保存选择。
 
 AddConfigPanel 处理节点删除和拖拽会话；按方案保留选中节点、滚动和展开状态。保存全部草稿后继续编辑；有修改时关闭或托盘退出须先选择保存、放弃或取消。编辑会话存在时托盘只能查看正式方案，关闭后允许立即提交选择。Dock 根据活动方案按钮数调整沿边长度并限位，按根列表顺序截取容量，旧 dockDisplayOrder 仅兼容保存，不补齐、不排序、不筛选或去重。节点详情的确认仍只写工作副本，不独立持久化。
 

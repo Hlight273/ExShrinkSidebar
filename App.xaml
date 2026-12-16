@@ -4,6 +4,14 @@
              xmlns:local="clr-namespace:ExShrinkSidebar"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <ResourceDictionary Source="UI/Views/EditConfigView/EditorControls.xaml"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="UI/Styles/Theme.xaml"/>
+                <ResourceDictionary Source="UI/Styles/Icons.xaml"/>
+                <ResourceDictionary Source="UI/Styles/Buttons.xaml"/>
+                <ResourceDictionary Source="UI/Styles/Inputs.xaml"/>
+                <ResourceDictionary Source="UI/Styles/ScrollBars.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -1,11 +1,10 @@
-﻿using ExShrinkSidebar.Script.Core;
+using ExShrinkSidebar.Script.Core;
 using ExShrinkSidebar.Script.Extensions;
 using ExShrinkSidebar.Script.Model;
 using ExShrinkSidebar.Script.Utils;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace ExShrinkSidebar.UI.Views.MainWindow
@@ -32,15 +31,5 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
             BtnCfgLogicRunner.Run(_cfg);
         }
 
-        private void OnHover(object sender, System.Windows.Input.MouseEventArgs e)
-        {
-            RootBorder.Background =
-                new SolidColorBrush(System.Windows.Media.Color.FromArgb(60, 255, 255, 255));
-        }
-
-        private void OnLeave(object sender, System.Windows.Input.MouseEventArgs e)
-        {
-            RootBorder.Background = System.Windows.Media.Brushes.Transparent;
-        }
     }
 }

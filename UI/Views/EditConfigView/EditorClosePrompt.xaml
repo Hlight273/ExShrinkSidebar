@@ -1,0 +1,14 @@
+<Window x:Class="ExShrinkSidebar.UI.Views.EditConfigView.EditorClosePrompt"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        SizeToContent="WidthAndHeight" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource Brush.Surface}" FontFamily="{StaticResource Font.Editor}">
+    <StackPanel Margin="22">
+        <TextBlock x:Name="Question" Foreground="White" Margin="0,0,0,20"/>
+        <StackPanel Orientation="Horizontal">
+            <Button x:Name="Save" Style="{StaticResource Button.Primary}" Margin="4,0" Click="Choose"/>
+            <Button x:Name="Discard" Style="{StaticResource Button.Secondary}" Margin="4,0" Click="Choose"/>
+            <Button x:Name="Cancel" Style="{StaticResource Button.Secondary}" Margin="4,0" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

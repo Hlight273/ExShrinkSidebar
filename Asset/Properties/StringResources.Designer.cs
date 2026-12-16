@@ -106,11 +106,29 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 添加子节点 的本地化字符串。
+        /// </summary>
+        public static string Ui_AddChild {
+            get {
+                return ResourceManager.GetString("Ui_AddChild", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 新增根配置 的本地化字符串。
         /// </summary>
         public static string Ui_AddRootTooltip {
             get {
                 return ResourceManager.GetString("Ui_AddRootTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 关闭编辑器 的本地化字符串。
+        /// </summary>
+        public static string Ui_CloseEditor {
+            get {
+                return ResourceManager.GetString("Ui_CloseEditor", resourceCulture);
             }
         }
 
@@ -129,6 +147,15 @@ namespace ExShrinkSidebar.Asset.Properties {
         public static string Ui_ConfigNameLabel {
             get {
                 return ResourceManager.GetString("Ui_ConfigNameLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 删除节点 的本地化字符串。
+        /// </summary>
+        public static string Ui_DeleteNode {
+            get {
+                return ResourceManager.GetString("Ui_DeleteNode", resourceCulture);
             }
         }
 
@@ -318,6 +345,15 @@ namespace ExShrinkSidebar.Asset.Properties {
         public static string Ui_NodeOrdinal {
             get {
                 return ResourceManager.GetString("Ui_NodeOrdinal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 编辑节点参数 的本地化字符串。
+        /// </summary>
+        public static string Ui_NodeParameters {
+            get {
+                return ResourceManager.GetString("Ui_NodeParameters", resourceCulture);
             }
         }
 
@@ -615,6 +651,15 @@ namespace ExShrinkSidebar.Asset.Properties {
         public static string Ui_SummarySteps {
             get {
                 return ResourceManager.GetString("Ui_SummarySteps", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 展开或折叠子节点 的本地化字符串。
+        /// </summary>
+        public static string Ui_ToggleChildren {
+            get {
+                return ResourceManager.GetString("Ui_ToggleChildren", resourceCulture);
             }
         }
 
