@@ -36,6 +36,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         public AddConfigPanel()
         {
             InitializeComponent();
+            DarkTheme.IsChecked = ThemeManager.Current == ThemeManager.Dark;
+            LightTheme.IsChecked = ThemeManager.Current == ThemeManager.Light;
             _dragScrollTimer.Tick += OnDragScrollTick;
             EVENT.on<ConfigNodeEventArg>(EventIds.ON_CONFIG_NODE_DELETE_REQUEST, OnNodeDeleteRequest);
             EVENT.on<LanguageChangedEventArg>(EventIds.ON_LANGUAGE_CHANGED, OnLanguageChanged);
@@ -274,6 +276,14 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             }
         }
 
+        /// <summary>以实际生效的主题恢复选中项，写入失败不触碰配置草稿。</summary>
+        private void OnThemeClick(object sender, RoutedEventArgs e)
+        {
+            ThemeManager.Switch(sender == LightTheme ? ThemeManager.Light : ThemeManager.Dark);
+            DarkTheme.IsChecked = ThemeManager.Current == ThemeManager.Dark;
+            LightTheme.IsChecked = ThemeManager.Current == ThemeManager.Light;
+        }
+
         private void OnDragMove(object sender, MouseButtonEventArgs e)
         {
             if (e.LeftButton == MouseButtonState.Pressed)
@@ -339,6 +349,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private void OnLanguageChanged(object sender, LanguageChangedEventArg e)
         {
+            DarkTheme.ToolTip = UiTextCatalog.Get("Ui_ThemeDark");
+            LightTheme.ToolTip = UiTextCatalog.Get("Ui_ThemeLight");
             TitleText.Text = UiTextCatalog.Get(UiTextCatalog.ConfigEditorTitle);
             AddRootBtn.ToolTip = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
             AddRootBtn.Content = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);

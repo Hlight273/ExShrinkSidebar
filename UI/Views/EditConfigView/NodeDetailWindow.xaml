@@ -6,7 +6,7 @@
         Width="690"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="{StaticResource Brush.Surface}" FontFamily="{StaticResource Font.Editor}">
+        Background="{DynamicResource Brush.Surface}" FontFamily="{StaticResource Font.Editor}">
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -20,43 +20,43 @@
 
         <TextBlock x:Name="TitleText"
                    Grid.Row="0"
-                   Foreground="White"
-                   FontSize="16"
-                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource Brush.Text.Strong}"
+                   FontSize="{StaticResource FontSize.DialogTitle}"
+                   FontWeight="{StaticResource FontWeight.Heading}"
                    Margin="0,0,0,12"/>
 
-        <Grid x:Name="PathRow" Grid.Row="1" Margin="0,0,0,10">
+        <Grid x:Name="PathRow" Grid.Row="1" Margin="{StaticResource Margin.RowGap}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="80"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="70"/>
             </Grid.ColumnDefinitions>
 
-            <TextBlock x:Name="PathLabel" Grid.Column="0" VerticalAlignment="Center" Foreground="White" Text=""/>
-            <TextBox x:Name="PathBox" Text="{Binding Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Grid.Column="1" Margin="0,0,8,0" Style="{StaticResource Input.Text}"/>
-            <Button x:Name="BrowseBtn" Style="{StaticResource Button.Secondary}" Padding="6,5" Grid.Column="2" Content="" Click="BrowseBtn_Click"/>
+            <TextBlock x:Name="PathLabel" Grid.Column="0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Strong}" Text=""/>
+            <TextBox x:Name="PathBox" Text="{Binding Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Grid.Column="1" Margin="{StaticResource Margin.ActionGap}" Style="{StaticResource Input.Text}"/>
+            <Button x:Name="BrowseBtn" Style="{StaticResource Button.Secondary}" Padding="{StaticResource Padding.DetailAction}" Grid.Column="2" Content="" Click="BrowseBtn_Click"/>
         </Grid>
 
-        <Grid x:Name="ArgumentsRow" Grid.Row="2" Margin="0,0,0,10" Visibility="Collapsed">
+        <Grid x:Name="ArgumentsRow" Grid.Row="2" Margin="{StaticResource Margin.RowGap}" Visibility="Collapsed">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="80"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <TextBlock x:Name="ArgumentsLabel" Grid.Column="0" VerticalAlignment="Center" Foreground="White" Text="参数"/>
+            <TextBlock x:Name="ArgumentsLabel" Grid.Column="0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Strong}" Text="参数"/>
             <TextBox x:Name="ArgumentsBox" Text="{Binding Arguments, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Grid.Column="1" Style="{StaticResource Input.Text}"/>
         </Grid>
 
         <CheckBox x:Name="EnablePlacementCheckBox" IsChecked="{Binding PlacementEnabled, Mode=TwoWay}"
                   Grid.Row="3"
-                  Margin="0,0,0,10"
-                  Foreground="White"
+                  Margin="{StaticResource Margin.RowGap}"
+                  Foreground="{DynamicResource Brush.Text.Strong}"
                   Content=""
                   Visibility="Collapsed"
                   Checked="EnablePlacementCheckBox_Changed"
                   Unchecked="EnablePlacementCheckBox_Changed"/>
 
-        <Grid x:Name="PlacementRow" Grid.Row="4" Margin="0,0,0,10" Visibility="Collapsed">
+        <Grid x:Name="PlacementRow" Grid.Row="4" Margin="{StaticResource Margin.RowGap}" Visibility="Collapsed">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="80"/>
                 <ColumnDefinition Width="120"/>
@@ -66,23 +66,23 @@
                 <ColumnDefinition Width="80"/>
             </Grid.ColumnDefinitions>
 
-            <TextBlock x:Name="CornerLabel" Grid.Column="0" VerticalAlignment="Center" Foreground="White" Text="角落"/>
-            <ComboBox x:Name="CornerBox" SelectedItem="{Binding Corner, Mode=TwoWay}" Style="{StaticResource EditorDropdown}" Grid.Column="1" Margin="0,0,8,0"/>
-            <TextBlock x:Name="WidthLabel" Grid.Column="2" VerticalAlignment="Center" Foreground="White" Text="宽"/>
-            <TextBox x:Name="WidthBox" Text="{Binding Width, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Grid.Column="3" Margin="0,0,8,0" Style="{StaticResource Input.Text}"/>
-            <TextBlock x:Name="HeightLabel" Grid.Column="4" VerticalAlignment="Center" Foreground="White" Text="高"/>
+            <TextBlock x:Name="CornerLabel" Grid.Column="0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Strong}" Text="角落"/>
+            <ComboBox x:Name="CornerBox" SelectedItem="{Binding Corner, Mode=TwoWay}" Style="{StaticResource EditorDropdown}" Grid.Column="1" Margin="{StaticResource Margin.ActionGap}"/>
+            <TextBlock x:Name="WidthLabel" Grid.Column="2" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Strong}" Text="宽"/>
+            <TextBox x:Name="WidthBox" Text="{Binding Width, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Grid.Column="3" Margin="{StaticResource Margin.ActionGap}" Style="{StaticResource Input.Text}"/>
+            <TextBlock x:Name="HeightLabel" Grid.Column="4" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Strong}" Text="高"/>
             <TextBox x:Name="HeightBox" Text="{Binding Height, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Grid.Column="5" Style="{StaticResource Input.Text}"/>
         </Grid>
 
-        <Border Grid.Row="5" Background="#223D3D40" CornerRadius="6" Padding="12">
+        <Border Grid.Row="5" Background="{DynamicResource Brush.Detail.HintSurface}" CornerRadius="{StaticResource Radius.DetailHint}" Padding="{StaticResource Padding.DetailHint}">
             <TextBlock x:Name="HintText"
-                       Foreground="#FFD0D0D0"
+                       Foreground="{DynamicResource Brush.Detail.HintText}"
                        TextWrapping="Wrap"/>
         </Border>
 
         <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button x:Name="CancelBtn" Style="{StaticResource Button.Secondary}" Padding="6,5" Width="90" Margin="0,0,8,0" Content="取消" Click="CancelBtn_Click"/>
-            <Button x:Name="ConfirmBtn" Style="{StaticResource Button.Primary}" Padding="6,5" Width="90" Content="确定" Click="ConfirmBtn_Click"/>
+            <Button x:Name="CancelBtn" Style="{StaticResource Button.Secondary}" Padding="{StaticResource Padding.DetailAction}" Width="90" Margin="{StaticResource Margin.ActionGap}" Content="取消" Click="CancelBtn_Click"/>
+            <Button x:Name="ConfirmBtn" Style="{StaticResource Button.Primary}" Padding="{StaticResource Padding.DetailAction}" Width="90" Content="确定" Click="ConfirmBtn_Click"/>
         </StackPanel>
     </Grid>
 </Window>

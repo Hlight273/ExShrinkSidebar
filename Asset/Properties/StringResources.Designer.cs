@@ -574,6 +574,15 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 根配置 的本地化字符串。
+        /// </summary>
+        public static string Ui_RootCardTitle {
+            get {
+                return ResourceManager.GetString("Ui_RootCardTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 保存并关闭 的本地化字符串。
         /// </summary>
         public static string Ui_SaveAndClose {
@@ -651,6 +660,42 @@ namespace ExShrinkSidebar.Asset.Properties {
         public static string Ui_SummarySteps {
             get {
                 return ResourceManager.GetString("Ui_SummarySteps", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 深色 的本地化字符串。
+        /// </summary>
+        public static string Ui_ThemeDark {
+            get {
+                return ResourceManager.GetString("Ui_ThemeDark", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 主题未更改。请检查安装资源和配置目录写入权限后重试。 的本地化字符串。
+        /// </summary>
+        public static string Ui_ThemeFailed {
+            get {
+                return ResourceManager.GetString("Ui_ThemeFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 无法加载外观，已使用深色。请在编辑器中重新选择主题。 的本地化字符串。
+        /// </summary>
+        public static string Ui_ThemeFallback {
+            get {
+                return ResourceManager.GetString("Ui_ThemeFallback", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 浅色 的本地化字符串。
+        /// </summary>
+        public static string Ui_ThemeLight {
+            get {
+                return ResourceManager.GetString("Ui_ThemeLight", resourceCulture);
             }
         }
 

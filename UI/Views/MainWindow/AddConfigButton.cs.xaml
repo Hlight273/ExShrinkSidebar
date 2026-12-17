@@ -16,9 +16,9 @@
 
             <TextBlock x:Name="IconText"
                        Text=""
-                       FontSize="12"
+                       FontSize="{StaticResource FontSize.Dock.Add}"
                        TextAlignment="Center"
-                       Foreground="White"
+                       Foreground="{DynamicResource Brush.Text.Strong}"
                        TextWrapping="Wrap"
                        HorizontalAlignment="Center"/>
 

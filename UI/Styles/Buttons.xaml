@@ -2,13 +2,13 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Style x:Key="Button.Primary" TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
         <Setter Property="Padding" Value="{DynamicResource Padding.Action}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Radius.Action}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                 </ControlTemplate>
@@ -23,22 +23,22 @@
         </Style.Triggers>
     </Style>
     <Style x:Key="Button.Secondary" TargetType="Button" BasedOn="{StaticResource Button.Primary}">
-        <Setter Property="Background" Value="#252F3E"/>
-        <Setter Property="BorderBrush" Value="#43536A"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.Action.Secondary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Secondary}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="#C7D5E8"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#334966"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.Action.SecondaryHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="Button.Icon" TargetType="Button">
-        <Setter Property="Foreground" Value="#B6C5D9"/>
-        <Setter Property="Background" Value="#252C37"/>
-        <Setter Property="BorderBrush" Value="#343E4D"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Icon.Action}"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.Action.Icon}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Icon}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="2"/>
+        <Setter Property="Padding" Value="{DynamicResource Padding.Icon}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -46,7 +46,7 @@
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
+                            CornerRadius="{DynamicResource Radius.Icon}"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
@@ -59,7 +59,7 @@
             </Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#314865"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.Action.IconHover}"/>
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.Focus}"/>
             </Trigger>
         </Style.Triggers>
@@ -67,16 +67,16 @@
     <Style x:Key="Button.Delete" TargetType="Button" BasedOn="{StaticResource Button.Icon}">
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#3C5270"/>
-                <Setter Property="BorderBrush" Value="#92B8EB"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.Action.DeleteHover}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.DeleteHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="Button.IconToggle" TargetType="ToggleButton">
-        <Setter Property="Background" Value="#252C37"/>
-        <Setter Property="BorderBrush" Value="#343E4D"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.Action.Icon}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Icon}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="2"/>
+        <Setter Property="Padding" Value="{DynamicResource Padding.Icon}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -84,7 +84,7 @@
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
+                            CornerRadius="{DynamicResource Radius.Icon}"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
@@ -93,17 +93,42 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#314865"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.Action.IconHover}"/>
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.Focus}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="Dock.Tile" TargetType="Border">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="CornerRadius" Value="6"/>
-        <Setter Property="Padding" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Dock.Tile}"/>
+        <Setter Property="Padding" Value="{DynamicResource Padding.Dock.Tile}"/>
         <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#3CFFFFFF"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Brush.Dock.TileHover}"/></Trigger>
         </Style.Triggers>
+    </Style>
+    <Style x:Key="ThemeSegment" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}"/>
+        <Setter Property="Height" Value="{DynamicResource Size.IconButton}"/>
+        <Setter Property="Padding" Value="{DynamicResource Padding.Field}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Segment" Background="{DynamicResource Brush.Action.Secondary}"
+                            CornerRadius="{DynamicResource Radius.Icon}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Segment" Property="Background" Value="{DynamicResource Brush.Action.SecondaryHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Segment" Property="Background" Value="{DynamicResource Brush.Option.Selected}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 </ResourceDictionary>

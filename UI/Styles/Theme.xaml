@@ -1,10 +1,9 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="Brush.Accent" Color="#477AC2"/>
-    <SolidColorBrush x:Key="Brush.AccentHover" Color="#6394DB"/>
-    <SolidColorBrush x:Key="Brush.Surface" Color="#1B2029"/>
-    <SolidColorBrush x:Key="Brush.Focus" Color="#6A9EE8"/>
-    <FontFamily x:Key="Font.Editor">Microsoft YaHei UI</FontFamily>
-    <CornerRadius x:Key="Radius.Field">5</CornerRadius>
-    <Thickness x:Key="Padding.Action">16,9</Thickness>
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Colors.xaml"/>
+        <ResourceDictionary Source="Typography.xaml"/>
+        <ResourceDictionary Source="Spacing.xaml"/>
+        <ResourceDictionary Source="Sizes.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

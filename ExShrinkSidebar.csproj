@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <Resource Include="Asset\Themes\FluentDark.json;Asset\Themes\FluentLight.json" />
+    <Resource Include="docs\ui-preview\assets\Fluent-LICENSE" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <DefaultItemExcludes>$(DefaultItemExcludes);dist\**</DefaultItemExcludes>

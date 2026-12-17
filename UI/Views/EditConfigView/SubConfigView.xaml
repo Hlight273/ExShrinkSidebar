@@ -13,13 +13,13 @@
                 Background="Transparent"
                 BorderBrush="Transparent"
                 BorderThickness="0"
-                Padding="0,9">
+                Padding="{StaticResource Padding.Node}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="34"/>
-                    <ColumnDefinition Width="124"/>
+                    <ColumnDefinition Width="176"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="34"/>
                     <ColumnDefinition Width="34"/>
@@ -28,8 +28,8 @@
 
                 <Border x:Name="IndentPad" Grid.Column="0"/>
 
-                <Control x:Name="ChildDragHandle" Grid.Column="1"
-                         Width="28" Height="32" Margin="0,0,4,0" VerticalAlignment="Top"
+                <Control x:Name="ChildDragHandle" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" Grid.Column="1"
+                         Width="28" Height="{StaticResource Size.Field}" Margin="0,0,4,0" VerticalAlignment="Top"
                          Cursor="SizeAll" Focusable="False"
                          PreviewMouseLeftButtonDown="DragHandle_MouseDown"
                          PreviewMouseMove="DragHandle_MouseMove"
@@ -37,24 +37,15 @@
                          LostMouseCapture="DragHandle_EndCapture">
                     <Control.Template>
                         <ControlTemplate TargetType="Control">
-                            <Border x:Name="GripBackground" Background="Transparent" CornerRadius="4">
-                                <Path x:Name="GripDots" Fill="#AAB8CA" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Path.Data>
-                                        <GeometryGroup>
-                                            <EllipseGeometry Center="2,2" RadiusX="1.2" RadiusY="1.2"/>
-                                            <EllipseGeometry Center="8,2" RadiusX="1.2" RadiusY="1.2"/>
-                                            <EllipseGeometry Center="2,8" RadiusX="1.2" RadiusY="1.2"/>
-                                            <EllipseGeometry Center="8,8" RadiusX="1.2" RadiusY="1.2"/>
-                                            <EllipseGeometry Center="2,14" RadiusX="1.2" RadiusY="1.2"/>
-                                            <EllipseGeometry Center="8,14" RadiusX="1.2" RadiusY="1.2"/>
-                                        </GeometryGroup>
-                                    </Path.Data>
-                                </Path>
+                            <Border x:Name="GripBackground" Background="Transparent" CornerRadius="{StaticResource Radius.NodeGrip}">
+                                <Path x:Name="GripDots" Fill="{DynamicResource Brush.Node.Icon}" Data="{StaticResource GripGlyph}"
+                                      Width="{StaticResource Size.Icon.Stroke}" Height="{StaticResource Size.Icon.Stroke}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="GripBackground" Property="Background" Value="#FF465B78"/>
-                                    <Setter TargetName="GripDots" Property="Fill" Value="White"/>
+                                    <Setter TargetName="GripBackground" Property="Background" Value="{DynamicResource Brush.Action.IconHover}"/>
+                                    <Setter TargetName="GripDots" Property="Fill" Value="{DynamicResource Brush.Accent}"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -65,49 +56,45 @@
                         AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
                               Grid.Column="2"
                               Width="28"
-                              Height="32"
+                              Height="{StaticResource Size.Field}"
                               VerticalAlignment="Top"
                               Visibility="Collapsed"
                               Style="{StaticResource Button.IconToggle}"
                               Click="ExpandBtn_Click">
-                    <Rectangle x:Name="ExpandIconMask" Width="14" Height="14" Fill="#AAB8CA" OpacityMask="{StaticResource Icon.Expanded}"/>
+                    <Rectangle x:Name="ExpandIconMask" Width="{StaticResource Size.Icon.Node}" Height="{StaticResource Size.Icon.Node}" Fill="{DynamicResource Brush.Node.Icon}" OpacityMask="{StaticResource Icon.Expanded}"/>
                 </ToggleButton>
 
                 <ComboBox x:Name="TypeComboBox" Style="{StaticResource EditorDropdown}"
                           Grid.Column="3"
                           Margin="4,0"
                           VerticalAlignment="Top"
-                          FontSize="12"
-                          SelectionChanged="TypeComboBox_SelectionChanged"/>
+                          FontSize="{StaticResource FontSize.Body}"
+                          SelectionChanged="TypeComboBox_SelectionChanged">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
 
                 <StackPanel Grid.Column="4" Margin="4,0,8,0">
                     <DockPanel LastChildFill="True">
-                        <TextBlock x:Name="ConfigNameLabelText" Visibility="Collapsed"
-                                   Margin="0,0,6,0"
-                                   VerticalAlignment="Center"
-                                   Foreground="#8291A6"
-                                   FontSize="11"/>
-                        <Border DockPanel.Dock="Right" Background="#293649" CornerRadius="4"
-                                Margin="8,0,0,0" Padding="7,4" MinWidth="56" VerticalAlignment="Center">
-                            <TextBlock x:Name="OrdinalText" Foreground="#A8C2E6" FontSize="11"
+                        <Border DockPanel.Dock="Right" Background="{DynamicResource Brush.Node.OrdinalSurface}" CornerRadius="{StaticResource Radius.Ordinal}"
+                                Margin="8,0,0,0" Padding="{StaticResource Padding.Ordinal}" MinWidth="56" VerticalAlignment="Center">
+                            <TextBlock x:Name="OrdinalText" Foreground="{DynamicResource Brush.Node.OrdinalText}" FontSize="{StaticResource FontSize.Caption}"
                                        HorizontalAlignment="Center"/>
                         </Border>
-                        <TextBox Style="{StaticResource Input.Text}" x:Name="NameTextBox" AutomationProperties.LabeledBy="{Binding ElementName=ConfigNameLabelText}"
+                        <TextBox Style="{StaticResource Input.Text}" x:Name="NameTextBox"
                                  MinWidth="150"
                                  VerticalAlignment="Center"
                                  TextChanged="NameTextBox_TextChanged"/>
                     </DockPanel>
 
                     <DockPanel LastChildFill="True" Margin="0,8,0,0">
-                        <TextBlock x:Name="FunctionLabelText"
-                                   Margin="0,0,6,0"
+                        <TextBlock x:Name="SummaryText" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                    VerticalAlignment="Center"
-                                   Foreground="#8291A6"
-                                   FontSize="11"/>
-                        <TextBlock x:Name="SummaryText"
-                                   VerticalAlignment="Center"
-                                   Foreground="#A6B1C2"
-                                   FontSize="11"
+                                   Foreground="{DynamicResource Brush.Node.Summary}"
+                                   FontSize="{StaticResource FontSize.Caption}"
                                    TextTrimming="CharacterEllipsis"/>
                     </DockPanel>
                 </StackPanel>
@@ -116,37 +103,37 @@
                         AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
                         Grid.Column="5"
                         Width="28"
-                        Height="32"
+                        Height="{StaticResource Size.Field}"
                         VerticalAlignment="Top"
                         Style="{StaticResource Button.Icon}"
                         Click="MoreParamsBtn_Click">
-                    <Rectangle Width="14" Height="14" Fill="#AAB8CA" OpacityMask="{StaticResource ProfileMoreIcon}"/>
+                    <Rectangle Width="{StaticResource Size.Icon.Node}" Height="{StaticResource Size.Icon.Node}" Fill="{DynamicResource Brush.Node.Icon}" OpacityMask="{StaticResource ProfileMoreIcon}"/>
                 </Button>
 
                 <Button x:Name="AddChildBtn" ToolTip="{x:Static res:StringResources.Ui_AddChild}"
                         AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
                         Grid.Column="6"
                         Width="28"
-                        Height="32"
+                        Height="{StaticResource Size.Field}"
                         VerticalAlignment="Top"
                         Style="{StaticResource Button.Icon}"
                         Click="AddChildBtn_Click">
-                    <Rectangle Width="14" Height="14" Fill="#AAB8CA" OpacityMask="{StaticResource ProfileAddIcon}"/>
+                    <Rectangle Width="{StaticResource Size.Icon.Node}" Height="{StaticResource Size.Icon.Node}" Fill="{DynamicResource Brush.Node.Icon}" OpacityMask="{StaticResource ProfileAddIcon}"/>
                 </Button>
 
                 <Button x:Name="DeleteBtn" ToolTip="{x:Static res:StringResources.Ui_DeleteNode}"
                         AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" Grid.Column="7"
                         Width="28"
-                        Height="32"
+                        Height="{StaticResource Size.Field}"
                         VerticalAlignment="Top"
                         Style="{StaticResource Button.Delete}"
                         Click="DeleteBtn_Click">
-                    <Rectangle Width="14" Height="14" Fill="#AAB8CA" OpacityMask="{StaticResource ProfileDeleteIcon}"/>
+                    <Rectangle Width="{StaticResource Size.Icon.Node}" Height="{StaticResource Size.Icon.Node}" Fill="{DynamicResource Brush.Node.Icon}" OpacityMask="{StaticResource ProfileDeleteIcon}"/>
                 </Button>
             </Grid>
         </Border>
 
-        <Border Grid.Row="1" BorderBrush="#344154" BorderThickness="1,0,0,0" Margin="12,2,0,0"
+        <Border Grid.Row="1" BorderBrush="{DynamicResource Brush.Node.Guide}" BorderThickness="1,0,0,0" Margin="12,2,0,0"
                 Visibility="{Binding Visibility, ElementName=ChildrenContainer}">
             <StackPanel x:Name="ChildrenContainer" Visibility="Collapsed"/>
         </Border>

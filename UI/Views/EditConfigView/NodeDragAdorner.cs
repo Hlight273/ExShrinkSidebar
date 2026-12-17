@@ -5,7 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Point = System.Windows.Point;
 using Size = System.Windows.Size;
-using Color = System.Windows.Media.Color;
+using Brush = System.Windows.Media.Brush;
 using Pen = System.Windows.Media.Pen;
 
 namespace ExShrinkSidebar.UI.Views.EditConfigView
@@ -56,10 +56,10 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             // 将背景、阴影与快照一次性绘制，逐帧只更新位移，避免重建控件和重复截图。
             using (var context = _preview.RenderOpen())
             {
-                context.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(65, 0, 0, 0)), null,
+                context.DrawRoundedRectangle((Brush)row.FindResource("Brush.Drag.Shadow"), null,
                     new Rect(3, 4, size.Width, size.Height), 6, 6);
-                context.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(33, 39, 49)),
-                    new Pen(new SolidColorBrush(Color.FromRgb(106, 158, 232)), 1), new Rect(size), 5, 5);
+                context.DrawRoundedRectangle((Brush)row.FindResource("Brush.Drag.Surface"),
+                    new Pen((Brush)row.FindResource("Brush.Drag.Border"), 1), new Rect(size), 5, 5);
                 context.DrawImage(bitmap, new Rect(size));
             }
             _preview.Opacity = 0.86;
@@ -90,7 +90,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             using var context = _indicator.RenderOpen();
             if (!targetBounds.IsEmpty && targetBounds.Width > 2 && targetBounds.Height > 2)
             {
-                var brush = new SolidColorBrush(Color.FromRgb(130, 174, 240));
+                var brush = (Brush)FindResource("Brush.Drag.Target");
                 // 描边向内收一个像素，不占布局空间，也不会横穿组合的自身行与子树。
                 targetBounds.Inflate(-1, -1);
                 context.DrawRoundedRectangle(null, new Pen(brush, 2), targetBounds, 8, 8);

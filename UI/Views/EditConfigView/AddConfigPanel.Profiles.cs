@@ -72,6 +72,29 @@ public partial class AddConfigPanel
                 ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>搜索框只将焦点交给可见候选，确认后才改变当前方案。</summary>
+    private void NavigateSearch(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (!Picker.IsDropDownOpen || e.Key is not (Key.Up or Key.Down or Key.Enter or Key.Escape)) return;
+
+        e.Handled = true;
+        if (e.Key != Key.Escape)
+        {
+            var matches = Picker.Items.Cast<ComboBoxItem>().Where(item => item.Visibility == Visibility.Visible);
+            var candidate = e.Key == Key.Up ? matches.LastOrDefault() : matches.FirstOrDefault();
+            if (candidate == null) return;
+            if (e.Key != Key.Enter)
+            {
+                candidate.BringIntoView();
+                candidate.Focus();
+                return;
+            }
+            Picker.SelectedItem = candidate;
+        }
+        Picker.IsDropDownOpen = false;
+        Picker.Focus();
+    }
+
     /// <summary>原生下拉框负责收起，选中不同方案才切换树。</summary>
     private void ChooseProfile(object sender, SelectionChangedEventArgs e)
     {
@@ -100,13 +123,16 @@ public partial class AddConfigPanel
         _highlight?.ClearValue(Border.BackgroundProperty);
         _selected[id] = node.id;
         _highlight = row;
-        row.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(44, 61, 84));
+        row.SetResourceReference(Border.BackgroundProperty, "Brush.Node.Selected");
     }
 
     /// <summary>按右键打开时的方案顺序提供其他目标，复制后不跳转。</summary>
     internal void OpenCopyMenu(ButtonConfig node, Border row)
     {
         var menu = new System.Windows.Controls.ContextMenu { PlacementTarget = row };
+        menu.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "Brush.Dropdown.Popup");
+        menu.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "Brush.Dropdown.Text");
+        menu.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "Brush.Dropdown.PopupBorder");
         var copy = new MenuItem { Header = Get(ProfileCopyTo) };
         foreach (var target in _workingConfig.profiles.Where(p => p.id != _workingConfig.activeProfileId))
         {

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:"
+    />
+    <title>ExShrinkSidebar · Fluent Pro</title>
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/preview.css" />
+    <link rel="stylesheet" href="styles/fluent.css" />
+    <script defer src="assets/fluent-icons.js"></script>
+    <script defer src="scripts/fluent.js"></script>
+    <script defer src="scripts/preview.js"></script>
+  </head>
+  <body>
+    <header id="compare"></header>
+    <div id="app"></div>
+    <dialog></dialog>
+    <div id="notice" role="status"></div>
+    <!-- 离线打开时无需请求本地 JSON；新增主题沿用相同语义键，布局尺寸不随配色变化。 -->
+    <script type="application/json" id="palettes">
+      {
+        "version": 1,
+        "themes": [
+          {
+            "id": "dark",
+            "name": "Dark",
+            "scheme": "dark",
+            "colors": {
+              "bg": "#202020",
+              "panel": "#2b2b2b",
+              "field": "#343434",
+              "menu": "#292929",
+              "menuHover": "#333333",
+              "menuSelected": "#233747",
+              "line": "#444444",
+              "text": "#f5f5f5",
+              "muted": "#bec2c7",
+              "accent": "#74c7ff",
+              "ink": "#072a45",
+              "hover": "#393939",
+              "selected": "#273946",
+              "green": "#7cdbad",
+              "error": "#ff9b9b"
+            }
+          },
+          {
+            "id": "light",
+            "name": "Light",
+            "scheme": "light",
+            "colors": {
+              "bg": "#f3f4f6",
+              "panel": "#ffffff",
+              "field": "#fafafa",
+              "menu": "#ffffff",
+              "menuHover": "#f3f5f8",
+              "menuSelected": "#e8f3fc",
+              "line": "#d5d9de",
+              "text": "#1b2027",
+              "muted": "#58616c",
+              "accent": "#0067b6",
+              "ink": "#ffffff",
+              "hover": "#e9edf2",
+              "selected": "#e6f3ff",
+              "green": "#117044",
+              "error": "#b52b35"
+            }
+          }
+        ]
+      }
+    </script>
+  </body>
+</html>

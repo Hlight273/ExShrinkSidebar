@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- 编辑区控件、图标和滚动条尺寸，单位为 DIP。 -->
+    <sys:Double x:Key="Size.Field">36</sys:Double>
+    <sys:Double x:Key="Size.IconButton">32</sys:Double>
+    <sys:Double x:Key="Size.Icon.Node">16</sys:Double>
+    <sys:Double x:Key="Size.Icon.Profile">15</sys:Double>
+    <sys:Double x:Key="Size.Icon.Manage">16</sys:Double>
+    <sys:Double x:Key="Size.Icon.Stroke">20</sys:Double>
+    <sys:Double x:Key="Size.ScrollBar">12</sys:Double>
+</ResourceDictionary>

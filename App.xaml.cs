@@ -26,6 +26,7 @@ namespace ExShrinkSidebar
                 ? "zh-CN"
                 : "en-US");
 
+            ThemeManager.Initialize();
             DockState.SetEdge(DockEdge.Top);
             var mainWindow = CreateMainWindow();
 
@@ -56,7 +57,7 @@ namespace ExShrinkSidebar
             base.OnExit(e);
         }
 
-        //³õÊ¼»¯ÍĞÅÌÍ¼±ê
+        //åˆå§‹åŒ–æ‰˜ç›˜å›¾æ ‡
         private void SetupNotifyIcon()
         {
             _notifyIcon = new Forms.NotifyIcon

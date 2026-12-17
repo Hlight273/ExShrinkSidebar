@@ -10,7 +10,7 @@
         Height="560"
         Width="780"
         FontFamily="{StaticResource Font.Editor}"
-        FontSize="12"
+        FontSize="{StaticResource FontSize.Body}"
         UseLayoutRounding="True"
         MinWidth="620"
         MinHeight="420"
@@ -30,7 +30,7 @@
 
     </Window.Resources>
 
-    <Border CornerRadius="10" Background="#171B22" BorderBrush="#39485E" BorderThickness="1">
+    <Border CornerRadius="{StaticResource Radius.Editor}" Background="{DynamicResource Brush.Editor.Surface}" BorderBrush="{DynamicResource Brush.Editor.Border}" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="52"/>
@@ -42,38 +42,56 @@
             <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="OnDragMove">
                 <TextBlock x:Name="TitleText"
                            Text="&#x811A;&#x672C;&#x914D;&#x7F6E;&#x7F16;&#x8F91;&#x5668;"
-                           Foreground="White"
+                           Foreground="{DynamicResource Brush.Text.Strong}"
                            Margin="22,0,0,0"
                            VerticalAlignment="Center"
-                           FontSize="14" FontWeight="SemiBold"/>
+                           FontSize="{StaticResource FontSize.EditorTitle}" FontWeight="{StaticResource FontWeight.Heading}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,52,0">
+                    <RadioButton x:Name="DarkTheme" Style="{StaticResource ThemeSegment}"
+                                 ToolTip="{x:Static res:StringResources.Ui_ThemeDark}" Click="OnThemeClick">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource MoonGlyph}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                  Width="{StaticResource Size.Icon.Stroke}" Height="{StaticResource Size.Icon.Stroke}" Margin="{StaticResource Margin.ActionGap}"/>
+                            <TextBlock VerticalAlignment="Center" Text="{Binding ToolTip, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="LightTheme" Style="{StaticResource ThemeSegment}"
+                                 ToolTip="{x:Static res:StringResources.Ui_ThemeLight}" Click="OnThemeClick">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource SunGlyph}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                  Width="{StaticResource Size.Icon.Stroke}" Height="{StaticResource Size.Icon.Stroke}" Margin="{StaticResource Margin.ActionGap}"/>
+                            <TextBlock VerticalAlignment="Center" Text="{Binding ToolTip, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
                 <Button x:Name="CloseBtn" ToolTip="{x:Static res:StringResources.Ui_CloseEditor}"
                         AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
                         Width="30"
                         Height="30"
                         Click="OnCloseClick"
                         Style="{StaticResource Button.Icon}"
-                        Foreground="#FFAAAAAA"
-                        FontSize="14"
+                        Foreground="{DynamicResource Brush.Editor.Close}"
+                        FontSize="{StaticResource FontSize.EditorTitle}"
                         HorizontalContentAlignment="Center"
                         VerticalContentAlignment="Center"
                         HorizontalAlignment="Right"
-                        Margin="0,0,10,0">
-                    <Path Style="{StaticResource Icon.Stroke}" Data="{StaticResource CloseGlyph}"/>
+                        Margin="{StaticResource Margin.FieldGap}">
+                    <Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CloseGlyph}"/>
                 </Button>
             </Grid>
 
             <DockPanel Grid.Row="1" Margin="20,0,20,12">
-                <TextBlock x:Name="ProfileLabel" VerticalAlignment="Center" Foreground="#C7D5E8" Margin="0,0,12,0"/>
+                <TextBlock x:Name="ProfileLabel" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,0,12,0"/>
                 <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Click="ManageProfiles" Margin="12,0,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <Rectangle Width="16" Height="16" Fill="#ACCAF2" OpacityMask="{StaticResource ProfileMoreIcon}" Margin="0,0,8,0"/>
+                        <Rectangle Width="{StaticResource Size.Icon.Manage}" Height="{StaticResource Size.Icon.Manage}" Fill="{DynamicResource Brush.Profile.ManageIcon}" OpacityMask="{StaticResource ProfileMoreIcon}" Margin="{StaticResource Margin.ActionGap}"/>
                         <TextBlock x:Name="ManageLabel" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <ComboBox x:Name="Picker" Height="36" Style="{StaticResource EditorDropdown}" IsTextSearchEnabled="False"
+                <ComboBox x:Name="Picker" Style="{StaticResource EditorDropdown}" IsTextSearchEnabled="False"
                           DropDownOpened="OpenPicker" SelectionChanged="ChooseProfile">
                     <ComboBox.Tag>
-                        <TextBox x:Name="SearchBox" Style="{StaticResource Input.Text}" Margin="2,2,2,6" TextChanged="FilterProfiles"/>
+                        <TextBox x:Name="SearchBox" Style="{StaticResource Input.Text}" Margin="2,2,2,6" TextChanged="FilterProfiles" PreviewKeyDown="NavigateSearch"/>
                     </ComboBox.Tag>
                 </ComboBox>
             </DockPanel>
@@ -86,21 +104,21 @@
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Auto"
                               CanContentScroll="False"
-                              Padding="2">
+                              Padding="{StaticResource Padding.Tree}">
                     <ScrollViewer.Resources><Style TargetType="ScrollBar" BasedOn="{StaticResource Scroll.Editor}"/></ScrollViewer.Resources>
                     <StackPanel x:Name="TreeContainer" Margin="16,4,12,12"/>
                 </ScrollViewer>
             </AdornerDecorator>
 
-            <Border Grid.Row="3" Background="#1B2029" BorderBrush="#2E3847" BorderThickness="0,1,0,0" CornerRadius="0,0,10,10">
+            <Border Grid.Row="3" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Editor.FooterBorder}" BorderThickness="0,1,0,0" CornerRadius="{StaticResource Radius.Footer}">
             <Grid>
-            <TextBlock x:Name="Notice" Margin="20,0,320,0" TextTrimming="CharacterEllipsis" Foreground="#9BC8FA" VerticalAlignment="Center"/>
+            <TextBlock x:Name="Notice" Margin="20,0,320,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Editor.Notice}" VerticalAlignment="Center"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0">
                 <Button x:Name="AddRootBtn"
                         Content="&#x6DFB;&#x52A0;&#x6839;&#x8282;&#x70B9;"
                         Click="OnAddRootClick"
                         Style="{StaticResource Button.Secondary}"
-                        Margin="0,0,10,0"/>
+                        Margin="{StaticResource Margin.FieldGap}"/>
 
                 <Button x:Name="ConfirmBtn"
                         Content="&#x4FDD;&#x5B58;&#x5E76;&#x5173;&#x95ED;"
@@ -114,7 +132,7 @@
                               Panel.ZIndex="10"
                               HorizontalAlignment="Left"
                               VerticalAlignment="Top"
-                              Margin="2"
+                              Margin="{StaticResource Margin.ResizeGrip}"
                               Cursor="SizeNWSE"
                               Style="{StaticResource ResizeThumbBaseStyle}"
                               DragDelta="ResizeTopLeft_DragDelta">
@@ -122,7 +140,7 @@
                     <ControlTemplate TargetType="{x:Type primitives:Thumb}">
                         <Grid Background="Transparent">
                             <Path Data="M18,2 L2,2 L2,18"
-                                  Stroke="#46556C"
+                                  Stroke="{DynamicResource Brush.Editor.ResizeGrip}"
                                   StrokeThickness="1"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"/>
@@ -135,7 +153,7 @@
                               Panel.ZIndex="10"
                               HorizontalAlignment="Right"
                               VerticalAlignment="Top"
-                              Margin="2"
+                              Margin="{StaticResource Margin.ResizeGrip}"
                               Cursor="SizeNESW"
                               Style="{StaticResource ResizeThumbBaseStyle}"
                               DragDelta="ResizeTopRight_DragDelta">
@@ -143,7 +161,7 @@
                     <ControlTemplate TargetType="{x:Type primitives:Thumb}">
                         <Grid Background="Transparent">
                             <Path Data="M2,2 L18,2 L18,18"
-                                  Stroke="#46556C"
+                                  Stroke="{DynamicResource Brush.Editor.ResizeGrip}"
                                   StrokeThickness="1"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"/>
@@ -156,7 +174,7 @@
                               Panel.ZIndex="10"
                               HorizontalAlignment="Left"
                               VerticalAlignment="Bottom"
-                              Margin="2"
+                              Margin="{StaticResource Margin.ResizeGrip}"
                               Cursor="SizeNESW"
                               Style="{StaticResource ResizeThumbBaseStyle}"
                               DragDelta="ResizeBottomLeft_DragDelta">
@@ -164,7 +182,7 @@
                     <ControlTemplate TargetType="{x:Type primitives:Thumb}">
                         <Grid Background="Transparent">
                             <Path Data="M2,2 L2,18 L18,18"
-                                  Stroke="#46556C"
+                                  Stroke="{DynamicResource Brush.Editor.ResizeGrip}"
                                   StrokeThickness="1"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"/>
@@ -177,7 +195,7 @@
                               Panel.ZIndex="10"
                               HorizontalAlignment="Right"
                               VerticalAlignment="Bottom"
-                              Margin="2"
+                              Margin="{StaticResource Margin.ResizeGrip}"
                               Cursor="SizeNWSE"
                               Style="{StaticResource ResizeThumbBaseStyle}"
                               DragDelta="ResizeBottomRight_DragDelta">
@@ -185,7 +203,7 @@
                     <ControlTemplate TargetType="{x:Type primitives:Thumb}">
                         <Grid Background="Transparent">
                             <Path Data="M18,2 L18,18 L2,18"
-                                  Stroke="#46556C"
+                                  Stroke="{DynamicResource Brush.Editor.ResizeGrip}"
                                   StrokeThickness="1"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"/>

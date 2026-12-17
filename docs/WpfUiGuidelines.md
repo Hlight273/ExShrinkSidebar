@@ -2,9 +2,32 @@
 
 适用于配置编辑器、方案管理、节点详情和 Dock 的 WPF 部分。构建、发布、授权与数据保护以 [AGENTS.md](../AGENTS.md) 为准。执行流程见 [wpf-ui-delivery](../.agents/skills/wpf-ui-delivery/SKILL.md)。
 
+## 主题资源契约
+
+[Theme.xaml](../UI/Styles/Theme.xaml) 是基础资源入口，布局与设计时基线维护在下列字典。原生 WPF 与项目自有控件是默认组件范围，不套用第三方属性或引入全局隐式样式。
+
+| 字典 | 类型与示例 | 使用边界 |
+| --- | --- | --- |
+| [Colors.xaml](../UI/Styles/Colors.xaml) | SolidColorBrush：`Brush.Field.Border`；Color：`Color.Dock.Glow` | 画刷用于背景、文字和描边，效果的 Color 属性不能传画刷 |
+| [Typography.xaml](../UI/Styles/Typography.xaml) | FontFamily、FontWeight、Double：`Font.Editor`、`FontWeight.Heading`、`FontSize.Body` | 继承正文，局部只声明确有差异的层级 |
+| [Spacing.xaml](../UI/Styles/Spacing.xaml) | Thickness、CornerRadius：`Padding.Card`、`Margin.ActionGap`、`Radius.Field` | 内外边距与圆角不可混用 |
+| [Sizes.xaml](../UI/Styles/Sizes.xaml) | Double：`Size.Field`、`Size.Icon.Node` | WPF 逻辑尺寸，单位 DIP；不替代停靠和拖动算法参数 |
+
+- 资源按“类型.用途.状态”命名，省略不需要的层级。先按控件和状态查键；同值且应同步变化才共用。保留既有公共键，改名须同步所有消费者。历史差异见[迁移盘点](WpfUiInventory.md)。
+- 运行时颜色必须使用 `DynamicResource` 或 `SetResourceReference`，同步维护 `Asset/Themes/FluentDark.json`、`FluentLight.json` 和 `Colors.xaml` 的键、类型及深色回退值。固定尺寸等非颜色资源用 `StaticResource`；共享样式跨字典取主题值沿用 `DynamicResource`，模板从控件接收属性用 `TemplateBinding`。不要在基础字典反向引用窗口或控件样式。
+- C# 依赖属性可用 `SetResourceReference`，取消局部覆盖用 `ClearValue`；一次性绘制从所属元素 `FindResource` 取正确类型。共享画刷不可就地改色。保留透明命中面、零值、网格比例、单处布局偏移、路径坐标和拖拽几何。
+- 公共模板放在对应控件字典。专用缩放手柄、拖拽区域等依赖局部结构的模板留在视图，视觉值仍引用主题。焦点、捕获、定位可留在视图，业务提交和持久化不由模板触发时机决定。
+
+## 视觉预览与转译
+
+1. 新界面或明显改版先在 `docs/ui-preview/` 交付可离线打开的 HTML，使用本地 CSS、必要的少量脚本和假数据。原值迁移、局部修正可跳过。预览页面和脚本不参与应用构建；转换使用的 Fluent 图标许可作为资源打包。
+2. 从上述字典取值，键按点分段转小写并将驼峰拆成短横线，例如 `Brush.Field.BorderHover` 对应 `--brush-field-border-hover`。记录原键映射，禁止另建独立色板。WPF 的 AARRGGBB 转为 CSS RRGGBBAA，Thickness 左上右下转为上右下左；100% 缩放下用 1 CSS px 近似 1 DIP。
+3. 用 Grid 和不换行的 Flex 表达 WPF 网格和线性布局。展示普通、悬停、按下、选中、焦点、禁用、错误及长文本状态；不依赖浏览器专属滤镜。视觉确认后按原键转回 XAML，新增值先进入主题。
+4. 数据密集的新视图使用 `mc:Ignorable="d"` 和 `d:DataContext` 提供设计时样例，避免构造真实配置、Hook 或动作服务。最终在 WPF 中核对排版、弹层与输入，按下表验收。
+
 ## 视觉与复用
 
-- 编辑器沿用蓝黑灰主题：底色区分层级，蓝色强调焦点和主操作。对齐同一行的输入、文字和图标；悬停、按下、禁用、选中和校验失败不应挤动布局。重要状态不能只靠颜色区分。
+- 编辑器使用 Fluent Pro 深浅主题：底色区分层级，蓝色强调焦点和主操作。对齐同一行的输入、文字和图标；悬停、按下、禁用、选中和校验失败不应挤动布局。重要状态不能只靠颜色区分。
 - 为长名称保留伸缩空间和全文提示，操作区宽度稳定。检查最小窗口、滚动条出现、中英文切换及 DPI 放大后的遮挡、裁切和命中区。
 - 先查 [应用资源入口](../App.xaml) 和 [主题](../UI/Styles/Theme.xaml)、[按钮](../UI/Styles/Buttons.xaml)、[输入和下拉](../UI/Styles/Inputs.xaml)、[图标](../UI/Styles/Icons.xaml)与[滚动条](../UI/Styles/ScrollBars.xaml)。仅外观相同优先使用有键样式；结构相同再考虑模板；确有重复状态与交互才提取控件。不要把单个业务窗口的规则放进共享控件。
 - 共享资源使用明确的键和依赖顺序，避免无意覆盖其他窗口。模板保留原生内容宿主、弹层、键盘焦点及无障碍语义，例如 TextBox 的 PART_ContentHost 和 ComboBox 的 PART_Popup。

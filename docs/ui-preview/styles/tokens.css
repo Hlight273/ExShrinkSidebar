@@ -1,0 +1,136 @@
+:root {
+/* Colors.xaml */
+  --brush-accent: #477AC2; /* Brush.Accent */
+  --brush-accent-hover: #6394DB; /* Brush.AccentHover */
+  --brush-surface: #1B2029; /* Brush.Surface */
+  --brush-focus: #6A9EE8; /* Brush.Focus */
+  --brush-action-secondary: #252F3E; /* Brush.Action.Secondary */
+  --brush-border-secondary: #43536A; /* Brush.Border.Secondary */
+  --brush-text-secondary: #C7D5E8; /* Brush.Text.Secondary */
+  --brush-action-secondary-hover: #334966; /* Brush.Action.SecondaryHover */
+  --brush-icon-action: #B6C5D9; /* Brush.Icon.Action */
+  --brush-action-icon: #252C37; /* Brush.Action.Icon */
+  --brush-border-icon: #343E4D; /* Brush.Border.Icon */
+  --brush-action-icon-hover: #314865; /* Brush.Action.IconHover */
+  --brush-action-delete-hover: #3C5270; /* Brush.Action.DeleteHover */
+  --brush-border-delete-hover: #92B8EB; /* Brush.Border.DeleteHover */
+  --brush-dock-tile-hover: #FFFFFF3C; /* Brush.Dock.TileHover */
+  --brush-field-surface: #191D24; /* Brush.Field.Surface */
+  --brush-field-text: #E7ECF4; /* Brush.Field.Text */
+  --brush-field-selection: #416DA8; /* Brush.Field.Selection */
+  --brush-field-border: #343D4B; /* Brush.Field.Border */
+  --brush-field-border-hover: #53657D; /* Brush.Field.BorderHover */
+  --brush-option-selected: #2C405D; /* Brush.Option.Selected */
+  --brush-option-highlight: #354E70; /* Brush.Option.Highlight */
+  --brush-dropdown-text: #C9D9EF; /* Brush.Dropdown.Text */
+  --brush-dropdown-surface: #252F3E; /* Brush.Dropdown.Surface */
+  --brush-dropdown-border: #3A4A61; /* Brush.Dropdown.Border */
+  --brush-dropdown-arrow: #A8BBD6; /* Brush.Dropdown.Arrow */
+  --brush-dropdown-active: #6A9EE8; /* Brush.Dropdown.Active */
+  --brush-dropdown-popup: #202630; /* Brush.Dropdown.Popup */
+  --brush-dropdown-popup-border: #465A76; /* Brush.Dropdown.PopupBorder */
+  --brush-scroll-thumb: #45546B; /* Brush.Scroll.Thumb */
+  --brush-editor-surface: #171B22; /* Brush.Editor.Surface */
+  --brush-editor-border: #39485E; /* Brush.Editor.Border */
+  --brush-editor-close: #AAAAAAFF; /* Brush.Editor.Close */
+  --brush-profile-manage-icon: #ACCAF2; /* Brush.Profile.ManageIcon */
+  --brush-editor-footer-border: #2E3847; /* Brush.Editor.FooterBorder */
+  --brush-editor-notice: #9BC8FA; /* Brush.Editor.Notice */
+  --brush-editor-resize-grip: #46556C; /* Brush.Editor.ResizeGrip */
+  --brush-detail-hint-surface: #3D3D4022; /* Brush.Detail.HintSurface */
+  --brush-detail-hint-text: #D0D0D0FF; /* Brush.Detail.HintText */
+  --brush-profile-text: #E8EDF5; /* Brush.Profile.Text */
+  --brush-profile-border: #465269; /* Brush.Profile.Border */
+  --brush-profile-placeholder: #8EA0B8; /* Brush.Profile.Placeholder */
+  --brush-profile-list-border: #333E4D; /* Brush.Profile.ListBorder */
+  --brush-profile-list-surface: #202630; /* Brush.Profile.ListSurface */
+  --brush-profile-row-hover: #293343; /* Brush.Profile.RowHover */
+  --brush-profile-row-selected: #283D59; /* Brush.Profile.RowSelected */
+  --brush-profile-grip: #8596B0; /* Brush.Profile.Grip */
+  --brush-profile-delete: #DC9B9E; /* Brush.Profile.Delete */
+  --brush-profile-success: #89D6BE; /* Brush.Profile.Success */
+  --brush-profile-name: #ECF1F9; /* Brush.Profile.Name */
+  --brush-profile-error: #FFABA8; /* Brush.Profile.Error */
+  --brush-card-border: #344052; /* Brush.Card.Border */
+  --brush-card-surface: #212731; /* Brush.Card.Surface */
+  --brush-card-grip: #252E3B; /* Brush.Card.Grip */
+  --brush-card-grip-stroke: #7E94B0; /* Brush.Card.GripStroke */
+  --brush-card-grip-hover: #526F96FF; /* Brush.Card.GripHover */
+  --brush-card-header: #87A3C9; /* Brush.Card.Header */
+  --brush-node-icon: #AAB8CA; /* Brush.Node.Icon */
+  --brush-node-grip-hover: #465B78FF; /* Brush.Node.GripHover */
+  --brush-node-label: #8291A6; /* Brush.Node.Label */
+  --brush-node-ordinal-surface: #293649; /* Brush.Node.OrdinalSurface */
+  --brush-node-ordinal-text: #A8C2E6; /* Brush.Node.OrdinalText */
+  --brush-node-summary: #A6B1C2; /* Brush.Node.Summary */
+  --brush-node-guide: #344154; /* Brush.Node.Guide */
+  --brush-dock-toggle: #313131FF; /* Brush.Dock.Toggle */
+  --brush-dock-toggle-border: #4E4E4EFF; /* Brush.Dock.ToggleBorder */
+  --brush-dock-surface: #1D1E22DD; /* Brush.Dock.Surface */
+  --brush-dock-track: #B9B9B933; /* Brush.Dock.Track */
+  --brush-text-strong: White; /* Brush.Text.Strong */
+  --brush-icon-strong: White; /* Brush.Icon.Strong */
+  --color-dock-glow: White; /* Color.Dock.Glow */
+  --brush-node-selected: #2C3D54; /* Brush.Node.Selected */
+  --brush-drag-shadow: #00000041; /* Brush.Drag.Shadow */
+  --brush-drag-surface: #212731; /* Brush.Drag.Surface */
+  --brush-drag-border: #6A9EE8; /* Brush.Drag.Border */
+  --brush-drag-target: #82AEF0; /* Brush.Drag.Target */
+/* Typography.xaml */
+  --font-editor: Microsoft YaHei UI; /* Font.Editor */
+  --font-weight-heading: 600; /* FontWeight.Heading */
+  --font-size-caption: 11px; /* FontSize.Caption */
+  --font-size-body: 12px; /* FontSize.Body */
+  --font-size-profile: 13px; /* FontSize.Profile */
+  --font-size-editor-title: 14px; /* FontSize.EditorTitle */
+  --font-size-dialog-title: 16px; /* FontSize.DialogTitle */
+  --font-size-dock-ordinal: 10px; /* FontSize.Dock.Ordinal */
+  --font-size-dock-add: 12px; /* FontSize.Dock.Add */
+/* Spacing.xaml */
+  --radius-field: 5px; /* Radius.Field */
+  --radius-action: 6px; /* Radius.Action */
+  --radius-icon: 4px; /* Radius.Icon */
+  --radius-dock-tile: 6px; /* Radius.Dock.Tile */
+  --radius-dock-panel: 5px; /* Radius.Dock.Panel */
+  --radius-scroll-thumb: 6px; /* Radius.ScrollThumb */
+  --radius-option: 4px; /* Radius.Option */
+  --radius-popup: 6px; /* Radius.Popup */
+  --radius-editor: 10px; /* Radius.Editor */
+  --radius-footer: 0px 0px 10px 10px; /* Radius.Footer */
+  --radius-card: 10px; /* Radius.Card */
+  --radius-detail-hint: 6px; /* Radius.DetailHint */
+  --radius-profile: 8px; /* Radius.Profile */
+  --radius-profile-list: 6px; /* Radius.ProfileList */
+  --radius-profile-row: 4px; /* Radius.ProfileRow */
+  --radius-node-grip: 4px; /* Radius.NodeGrip */
+  --radius-ordinal: 4px; /* Radius.Ordinal */
+  --padding-action: 9px 16px; /* Padding.Action */
+  --padding-icon: 2px; /* Padding.Icon */
+  --padding-dock-tile: 6px; /* Padding.Dock.Tile */
+  --padding-dock-panel: 10px; /* Padding.Dock.Panel */
+  --padding-field: 0px 10px; /* Padding.Field */
+  --padding-option: 8px 10px; /* Padding.Option */
+  --padding-popup: 4px; /* Padding.Popup */
+  --padding-tree: 2px; /* Padding.Tree */
+  --padding-detail-action: 5px 6px; /* Padding.DetailAction */
+  --padding-detail-hint: 12px; /* Padding.DetailHint */
+  --padding-profile: 16px 20px 10px 20px; /* Padding.Profile */
+  --padding-profile-action: 0px 14px; /* Padding.ProfileAction */
+  --padding-profile-list: 4px; /* Padding.ProfileList */
+  --padding-card: 6px 12px 10px 12px; /* Padding.Card */
+  --padding-node: 9px 0px; /* Padding.Node */
+  --padding-ordinal: 4px 7px; /* Padding.Ordinal */
+  --margin-action-gap: 0px 0px 0px 8px; /* Margin.ActionGap */
+  --margin-field-gap: 0px 0px 0px 10px; /* Margin.FieldGap */
+  --margin-row-gap: 10px 0px 0px 0px; /* Margin.RowGap */
+  --margin-resize-grip: 2px; /* Margin.ResizeGrip */
+  --margin-scroll-thumb: 2px; /* Margin.ScrollThumb */
+/* Sizes.xaml */
+  --size-field: 32px; /* Size.Field */
+  --size-icon-button: 32px; /* Size.IconButton */
+  --size-icon-node: 14px; /* Size.Icon.Node */
+  --size-icon-profile: 15px; /* Size.Icon.Profile */
+  --size-icon-manage: 16px; /* Size.Icon.Manage */
+  --size-icon-stroke: 20px; /* Size.Icon.Stroke */
+  --size-scroll-bar: 12px; /* Size.ScrollBar */
+}

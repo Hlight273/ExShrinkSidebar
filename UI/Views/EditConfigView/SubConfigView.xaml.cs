@@ -62,9 +62,11 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
                 editor.OpenCopyMenu(_cfg, NodeBorder);
                 e.Handled = true;
             };
-            TypeComboBox.ItemsSource = Enum.GetValues(typeof(ExConfigType));
-            ConfigNameLabelText.Text = UiTextCatalog.Get(UiTextCatalog.ConfigNameLabel);
-            FunctionLabelText.Text = UiTextCatalog.Get(UiTextCatalog.FunctionLabel);
+            TypeComboBox.SelectedValuePath = "Key";
+            TypeComboBox.ItemsSource = Enum.GetValues<ExConfigType>()
+                .ToDictionary(type => type, type => LocalizationHelper.GetLocalizedString(type));
+            System.Windows.Automation.AutomationProperties.SetName(NameTextBox, UiTextCatalog.Get(UiTextCatalog.ConfigNameLabel));
+            System.Windows.Automation.AutomationProperties.SetName(TypeComboBox, UiTextCatalog.Get(UiTextCatalog.FunctionLabel));
         }
 
         /// <summary>绑定工作副本节点、树层级、父节点和从 1 开始的同级显示序号。</summary>
@@ -77,9 +79,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             SiblingOrdinal = siblingOrdinal;
 
             IndentPad.Width = depth * INDENT_WIDTH;
-            ChildDragHandle.Visibility = parent == null ? Visibility.Collapsed : Visibility.Visible;
             ChildDragHandle.ToolTip = UiTextCatalog.Get(UiTextCatalog.DragToReorder);
-            TypeComboBox.SelectedItem = cfg.configType;
+            TypeComboBox.SelectedValue = cfg.configType;
             NameTextBox.Text = cfg.name ?? string.Empty;
 
             RefreshNodeDisplay();
@@ -136,7 +137,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             AddChildBtn.Visibility = isCombine ? Visibility.Visible : Visibility.Collapsed;
             ExpandBtn.Visibility = isCombine ? Visibility.Visible : Visibility.Collapsed;
             ChildrenContainer.Visibility = isCombine && _cfg.IsExpanded ? Visibility.Visible : Visibility.Collapsed;
-            ExpandIconMask.OpacityMask = (ImageBrush)FindResource(_cfg.IsExpanded ? "Icon.Expanded" : "Icon.Collapsed");
+            ExpandIconMask.OpacityMask = (System.Windows.Media.Brush)FindResource(_cfg.IsExpanded ? "Icon.Expanded" : "Icon.Collapsed");
             MoreParamsBtn.Visibility = NeedsDetailPanel(_cfg.configType) ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -230,7 +231,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
                 return;
             }
 
-            if (TypeComboBox.SelectedItem is ExConfigType newType)
+            if (TypeComboBox.SelectedValue is ExConfigType newType)
             {
                 _cfg.configType = newType;
 
@@ -274,10 +275,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
                 return;
             }
             _dragStartPoint = e.GetPosition(handle);
-            // 根手柄位于整卡底部，紧凑行预览改为从左下角抓取，避免出现整棵子树高度的偏移。
-            _dragGrabOffset = _cfg.Parent == null
-                ? new Point(Math.Clamp(_dragStartPoint.X, 0, NodeBorder.ActualWidth), Math.Max(0, NodeBorder.ActualHeight - 6))
-                : e.GetPosition(NodeBorder);
+            // 两种握把均位于快照行内，滚动和展开子树不改变抓取点。
+            _dragGrabOffset = e.GetPosition(NodeBorder);
             _canStartDrag = handle.CaptureMouse();
             e.Handled = true;
         }

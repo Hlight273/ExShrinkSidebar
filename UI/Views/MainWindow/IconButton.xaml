@@ -16,11 +16,11 @@
 
             <TextBlock x:Name="IconText"
                        Text="app"
-                       FontSize="10"
+                       FontSize="{StaticResource FontSize.Dock.Ordinal}"
                        TextAlignment="Center"
-                       Foreground="White"
+                       Foreground="{DynamicResource Brush.Text.Strong}"
                        TextWrapping="Wrap"
-                       HorizontalAlignment="Center" 
+                       HorizontalAlignment="Center"
                        LineHeight="12"
                        VerticalAlignment="Center"/>
 
