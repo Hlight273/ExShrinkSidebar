@@ -161,6 +161,9 @@ public partial class AddConfigPanel
         RefreshProfileBar();
     }
 
+    /// <summary>关闭决策尚未完成时，托盘只能激活已有提示，不能再次关闭编辑器。</summary>
+    internal EditorClosePrompt? PendingClosePrompt { get; private set; }
+
     /// <summary>关闭和托盘退出共用保存决策，失败或取消时保留编辑器。</summary>
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
@@ -168,7 +171,16 @@ public partial class AddConfigPanel
         _workingConfig.dockPlacement = ConfigManager.Instance.Config.dockPlacement;
         if (e.Cancel || JsonSerializer.Serialize(_workingConfig) == JsonSerializer.Serialize(ConfigManager.Instance.Config)) return;
         var prompt = new EditorClosePrompt { Owner = this };
-        e.Cancel = prompt.ShowDialog() != true ||
-            (prompt.SaveRequested && !ConfigManager.Instance.UpdateAndSave(_workingConfig));
+        PendingClosePrompt = prompt;
+        try
+        {
+            // 保存失败时也可能打开模态提示，整个决策期间都要阻止关闭重入。
+            e.Cancel = prompt.ShowDialog() != true ||
+                (prompt.SaveRequested && !ConfigManager.Instance.UpdateAndSave(_workingConfig));
+        }
+        finally
+        {
+            PendingClosePrompt = null;
+        }
     }
 }

@@ -90,6 +90,28 @@ internal static partial class UiAcceptance
                         var editor = app.Editor!;
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                         await RunCase(name, editor, dock);
+                        // 在真实模态循环内重复请求退出，取消后仍应能再次关闭同一份草稿。
+                        if (name == "themes")
+                        {
+                            var cancel = app.Dispatcher.InvokeAsync(() =>
+                            {
+                                var prompt = app.Windows.OfType<EditorClosePrompt>().Single();
+                                try
+                                {
+                                    app.RequestExit();
+                                    app.OpenEditor();
+                                    Check(editor.PendingClosePrompt == prompt && prompt.IsVisible &&
+                                        app.Windows.OfType<EditorClosePrompt>().Single() == prompt, "重复退出未复用确认窗");
+                                }
+                                finally
+                                {
+                                    prompt.Close();
+                                }
+                            }, DispatcherPriority.ApplicationIdle);
+                            app.RequestExit();
+                            await cancel;
+                            Check(app.Editor == editor && editor.PendingClosePrompt == null, "取消退出后未恢复编辑会话");
+                        }
                         // 走真实关闭决策；草稿不同的场景选择放弃，避免污染下一轮。
                         var discard = app.Dispatcher.InvokeAsync(() =>
                         {

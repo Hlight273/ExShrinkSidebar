@@ -78,11 +78,7 @@ namespace ExShrinkSidebar.UI.Views.ContextMenu
 
             //退出功能
             var exitItem = new ToolStripMenuItem(UiTextCatalog.Get(UiTextCatalog.TrayExit));
-            exitItem.Click += (_, _) =>
-            {
-                app.Editor?.Close();
-                if (app.Editor == null) app.Shutdown();
-            };
+            exitItem.Click += (_, _) => app.RequestExit();
             _menu.Items.Add(exitItem);
 
             //设置新菜单
