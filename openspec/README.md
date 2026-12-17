@@ -8,6 +8,7 @@
 
 | 能力 | 主规格 | 主要实现 |
 | --- | --- | --- |
+| 外观主题与偏好 | [appearance-themes](specs/appearance-themes/spec.md) | ThemeManager、ThemeConfig、AddConfigPanel |
 | 停靠与展示 | [dock-sidebar](specs/dock-sidebar/spec.md) | DockManager、DockState、MainWindow、ScreenHelper |
 | 配置持久化与兼容 | [config-storage](specs/config-storage/spec.md) | ConfigManager、ButtonConfig、ResHelper |
 | 动作链执行 | [action-execution](specs/action-execution/spec.md) | BtnCfgLogicRunner、ExplorerWindowHelper |
