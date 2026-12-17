@@ -98,6 +98,8 @@ WPF 打包图标与运行时文件用途不同：`Asset/Resource/Icons/`、`Asse
 
 ## 构建发布与验证入口
 
+[Debug 验收入口](DebugUiAcceptance.md) 在 App 初始化主题和配置之前分流。UiAcceptance 持有真实窗口，在 Dispatcher 上操作控件并渲染截图。ResHelper 重定向到每轮独占目录，BtnCfgLogicRunner 拒绝外部动作，DockManager 跳过 Hook 并展开。正常启动不启用隔离，Release 不编译验收分支。
+
 构建、发布命令和验证矩阵统一维护在 AGENTS.md。`scripts/Publish-Windows.ps1` 供本地和 GitHub Actions 共用，在 `obj/` 暂存打包内容，成功后更新 `dist/windows-x64/`。工作流核对发布标签与构建提交，再上传 ZIP。Visual Studio 和直接调用 MSBuild 的发布路径为 `dist/visual-studio/windows-x64/`。编译验证、规格校验和 Windows 运行验收是三类不同证据。
 
 尚未落实为保证的能力包括完整自动化回归、配置事务保存、每屏独立 Dock 和统一动作错误反馈。不要把架构建议当作已实现功能。

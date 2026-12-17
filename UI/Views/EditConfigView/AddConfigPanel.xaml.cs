@@ -19,6 +19,10 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
     {
         private AppConfig _workingConfig = new AppConfig();
         private List<ButtonConfig> _rootList = new List<ButtonConfig>();
+#if DEBUG
+        // 验收直接核对排序会话实际修改的草稿，避免对复制列表做无效断言。
+        internal List<ButtonConfig> AcceptanceRoots => _rootList;
+#endif
         private NodeDragAdorner? _dragAdorner;
         private ButtonConfig? _dragNode;
         private SubConfigView? _dropTarget;

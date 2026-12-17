@@ -51,6 +51,9 @@ public class DockManager
         animationTimer.Tick += AnimationTimer_Tick;
 
         Debug.WriteLine("DockManager 初始化");
+#if DEBUG
+        if (ExShrinkSidebar.UiAcceptance.Active) return;
+#endif
         HookManager.MouseMoved += OnMouseMove;
         HookManager.Start();
     }
@@ -253,6 +256,9 @@ public class DockManager
         // 2. 使用 Win32 API 瞬间定位，避免 WPF 布局延迟
         ApplyNativePosition(newLeft, newTop, cachedWidth, cachedHeight);
         ScheduleWpfBoundsSync();
+#if DEBUG
+        if (ExShrinkSidebar.UiAcceptance.Active) ShowDock();
+#endif
 
         Debug.WriteLine("Edge w h:"+ cachedWidth + " " + cachedHeight);
     }

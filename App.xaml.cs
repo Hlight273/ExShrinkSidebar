@@ -26,6 +26,13 @@ namespace ExShrinkSidebar
                 ? "zh-CN"
                 : "en-US");
 
+#if DEBUG
+            if (e.Args.Contains("--ui-test", StringComparer.OrdinalIgnoreCase))
+            {
+                UiAcceptance.Start(this, e.Args);
+                return;
+            }
+#endif
             ThemeManager.Initialize();
             DockState.SetEdge(DockEdge.Top);
             var mainWindow = CreateMainWindow();

@@ -99,3 +99,4 @@ $RECYCLE.BIN/
 # 项目特定文件（可根据需要调整）
 /packages/
 /*.nupkg
+/artifacts/ui-tests/

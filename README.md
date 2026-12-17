@@ -60,6 +60,8 @@ msbuild ExShrinkSidebar.sln /restore /p:Configuration=Debug
 
 ## 相关文档
 
+- [Debug 自动化验收](docs/DebugUiAcceptance.md)：运行 `./scripts/Test-WpfUi.ps1` 即可构建并验收八组 WPF 场景，使用 `-Interactive` 打开隔离编辑器。
+
 - [AI 上下文与编码工作流](./docs/AIContextAndCodingWorkflow.md)
 - [框架架构与实现边界](./docs/FrameworkArchitecture.md)
 - [OpenSpec 主规格与维护流程](./openspec/README.md)

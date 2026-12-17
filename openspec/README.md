@@ -13,6 +13,7 @@
 | 动作链执行 | [action-execution](specs/action-execution/spec.md) | BtnCfgLogicRunner、ExplorerWindowHelper |
 | 图形化配置编辑 | [config-editor](specs/config-editor/spec.md) | AddConfigPanel、SubConfigView、NodeDetailWindow |
 | 托盘与语言 | [tray-localization](specs/tray-localization/spec.md) | App、ContextMenuManager、LocalizationHelper |
+| Debug 自动化验收 | [debug-ui-automation](specs/debug-ui-automation/spec.md) | UiAcceptance、Test-WpfUi.ps1 |
 
 ## 维护流程
 

@@ -10,14 +10,18 @@ namespace ExShrinkSidebar.Script.Core
     public static class BtnCfgLogicRunner
     {
         /// <summary>
-        /// Ö´ĞĞÅäÖÃÂß¼­£¨Èë¿Ú£©
+        /// æ‰§è¡Œé…ç½®é€»è¾‘ï¼ˆå…¥å£ï¼‰
         /// </summary>
         public static void Run(ButtonConfig cfg)
         {
+#if DEBUG
+            // å³ä½¿äººå·¥ä¿®æ”¹éªŒæ”¶æ ·ä¾‹ï¼Œä¹Ÿç¦æ­¢å°†åŠ¨ä½œæäº¤åˆ°åå°é˜Ÿåˆ—ã€‚
+            if (UiAcceptance.Active) return;
+#endif
             if (cfg == null) return;
 
-            // ¡¾¹Ø¼üĞŞ¸´¡¿Ê¹ÓÃ Task.Run ÔÚºóÌ¨Ïß³ÌÖ´ĞĞÕû¸öÂß¼­Á´
-            // ÕâÑù¼´Ê¹ÄÚ²¿ÓĞ .GetAwaiter().GetResult() »òºÄÊ±²Ù×÷£¬Ò²²»»á×èÈû UI Ïß³Ì
+            // ã€å…³é”®ä¿®å¤ã€‘ä½¿ç”¨ Task.Run åœ¨åå°çº¿ç¨‹æ‰§è¡Œæ•´ä¸ªé€»è¾‘é“¾
+            // è¿™æ ·å³ä½¿å†…éƒ¨æœ‰ .GetAwaiter().GetResult() æˆ–è€—æ—¶æ“ä½œï¼Œä¹Ÿä¸ä¼šé˜»å¡ UI çº¿ç¨‹
             Task.Run(() => ExecuteInternal(cfg));
         }
 
@@ -86,7 +90,7 @@ namespace ExShrinkSidebar.Script.Core
                 Corner = arg.windowCorner.Value
             } : null;
 
-            // ´ËÊ±ÒòÎªÔÚºóÌ¨Ïß³Ì£¬Í¬²½µÈ´ıÊÇ°²È«µÄ
+            // æ­¤æ—¶å› ä¸ºåœ¨åå°çº¿ç¨‹ï¼ŒåŒæ­¥ç­‰å¾…æ˜¯å®‰å…¨çš„
             return ExplorerWindowHelper.OpenFolderWithConfigAsync(path, config).GetAwaiter().GetResult();
         }
 

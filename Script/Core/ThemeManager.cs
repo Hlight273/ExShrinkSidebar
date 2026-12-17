@@ -51,6 +51,9 @@ internal static class ThemeManager
             System.Diagnostics.Trace.TraceError(ex.ToString());
             Overlay.MergedDictionaries[0] = new ResourceDictionary();
             Current = Dark;
+#if DEBUG
+            if (UiAcceptance.Automatic) { UiAcceptance.ThemeWarnings++; return; }
+#endif
             System.Windows.MessageBox.Show(UiTextCatalog.Get("Ui_ThemeFallback"), "ExShrinkSidebar",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -83,6 +86,9 @@ internal static class ThemeManager
                 try { File.Delete(pending); }
                 catch (Exception cleanup) { System.Diagnostics.Trace.TraceWarning(cleanup.ToString()); }
             }
+#if DEBUG
+            if (UiAcceptance.Automatic) { UiAcceptance.ThemeWarnings++; return; }
+#endif
             System.Windows.MessageBox.Show(UiTextCatalog.Get("Ui_ThemeFailed"), "ExShrinkSidebar",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }

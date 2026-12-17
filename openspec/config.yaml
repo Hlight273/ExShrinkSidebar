@@ -10,7 +10,7 @@ context: |
   用户配置位于 %APPDATA%/ExShrinkBar/Config/config.json，不得提交用户配置。
   编辑器编辑工作副本，保存后发出 ON_CONFIG_SAVED；动作树先展平再顺序调用叶子动作。
   当前支持选择一个显示器承载 Dock，不代表每屏独立 Dock。
-  没有独立自动化测试项目；Windows UI、DPI、Hook 和 Explorer COM 行为需手动验证。
+  优先用 scripts/Test-WpfUi.ps1 执行 Debug 进程内验收并检查截图；物理输入、全局 Hook 和 Explorer COM 行为单独验证。
 
 rules:
   proposal:

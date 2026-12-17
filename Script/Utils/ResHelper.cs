@@ -1,4 +1,4 @@
-﻿using ExShrinkSidebar.Script.Model;
+using ExShrinkSidebar.Script.Model;
 using System;
 using System.IO;
 
@@ -57,6 +57,9 @@ namespace ExShrinkSidebar.Script.Utils
         /// 按钮配置路径
         /// </summary>
         public static string GetButtonConfigPath() {
+#if DEBUG
+            if (UiAcceptance.Active) return UiAcceptance.ConfigPath;
+#endif
             string roamingAppData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             return GetPath(roamingAppData + "/ExShrinkBar/Config/config.json");
         }
