@@ -15,7 +15,10 @@
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="FieldBorder" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Radius.Field}">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                        <DockPanel>
+                            <ContentPresenter DockPanel.Dock="Right" Content="{TemplateBinding Tag}"/>
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -65,11 +68,11 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
-                        <ToggleButton BorderBrush="{TemplateBinding BorderBrush}" Focusable="False" ClickMode="Press"
+                        <ToggleButton Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" Focusable="False" ClickMode="Press"
                                       IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
-                                    <Border x:Name="SelectorBorder" Background="{DynamicResource Brush.Dropdown.Surface}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Field}">
+                                    <Border x:Name="SelectorBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Field}">
                                         <Path x:Name="Arrow" RenderTransformOrigin="0.5,0.5" Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource Brush.Dropdown.Arrow}" StrokeThickness="1.5"
                                               HorizontalAlignment="Right" VerticalAlignment="Center" Margin="{DynamicResource Margin.FieldGap}"/>
                                     </Border>

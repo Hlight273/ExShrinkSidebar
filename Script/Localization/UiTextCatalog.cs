@@ -96,7 +96,7 @@ namespace ExShrinkSidebar.Script.Localization
 
         private static readonly Dictionary<string, string> Fallbacks = new Dictionary<string, string>
         {
-            [ConfigEditorTitle] = "\u811A\u672C\u914D\u7F6E\u7F16\u8F91\u5668",
+            [ConfigEditorTitle] = "脚本配置",
             [NewConfigName] = "\u65B0\u914D\u7F6E",
             [NewStepName] = "\u65B0\u6B65\u9AA4",
             [ConfigNameLabel] = "\u914D\u7F6E\u540D\u79F0\uFF1A",

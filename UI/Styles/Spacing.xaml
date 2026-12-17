@@ -2,8 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- 各控件边角；底栏只保留下方两个圆角。 -->
     <CornerRadius x:Key="Radius.Field">5</CornerRadius>
-    <CornerRadius x:Key="Radius.Action">6</CornerRadius>
-    <CornerRadius x:Key="Radius.Icon">4</CornerRadius>
+    <CornerRadius x:Key="Radius.Action">5</CornerRadius>
+    <CornerRadius x:Key="Radius.Icon">5</CornerRadius>
     <CornerRadius x:Key="Radius.Dock.Tile">6</CornerRadius>
     <CornerRadius x:Key="Radius.Dock.Panel">5</CornerRadius>
     <CornerRadius x:Key="Radius.ScrollThumb">6</CornerRadius>
@@ -32,13 +32,16 @@
     <Thickness x:Key="Padding.Profile">20,10,20,16</Thickness>
     <Thickness x:Key="Padding.ProfileAction">14,0</Thickness>
     <Thickness x:Key="Padding.ProfileList">4</Thickness>
-    <Thickness x:Key="Padding.Card">12,10,12,10</Thickness>
-    <Thickness x:Key="Padding.Node">0,9</Thickness>
-    <Thickness x:Key="Padding.Ordinal">7,4</Thickness>
+    <Thickness x:Key="Padding.Card">8,9,12,9</Thickness>
+    <Thickness x:Key="Padding.Node">0,6</Thickness>
+    <Thickness x:Key="Margin.IconGap">0,0,6,0</Thickness>
+    <Thickness x:Key="Margin.Summary">0,4,0,0</Thickness>
+    <Thickness x:Key="Margin.ThemeGroup">0,0,54,0</Thickness>
     <!-- 同行操作、字段、表单行间隔和手柄留白。 -->
     <Thickness x:Key="Margin.ActionGap">0,0,8,0</Thickness>
     <Thickness x:Key="Margin.FieldGap">0,0,10,0</Thickness>
     <Thickness x:Key="Margin.RowGap">0,0,0,10</Thickness>
     <Thickness x:Key="Margin.ResizeGrip">2</Thickness>
-    <Thickness x:Key="Margin.ScrollThumb">2</Thickness>
+    <Thickness x:Key="Margin.ScrollThumb">3</Thickness>
+    <Thickness x:Key="Padding.Badge">7,2</Thickness>
 </ResourceDictionary>

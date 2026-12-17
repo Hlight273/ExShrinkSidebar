@@ -133,7 +133,7 @@
     <value>记事本</value>
   </data>
   <data name="Ui_ConfigEditorTitle" xml:space="preserve">
-    <value>脚本配置编辑器</value>
+    <value>脚本配置</value>
   </data>
   <data name="Ui_NewConfigName" xml:space="preserve">
     <value>新配置</value>
@@ -151,7 +151,7 @@
     <value>Dock 展示序号：</value>
   </data>
   <data name="Ui_SummarySteps" xml:space="preserve">
-    <value>步骤: {0}</value>
+    <value>{0} 步</value>
   </data>
   <data name="Ui_SummaryOpenFolder" xml:space="preserve">
     <value>目录: {0}</value>
@@ -172,7 +172,7 @@
     <value>直接打开记事本</value>
   </data>
   <data name="Ui_AddRootTooltip" xml:space="preserve">
-    <value>新增根配置</value>
+    <value>添加动作</value>
   </data>
   <data name="Ui_SaveAndClose" xml:space="preserve">
     <value>保存并关闭</value>
@@ -282,8 +282,11 @@
   <data name="Ui_ProfileOk" xml:space="preserve">
     <value>确定</value>
   </data>
+  <data name="Ui_ProfilePromptTitle" xml:space="preserve">
+    <value>保存更改？</value>
+  </data>
   <data name="Ui_ProfilePrompt" xml:space="preserve">
-    <value>存在未保存的方案修改，是否保存？</value>
+    <value>存在未保存的修改，是否保存？</value>
   </data>
   <data name="Ui_ProfileRemove" xml:space="preserve">
     <value>确定删除方案“{0}”吗？</value>
@@ -326,4 +329,11 @@
   <data name="Ui_ThemeFallback" xml:space="preserve"><value>无法加载外观，已使用深色。请在编辑器中重新选择主题。</value></data>
   <data name="Ui_ThemeFailed" xml:space="preserve"><value>主题未更改。请检查安装资源和配置目录写入权限后重试。</value></data>
   <data name="Ui_RootCardTitle" xml:space="preserve"><value>根配置</value></data>
+  <data name="Ui_NotSet" xml:space="preserve"><value>未配置</value></data>
+  <data name="Ui_Unsaved" xml:space="preserve"><value>未保存</value></data>
+  <data name="Ui_SwitchLanguage" xml:space="preserve"><value>EN</value></data>
+  <data name="Ui_CornerTopLeft" xml:space="preserve"><value>左上角</value></data>
+  <data name="Ui_CornerTopRight" xml:space="preserve"><value>右上角</value></data>
+  <data name="Ui_CornerBottomLeft" xml:space="preserve"><value>左下角</value></data>
+  <data name="Ui_CornerBottomRight" xml:space="preserve"><value>右下角</value></data>
 </root>

@@ -13,7 +13,7 @@ public partial class EditorClosePrompt : Window
     internal EditorClosePrompt()
     {
         InitializeComponent();
-        Title = Get(ConfigEditorTitle);
+        Title = Get("Ui_ProfilePromptTitle");
         Question.Text = Get(ProfilePrompt);
         Save.Content = Get(ProfileSave);
         Discard.Content = Get(ProfileDiscard);
@@ -25,5 +25,14 @@ public partial class EditorClosePrompt : Window
     {
         SaveRequested = sender == Save;
         DialogResult = true;
+    }
+    /// <summary>关闭确认窗时保留编辑会话，不提交或丢弃草稿。</summary>
+    private void ClosePrompt(object sender, RoutedEventArgs e) => Close();
+
+    /// <summary>允许从自绘标题栏拖动确认窗。</summary>
+    private void OnDragMove(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+            DragMove();
     }
 }

@@ -30,8 +30,9 @@ public partial class AddConfigPanel
     /// <summary>刷新选择栏及其提示，不重建正在编辑的节点。</summary>
     private void RefreshProfileBar()
     {
-        Notice.Text = "";
-        ProfileLabel.Text = Get(ProfileCurrent);
+        Notice.Text = JsonSerializer.Serialize(_workingConfig) == JsonSerializer.Serialize(ConfigManager.Instance.Config)
+            ? "" : Get("Ui_Unsaved");
+        System.Windows.Automation.AutomationProperties.SetName(Picker, Get(ProfileCurrent));
         ManageLabel.Text = Get(ProfileManage);
         SearchBox.ToolTip = Get(ProfileSearch);
         Picker.ToolTip = _workingConfig.Active.name;

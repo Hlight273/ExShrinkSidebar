@@ -148,12 +148,7 @@ namespace ExShrinkSidebar.UI.Views.ContextMenu
             {
                 Checked = string.Equals(currentCulture, cultureName, StringComparison.OrdinalIgnoreCase)
             };
-            menuItem.Click += (_, __) =>
-            {
-                LocalizationHelper.ApplyCulture(cultureName);
-                RebuildMenu(); //语言变更后重建菜单以刷新文本
-                EVENT.emit(EventIds.ON_LANGUAGE_CHANGED, this, new LanguageChangedEventArg { CultureName = cultureName });
-            };
+            menuItem.Click += (_, __) => ((App)System.Windows.Application.Current).ChangeLanguage(cultureName);
             return menuItem;
         }
 

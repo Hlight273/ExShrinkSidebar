@@ -13,6 +13,6 @@ public partial class RootConfigCard : Border
         InitializeComponent();
         Node.SetData(config, 0, null, ordinal);
         Tag = Node;
-        Header.Text = UiTextCatalog.Get(UiTextCatalog.RootCardTitle);
+        System.Windows.Automation.AutomationProperties.SetName(this, UiTextCatalog.Get(UiTextCatalog.RootCardTitle));
     }
 }

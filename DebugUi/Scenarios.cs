@@ -47,9 +47,9 @@ internal static partial class UiAcceptance
                 var darkDock = dock.InnerPanel.Parent as Border;
                 var surface = darkDock!.Background;
                 Capture(editor, "editor-dark");
-                Click(editor.LightTheme);
+                Click(editor.ThemeBtn);
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-                Check(ThemeManager.Current == ThemeManager.Light && editor.LightTheme.IsChecked == true &&
+                Check(ThemeManager.Current == ThemeManager.Light && editor.ThemeGlyph.Data == editor.FindResource("MoonGlyph") &&
                     first.NameTextBox.Background != dark && darkDock.Background != surface, "编辑器与 Dock 未同步切换");
                 Capture(editor, "editor-light");
                 Capture(dock, "dock-light");
@@ -58,16 +58,18 @@ internal static partial class UiAcceptance
                 Check(ThemeManager.Current == ThemeManager.Light && ThemeWarnings == 0, "偏好重新加载失败");
                 // 独占偏好文件，使同目录原子替换在 Windows 上真实失败。
                 using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-                    Click(editor.DarkTheme);
-                Check(ThemeWarnings == 1 && ThemeManager.Current == ThemeManager.Light && editor.LightTheme.IsChecked == true,
+                    Click(editor.ThemeBtn);
+                Check(ThemeWarnings == 1 && ThemeManager.Current == ThemeManager.Light && editor.ThemeGlyph.Data == editor.FindResource("MoonGlyph"),
                     "写入失败后主题未回滚");
-                Click(editor.DarkTheme);
+                Click(editor.ThemeBtn);
                 Check(ThemeManager.Current == ThemeManager.Dark && roots[0].name == first.NameTextBox.Text &&
                     roots[0].name == "未保存的草稿" && first.IsLoaded, "换色丢失草稿");
                 File.WriteAllText(path, "{");
                 ThemeManager.Initialize();
                 Check(ThemeWarnings == 2 && ThemeManager.Current == ThemeManager.Dark, "异常偏好未回退");
-                Click(editor.DarkTheme);
+                Click(editor.LanguageBtn);
+                Click(editor.LanguageBtn);
+                Check(roots[0].name == "未保存的草稿", "切换语言丢失草稿");
                 break;
 
             case "editor":
@@ -109,6 +111,7 @@ internal static partial class UiAcceptance
                     move.Commit(roots);
                 }
                 Check(roots[1] == first.ConfigNode && editor.TreeContainer.Children[1] == first.DragContainer, "未复用原卡片排序");
+                Check(first.OrdinalText.Text == "02" && child.OrdinalText.Text == "2.1", "排序后层级编号未同步");
                 Capture(editor, "drag-reordered");
                 break;
 
@@ -209,10 +212,10 @@ internal static partial class UiAcceptance
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                         Capture(layout, $"layout-{culture}-{layout.Width}");
                         var card = (RootConfigCard)layout.TreeContainer.Children[0];
-                        Check(card.Header.Text == (culture == "en-US" ? "Root configuration" : "根配置") &&
+                        Check(card.Node.OrdinalText.Text == "01" &&
                             Visible<TextBlock>(card.Node.TypeComboBox).Any(t => t.Text == LocalizationHelper.GetLocalizedString(ExConfigType.Combine)),
                             "根节点标题或功能未本地化：" + culture);
-                        foreach (var entry in new FrameworkElement[] { layout.TitleText, layout.LightTheme, layout.CloseBtn, layout.ConfirmBtn })
+                        foreach (var entry in new FrameworkElement[] { layout.TitleText, layout.ThemeBtn, layout.LanguageBtn, layout.CloseBtn, layout.ConfirmBtn })
                         {
                             var pos = entry.TranslatePoint(new Point(), layout);
                             Check(pos.X >= 0 && pos.Y >= 0 && pos.X + entry.ActualWidth <= layout.ActualWidth + 1 &&

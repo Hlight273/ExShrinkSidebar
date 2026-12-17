@@ -24,7 +24,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         public NodeDetailWindow()
         {
             InitializeComponent();
-            CornerBox.ItemsSource = System.Enum.GetValues(typeof(ExWindowCorner));
+            CornerBox.ItemsSource = System.Enum.GetValues<ExWindowCorner>()
+                .ToDictionary(corner => corner, corner => UiTextCatalog.Get("Ui_Corner" + corner));
             ArgumentsLabel.Text = UiTextCatalog.Get(UiTextCatalog.DetailArguments);
             CornerLabel.Text = UiTextCatalog.Get(UiTextCatalog.DetailCorner);
             WidthLabel.Text = UiTextCatalog.Get(UiTextCatalog.DetailWidth);
@@ -49,7 +50,9 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
                 PlacementEnabled = cfg.configType == ExConfigType.OpenFolder && arg.windowCorner.HasValue
             };
             DataContext = _draft;
-            TitleText.Text = $"{cfg.name} {UiTextCatalog.Get(UiTextCatalog.DetailWindowSuffix)}";
+            Title = TitleText.Text = $"{cfg.name} {UiTextCatalog.Get(UiTextCatalog.DetailWindowSuffix)}";
+            TypeIcon.Source = new System.Windows.Media.Imaging.BitmapImage(
+                new Uri(Script.Utils.ResHelper.GetExConfigTypeIconPath(cfg.configType)));
             EnablePlacementCheckBox.Content = UiTextCatalog.Get(UiTextCatalog.DetailEnablePlacement);
 
             SetupLayout();
@@ -146,6 +149,13 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         {
             DialogResult = false;
             Close();
+        }
+
+        /// <summary>仅从自绘标题区域拖动窗口，关闭按钮独立处理取消操作。</summary>
+        private void OnDragMove(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+                DragMove();
         }
     }
 }

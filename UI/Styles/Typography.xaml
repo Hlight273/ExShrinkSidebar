@@ -4,12 +4,14 @@
     <!-- 编辑器正文、辅助信息、窗口标题与方案列表按信息层级区分字号。 -->
     <FontFamily x:Key="Font.Editor">Microsoft YaHei UI</FontFamily>
     <FontWeight x:Key="FontWeight.Heading">SemiBold</FontWeight>
+    <sys:Double x:Key="FontSize.NodeHint">11</sys:Double>
     <sys:Double x:Key="FontSize.Caption">12</sys:Double>
-    <sys:Double x:Key="FontSize.Body">14</sys:Double>
-    <sys:Double x:Key="FontSize.Profile">14</sys:Double>
-    <sys:Double x:Key="FontSize.EditorTitle">20</sys:Double>
-    <sys:Double x:Key="FontSize.DialogTitle">16</sys:Double>
+    <sys:Double x:Key="FontSize.Body">13</sys:Double>
+    <sys:Double x:Key="FontSize.Profile">13</sys:Double>
+    <sys:Double x:Key="FontSize.EditorTitle">15</sys:Double>
+    <sys:Double x:Key="FontSize.DialogTitle">15</sys:Double>
     <!-- Dock 序号和新增入口不跟随编辑器密度。 -->
     <sys:Double x:Key="FontSize.Dock.Ordinal">10</sys:Double>
     <sys:Double x:Key="FontSize.Dock.Add">12</sys:Double>
+    <FontFamily x:Key="Font.Ordinal">Consolas</FontFamily>
 </ResourceDictionary>

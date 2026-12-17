@@ -17,6 +17,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
     {
         private ButtonConfig _cfg;
         private int _depth;
+        private string _prefix = "";
+        private string _path = "";
         private bool _isBinding;
         private Point _dragStartPoint;
         private Point _dragGrabOffset;
@@ -37,10 +39,20 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         /// <summary>节点的树层级缩进，用于对齐快照及插入提示。</summary>
         internal double DragIndent => _depth * INDENT_WIDTH;
 
-        /// <summary>名称后的只读同级序号；从 1 开始，不写入配置名称或旧序号字段。</summary>
+        /// <summary>排序复用控件，父路径改变时同步刷新已有子树，不重建输入框。</summary>
         internal int SiblingOrdinal
         {
-            set => OrdinalText.Text = UiTextCatalog.Format(UiTextCatalog.NodeOrdinal, value);
+            set
+            {
+                _path = _prefix + value;
+                OrdinalText.Text = _depth == 0 ? value.ToString("D2") : _path;
+                for (int i = 0; i < ChildrenContainer.Children.Count; i++)
+                {
+                    var child = (SubConfigView)ChildrenContainer.Children[i];
+                    child._prefix = _path + ".";
+                    child.SiblingOrdinal = i + 1;
+                }
+            }
         }
 
         public SubConfigView()
@@ -64,7 +76,12 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             };
             TypeComboBox.SelectedValuePath = "Key";
             TypeComboBox.ItemsSource = Enum.GetValues<ExConfigType>()
-                .ToDictionary(type => type, type => LocalizationHelper.GetLocalizedString(type));
+                .Select(type => new
+                {
+                    Key = type,
+                    Value = LocalizationHelper.GetLocalizedString(type),
+                    IconPath = Script.Utils.ResHelper.GetExConfigTypeIconPath(type)
+                }).ToArray();
             System.Windows.Automation.AutomationProperties.SetName(NameTextBox, UiTextCatalog.Get(UiTextCatalog.ConfigNameLabel));
             System.Windows.Automation.AutomationProperties.SetName(TypeComboBox, UiTextCatalog.Get(UiTextCatalog.FunctionLabel));
         }
@@ -76,6 +93,12 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             _cfg = cfg;
             _depth = depth;
             _cfg.Parent = parent;
+            if (depth == 0)
+            {
+                OrdinalBadge.SetResourceReference(Border.BackgroundProperty, "Brush.Node.OrdinalSurface");
+                OrdinalText.SetResourceReference(ForegroundProperty, "Brush.Accent");
+                OrdinalText.SetResourceReference(FontWeightProperty, "FontWeight.Heading");
+            }
             SiblingOrdinal = siblingOrdinal;
 
             IndentPad.Width = depth * INDENT_WIDTH;
@@ -90,7 +113,15 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private void RefreshNodeDisplay()
         {
-            SummaryText.Text = BuildSummary();
+            var summary = BuildSummary();
+            NameTextBox.ToolTip = summary;
+            bool group = _cfg.useChainLogic;
+            bool missing = _cfg.configType is ExConfigType.OpenFolder or ExConfigType.Execute &&
+                           string.IsNullOrWhiteSpace(_cfg.arg?.path);
+            StatusBadge.Visibility = group || missing ? Visibility.Visible : Visibility.Collapsed;
+            SummaryText.Text = group ? summary : UiTextCatalog.Get("Ui_NotSet");
+            StatusBadge.SetResourceReference(Border.BackgroundProperty, missing ? "Brush.Node.WarningSurface" : "Brush.Action.IconHover");
+            SummaryText.SetResourceReference(ForegroundProperty, missing ? "Brush.Node.Warning" : "Brush.Node.Summary");
             UpdateNodeState();
         }
 
@@ -157,6 +188,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             foreach (var child in _cfg.logicChain)
             {
                 var view = new SubConfigView();
+                view._prefix = _path + ".";
                 view.SetData(child, _depth + 1, _cfg, ChildrenContainer.Children.Count + 1);
                 ChildrenContainer.Children.Add(view);
             }

@@ -12,32 +12,32 @@
     <SolidColorBrush x:Key="Brush.Text.Secondary" Color="#BEC2C7"/>
     <SolidColorBrush x:Key="Brush.Action.SecondaryHover" Color="#393939"/>
     <SolidColorBrush x:Key="Brush.Icon.Action" Color="#BEC2C7"/>
-    <SolidColorBrush x:Key="Brush.Action.Icon" Color="#343434"/>
-    <SolidColorBrush x:Key="Brush.Border.Icon" Color="#444444"/>
+    <SolidColorBrush x:Key="Brush.Action.Icon" Color="#00000000"/>
+    <SolidColorBrush x:Key="Brush.Border.Icon" Color="#00000000"/>
     <SolidColorBrush x:Key="Brush.Action.IconHover" Color="#393939"/>
-    <SolidColorBrush x:Key="Brush.Action.DeleteHover" Color="#393939"/>
-    <SolidColorBrush x:Key="Brush.Border.DeleteHover" Color="#444444"/>
+    <SolidColorBrush x:Key="Brush.Action.DeleteHover" Color="#53323B"/>
+    <SolidColorBrush x:Key="Brush.Border.DeleteHover" Color="#00000000"/>
     <SolidColorBrush x:Key="Brush.Dock.TileHover" Color="#393939"/>
     <!-- 输入、选项及下拉弹层 -->
-    <SolidColorBrush x:Key="Brush.Field.Surface" Color="#343434"/>
+    <SolidColorBrush x:Key="Brush.Field.Surface" Color="#36393E"/>
     <SolidColorBrush x:Key="Brush.Field.Text" Color="#F5F5F5"/>
     <SolidColorBrush x:Key="Brush.Field.Selection" Color="#74C7FF"/>
-    <SolidColorBrush x:Key="Brush.Field.Border" Color="#444444"/>
-    <SolidColorBrush x:Key="Brush.Field.BorderHover" Color="#BEC2C7"/>
+    <SolidColorBrush x:Key="Brush.Field.Border" Color="#00000000"/>
+    <SolidColorBrush x:Key="Brush.Field.BorderHover" Color="#6386AB"/>
     <SolidColorBrush x:Key="Brush.Option.Selected" Color="#233747"/>
     <SolidColorBrush x:Key="Brush.Option.Highlight" Color="#333333"/>
     <SolidColorBrush x:Key="Brush.Dropdown.Text" Color="#F5F5F5"/>
-    <SolidColorBrush x:Key="Brush.Dropdown.Surface" Color="#343434"/>
-    <SolidColorBrush x:Key="Brush.Dropdown.Border" Color="#444444"/>
+    <SolidColorBrush x:Key="Brush.Dropdown.Surface" Color="#36393E"/>
+    <SolidColorBrush x:Key="Brush.Dropdown.Border" Color="#00000000"/>
     <SolidColorBrush x:Key="Brush.Dropdown.Arrow" Color="#BEC2C7"/>
     <SolidColorBrush x:Key="Brush.Dropdown.Active" Color="#74C7FF"/>
     <SolidColorBrush x:Key="Brush.Dropdown.Popup" Color="#292929"/>
     <SolidColorBrush x:Key="Brush.Dropdown.PopupBorder" Color="#444444"/>
     <!-- 编辑器滚动条 -->
-    <SolidColorBrush x:Key="Brush.Scroll.Thumb" Color="#BEC2C7"/>
+    <SolidColorBrush x:Key="Brush.Scroll.Thumb" Color="#658C97A5"/>
     <!-- 编辑器窗口、方案入口与底栏 -->
-    <SolidColorBrush x:Key="Brush.Editor.Surface" Color="#202020"/>
-    <SolidColorBrush x:Key="Brush.Editor.Border" Color="#444444"/>
+    <SolidColorBrush x:Key="Brush.Editor.Surface" Color="#202124"/>
+    <SolidColorBrush x:Key="Brush.Editor.Border" Color="#686D75"/>
     <SolidColorBrush x:Key="Brush.Editor.Close" Color="#BEC2C7"/>
     <SolidColorBrush x:Key="Brush.Profile.ManageIcon" Color="#74C7FF"/>
     <SolidColorBrush x:Key="Brush.Editor.FooterBorder" Color="#444444"/>
@@ -61,14 +61,16 @@
     <SolidColorBrush x:Key="Brush.Profile.Error" Color="#FF9B9B"/>
     <!-- 根卡片 -->
     <SolidColorBrush x:Key="Brush.Card.Border" Color="#444444"/>
-    <SolidColorBrush x:Key="Brush.Card.Surface" Color="#2B2B2B"/>
+    <SolidColorBrush x:Key="Brush.Card.Surface" Color="#2A2C30"/>
     <SolidColorBrush x:Key="Brush.Card.Header" Color="#BEC2C7"/>
     <!-- 子节点、序号和层级引导线 -->
     <SolidColorBrush x:Key="Brush.Node.Icon" Color="#BEC2C7"/>
     <SolidColorBrush x:Key="Brush.Node.GripHover" Color="#BEC2C7"/>
     <SolidColorBrush x:Key="Brush.Node.Label" Color="#BEC2C7"/>
     <SolidColorBrush x:Key="Brush.Node.OrdinalSurface" Color="#273946"/>
-    <SolidColorBrush x:Key="Brush.Node.OrdinalText" Color="#74C7FF"/>
+    <SolidColorBrush x:Key="Brush.Node.OrdinalText" Color="#9AA1AB"/>
+    <SolidColorBrush x:Key="Brush.Node.WarningSurface" Color="#57412B"/>
+    <SolidColorBrush x:Key="Brush.Node.Warning" Color="#FFD290"/>
     <SolidColorBrush x:Key="Brush.Node.Summary" Color="#BEC2C7"/>
     <SolidColorBrush x:Key="Brush.Node.Guide" Color="#444444"/>
     <!-- 停靠方向控件 -->

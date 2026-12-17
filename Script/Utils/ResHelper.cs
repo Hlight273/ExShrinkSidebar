@@ -47,8 +47,18 @@ namespace ExShrinkSidebar.Script.Utils
             if (!string.IsNullOrEmpty(cfg.icon))
                 return GetPath(cfg.icon);
 
-            if (ButtonConfigDefine.TypeIconMap.TryGetValue(cfg.configType, out string iconFileName))
-                return GetPath(iconFileName, ButtonIconFolderPrefix);
+            return GetExConfigTypeIconPath(cfg.configType);
+        }
+
+        /// <summary>按动作类型获取内置图标，忽略节点自定义图标，资源缺失时使用默认图标。</summary>
+        public static string GetExConfigTypeIconPath(ExConfigType type)
+        {
+            if (ButtonConfigDefine.TypeIconMap.TryGetValue(type, out string iconFileName))
+            {
+                string path = GetPath(iconFileName, ButtonIconFolderPrefix);
+                if (File.Exists(path))
+                    return path;
+            }
 
             return GetPath("default.ico", ButtonIconFolderPrefix);
         }

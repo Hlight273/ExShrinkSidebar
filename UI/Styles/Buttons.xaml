@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Style x:Key="Button.Primary" TargetType="Button">
+        <Setter Property="Height" Value="{DynamicResource Size.Field}"/>
         <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
         <Setter Property="Padding" Value="{DynamicResource Padding.Action}"/>
@@ -60,14 +61,15 @@
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource Brush.Action.IconHover}"/>
-                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Focus}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="Button.Delete" TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Node.Icon}"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource Brush.Action.DeleteHover}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Profile.Delete}"/>
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.DeleteHover}"/>
             </Trigger>
         </Style.Triggers>
@@ -94,7 +96,6 @@
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource Brush.Action.IconHover}"/>
-                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Focus}"/>
             </Trigger>
         </Style.Triggers>
     </Style>

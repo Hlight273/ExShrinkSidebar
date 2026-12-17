@@ -12,10 +12,10 @@
             </Grid.RowDefinitions>
             <Grid Background="Transparent" MouseLeftButtonDown="MoveWindow">
                 <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="{StaticResource FontSize.DialogTitle}" FontWeight="{StaticResource FontWeight.Heading}" VerticalAlignment="Center"/>
-                <Button Style="{StaticResource Button.Icon}" MinWidth="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" HorizontalAlignment="Right" Click="Finish" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" ToolTip="{DynamicResource Done}"><Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CloseGlyph}"/></Button>
+                <Button Style="{StaticResource Button.Icon}" Width="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" HorizontalAlignment="Right" Click="Finish" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" ToolTip="{DynamicResource Done}"><Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CloseGlyph}"/></Button>
             </Grid>
             <DockPanel Grid.Row="1" Margin="0,8,0,14">
-                <Button Style="{StaticResource Button.Primary}" x:Name="Create" DockPanel.Dock="Right" Height="36" Margin="10,0,0,0" Foreground="{DynamicResource Brush.OnAccent}" Padding="{StaticResource Padding.ProfileAction}" Click="StartEdit">
+                <Button Style="{StaticResource Button.Primary}" x:Name="Create" DockPanel.Dock="Right" Height="{StaticResource Size.Field}" Margin="10,0,0,0" Foreground="{DynamicResource Brush.OnAccent}" Padding="{StaticResource Padding.ProfileAction}" Click="StartEdit">
                     <StackPanel Orientation="Horizontal">
                         <Rectangle Width="{StaticResource Size.Icon.Profile}" Height="{StaticResource Size.Icon.Profile}" Fill="{DynamicResource Brush.OnAccent}" OpacityMask="{StaticResource ProfileAddIcon}"/>
                         <TextBlock Text="{DynamicResource New}" Margin="7,0,0,0"/>
@@ -56,19 +56,19 @@
                                         <Path Style="{StaticResource Icon.Filled}" Data="{StaticResource GripGlyph}" Fill="{DynamicResource Brush.Profile.Grip}"/>
                                     </Border>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding CanEdit}">
-                                        <Button Style="{StaticResource Button.Icon}" MinWidth="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" ToolTip="{DynamicResource Rename}" Click="StartEdit" Tag="rename"><Path Style="{StaticResource Icon.Filled}" Data="{StaticResource EditGlyph}"/></Button>
-                                        <Button Style="{StaticResource Button.Icon}" MinWidth="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" ToolTip="{DynamicResource Copy}" Click="StartEdit" Tag="copy"><Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CopyGlyph}"/></Button>
-                                        <Button Style="{StaticResource Button.Delete}" MinWidth="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" ToolTip="{DynamicResource Delete}" Click="Remove" IsEnabled="{Binding CanDelete}">
-                                            <Rectangle Width="{StaticResource Size.Icon.Profile}" Height="{StaticResource Size.Icon.Profile}" Fill="{DynamicResource Brush.Profile.Delete}" OpacityMask="{StaticResource ProfileDeleteIcon}"/>
+                                        <Button Style="{StaticResource Button.Icon}" Width="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" ToolTip="{DynamicResource Rename}" Margin="{StaticResource Margin.IconGap}" Click="StartEdit" Tag="rename"><Path Style="{StaticResource Icon.Filled}" Data="{StaticResource EditGlyph}"/></Button>
+                                        <Button Style="{StaticResource Button.Icon}" Width="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" ToolTip="{DynamicResource Copy}" Margin="{StaticResource Margin.IconGap}" Click="StartEdit" Tag="copy"><Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CopyGlyph}"/></Button>
+                                        <Button Style="{StaticResource Button.Delete}" Width="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" ToolTip="{DynamicResource Delete}" Click="Remove" IsEnabled="{Binding CanDelete}">
+                                            <Rectangle Width="{StaticResource Size.Icon.Profile}" Height="{StaticResource Size.Icon.Profile}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" OpacityMask="{StaticResource ProfileDeleteIcon}"/>
                                         </Button>
                                     </StackPanel>
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Badge}" Margin="10,0,16,0" Foreground="{DynamicResource Brush.Profile.Success}" VerticalAlignment="Center" FontSize="{StaticResource FontSize.Body}"/>
                                     <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" Foreground="{DynamicResource Brush.Profile.Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
                                 <DockPanel x:Name="Write" Visibility="Collapsed">
-                                    <Button Style="{StaticResource Button.Icon}" MinWidth="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" DockPanel.Dock="Right" Click="CancelEdit" AutomationProperties.Name="{DynamicResource Cancel}" ToolTip="{DynamicResource Cancel}"><Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CloseGlyph}"/></Button>
-                                    <Button Style="{StaticResource Button.Icon}" MinWidth="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" DockPanel.Dock="Right" Click="Accept" AutomationProperties.Name="{DynamicResource Done}" ToolTip="{DynamicResource Done}" Foreground="{DynamicResource Brush.Profile.Success}"><Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CheckGlyph}"/></Button>
-                                    <TextBox Style="{StaticResource Input.Text}" Height="34" Margin="4,0,8,0" Text="{Binding DraftName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsVisibleChanged="FocusName"/>
+                                    <Button Style="{StaticResource Button.Icon}" Width="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" DockPanel.Dock="Right" Click="CancelEdit" AutomationProperties.Name="{DynamicResource Cancel}" ToolTip="{DynamicResource Cancel}"><Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CloseGlyph}"/></Button>
+                                    <Button Style="{StaticResource Button.Icon}" Width="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}" DockPanel.Dock="Right" Margin="{StaticResource Margin.IconGap}" Click="Accept" AutomationProperties.Name="{DynamicResource Done}" ToolTip="{DynamicResource Done}" Foreground="{DynamicResource Brush.Profile.Success}"><Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CheckGlyph}"/></Button>
+                                    <TextBox Style="{StaticResource Input.Text}" Margin="4,0,8,0" Text="{Binding DraftName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsVisibleChanged="FocusName"/>
                                 </DockPanel>
                             </Grid>
                             <DataTemplate.Triggers>
@@ -82,7 +82,7 @@
                 </ListBox>
             </Border>
             <DockPanel Grid.Row="3" Margin="0,16,0,0">
-                <Button Style="{StaticResource Button.Secondary}" DockPanel.Dock="Right" Content="{DynamicResource Done}" Foreground="{DynamicResource Brush.Text.Strong}" MinWidth="84" Height="36" Click="Finish"/>
+                <Button Style="{StaticResource Button.Secondary}" DockPanel.Dock="Right" Content="{DynamicResource Done}" Foreground="{DynamicResource Brush.Text.Strong}" MinWidth="84" Height="{StaticResource Size.Field}" Click="Finish"/>
                 <TextBlock x:Name="Error" Foreground="{DynamicResource Brush.Profile.Error}" VerticalAlignment="Center" TextWrapping="Wrap"/>
             </DockPanel>
         </Grid>

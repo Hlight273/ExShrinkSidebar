@@ -40,8 +40,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         public AddConfigPanel()
         {
             InitializeComponent();
-            DarkTheme.IsChecked = ThemeManager.Current == ThemeManager.Dark;
-            LightTheme.IsChecked = ThemeManager.Current == ThemeManager.Light;
+            RefreshThemeButton();
             _dragScrollTimer.Tick += OnDragScrollTick;
             EVENT.on<ConfigNodeEventArg>(EventIds.ON_CONFIG_NODE_DELETE_REQUEST, OnNodeDeleteRequest);
             EVENT.on<LanguageChangedEventArg>(EventIds.ON_LANGUAGE_CHANGED, OnLanguageChanged);
@@ -50,9 +49,10 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         /// <summary>打开全部方案的独立工作副本。</summary>
         public void Init()
         {
+            LanguageBtn.Content = UiTextCatalog.Get("Ui_SwitchLanguage");
             TitleText.Text = UiTextCatalog.Get(UiTextCatalog.ConfigEditorTitle);
             AddRootBtn.ToolTip = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
-            AddRootBtn.Content = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
+            AddLabel.Text = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
             ConfirmBtn.Content = UiTextCatalog.Get(UiTextCatalog.ProfileSave);
             _workingConfig = ConfigManager.Instance.CloneConfig(ConfigManager.Instance.Config);
             _rootList = _workingConfig.Active.buttons;
@@ -283,9 +283,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         /// <summary>以实际生效的主题恢复选中项，写入失败不触碰配置草稿。</summary>
         private void OnThemeClick(object sender, RoutedEventArgs e)
         {
-            ThemeManager.Switch(sender == LightTheme ? ThemeManager.Light : ThemeManager.Dark);
-            DarkTheme.IsChecked = ThemeManager.Current == ThemeManager.Dark;
-            LightTheme.IsChecked = ThemeManager.Current == ThemeManager.Light;
+            ThemeManager.Switch(ThemeManager.Current == ThemeManager.Dark ? ThemeManager.Light : ThemeManager.Dark);
+            RefreshThemeButton();
         }
 
         private void OnDragMove(object sender, MouseButtonEventArgs e)
@@ -351,13 +350,28 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             Height = Math.Max(MinHeight, Height + verticalChange);
         }
 
+        /// <summary>显示目标主题，切换失败时仍以实际已生效的主题为准。</summary>
+        private void RefreshThemeButton()
+        {
+            bool dark = ThemeManager.Current == ThemeManager.Dark;
+            ThemeGlyph.SetResourceReference(System.Windows.Shapes.Path.DataProperty, dark ? "SunGlyph" : "MoonGlyph");
+            ThemeBtn.ToolTip = UiTextCatalog.Get(dark ? "Ui_ThemeLight" : "Ui_ThemeDark");
+        }
+
+        /// <summary>切换应用语言，沿用托盘的通知和草稿刷新路径。</summary>
+        private void OnLanguageClick(object sender, RoutedEventArgs e)
+        {
+            ((App)System.Windows.Application.Current).ChangeLanguage(
+                System.Globalization.CultureInfo.CurrentUICulture.Name == "en-US" ? "zh-CN" : "en-US");
+        }
+
         private void OnLanguageChanged(object sender, LanguageChangedEventArg e)
         {
-            DarkTheme.ToolTip = UiTextCatalog.Get("Ui_ThemeDark");
-            LightTheme.ToolTip = UiTextCatalog.Get("Ui_ThemeLight");
+            RefreshThemeButton();
+            LanguageBtn.Content = UiTextCatalog.Get("Ui_SwitchLanguage");
             TitleText.Text = UiTextCatalog.Get(UiTextCatalog.ConfigEditorTitle);
             AddRootBtn.ToolTip = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
-            AddRootBtn.Content = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
+            AddLabel.Text = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
             ConfirmBtn.Content = UiTextCatalog.Get(UiTextCatalog.ProfileSave);
             CloseBtn.ToolTip = Asset.Properties.StringResources.Ui_CloseEditor;
             RenderTree();

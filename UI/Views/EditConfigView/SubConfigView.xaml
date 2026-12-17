@@ -18,18 +18,25 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="34"/>
-                    <ColumnDefinition Width="176"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="188"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="34"/>
-                    <ColumnDefinition Width="34"/>
-                    <ColumnDefinition Width="34"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <Border x:Name="IndentPad" Grid.Column="0"/>
+                <Border x:Name="OrdinalBadge" Grid.Column="2" MinWidth="{StaticResource Size.Ordinal}" Margin="0,0,38,0"
+                        CornerRadius="{StaticResource Radius.Action}" VerticalAlignment="Center"
+                        Height="{StaticResource Size.Badge}" HorizontalAlignment="Left">
+                    <TextBlock x:Name="OrdinalText" FontFamily="{StaticResource Font.Ordinal}"
+                               TextAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Brush.Node.OrdinalText}" FontSize="{StaticResource FontSize.Caption}"/>
+                </Border>
 
                 <Control x:Name="ChildDragHandle" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" Grid.Column="1"
-                         Width="28" Height="{StaticResource Size.Field}" Margin="0,0,4,0" VerticalAlignment="Top"
+                         Width="{StaticResource Size.IconButton}" Height="{StaticResource Size.Field}" Margin="0,0,4,0" VerticalAlignment="Top"
                          Cursor="SizeAll" Focusable="False"
                          PreviewMouseLeftButtonDown="DragHandle_MouseDown"
                          PreviewMouseMove="DragHandle_MouseMove"
@@ -54,8 +61,8 @@
 
                 <ToggleButton x:Name="ExpandBtn" ToolTip="{x:Static res:StringResources.Ui_ToggleChildren}"
                         AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
-                              Grid.Column="2"
-                              Width="28"
+                              Grid.Column="2" HorizontalAlignment="Right" Margin="{StaticResource Margin.IconGap}"
+                              Width="{StaticResource Size.IconButton}"
                               Height="{StaticResource Size.Field}"
                               VerticalAlignment="Top"
                               Visibility="Collapsed"
@@ -66,43 +73,40 @@
 
                 <ComboBox x:Name="TypeComboBox" Style="{StaticResource EditorDropdown}"
                           Grid.Column="3"
-                          Margin="4,0"
+                          Margin="{StaticResource Margin.ActionGap}"
                           VerticalAlignment="Top"
                           FontSize="{StaticResource FontSize.Body}"
                           SelectionChanged="TypeComboBox_SelectionChanged">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"/>
+                            <DockPanel ToolTip="{Binding Value}">
+                                <Image Source="{Binding IconPath}" Width="{StaticResource Size.Icon.Node}"
+                                       Height="{StaticResource Size.Icon.Node}" Margin="{StaticResource Margin.ActionGap}"/>
+                                <TextBlock Text="{Binding Value}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
 
-                <StackPanel Grid.Column="4" Margin="4,0,8,0">
-                    <DockPanel LastChildFill="True">
-                        <Border DockPanel.Dock="Right" Background="{DynamicResource Brush.Node.OrdinalSurface}" CornerRadius="{StaticResource Radius.Ordinal}"
-                                Margin="8,0,0,0" Padding="{StaticResource Padding.Ordinal}" MinWidth="56" VerticalAlignment="Center">
-                            <TextBlock x:Name="OrdinalText" Foreground="{DynamicResource Brush.Node.OrdinalText}" FontSize="{StaticResource FontSize.Caption}"
-                                       HorizontalAlignment="Center"/>
-                        </Border>
-                        <TextBox Style="{StaticResource Input.Text}" x:Name="NameTextBox"
-                                 MinWidth="150"
-                                 VerticalAlignment="Center"
-                                 TextChanged="NameTextBox_TextChanged"/>
-                    </DockPanel>
-
-                    <DockPanel LastChildFill="True" Margin="0,8,0,0">
-                        <TextBlock x:Name="SummaryText" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
-                                   VerticalAlignment="Center"
-                                   Foreground="{DynamicResource Brush.Node.Summary}"
-                                   FontSize="{StaticResource FontSize.Caption}"
-                                   TextTrimming="CharacterEllipsis"/>
-                    </DockPanel>
-                </StackPanel>
+                <Grid Grid.Column="4" Margin="{StaticResource Margin.ActionGap}">
+                    <!-- 让名称框按剩余列宽滚动文本，避免长名称把右侧操作推到视口外。 -->
+                    <Canvas x:Name="NameHost" MinWidth="136" Height="{StaticResource Size.Field}">
+                        <TextBox Style="{StaticResource Input.Text}" x:Name="NameTextBox" Width="{Binding ActualWidth, ElementName=NameHost}"
+                                 TextChanged="NameTextBox_TextChanged">
+                            <TextBox.Tag>
+                                <Border x:Name="StatusBadge" VerticalAlignment="Center" CornerRadius="{StaticResource Radius.Card}"
+                                        Margin="{StaticResource Margin.IconGap}" Padding="{StaticResource Padding.Badge}" IsHitTestVisible="False">
+                                    <TextBlock x:Name="SummaryText" FontSize="{StaticResource FontSize.NodeHint}"/>
+                                </Border>
+                            </TextBox.Tag>
+                        </TextBox>
+                    </Canvas>
+                </Grid>
 
                 <Button x:Name="MoreParamsBtn" ToolTip="{x:Static res:StringResources.Ui_NodeParameters}"
                         AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
-                        Grid.Column="5"
-                        Width="28"
+                        Grid.Column="5" Margin="{StaticResource Margin.IconGap}"
+                        Width="{StaticResource Size.IconButton}"
                         Height="{StaticResource Size.Field}"
                         VerticalAlignment="Top"
                         Style="{StaticResource Button.Icon}"
@@ -112,8 +116,8 @@
 
                 <Button x:Name="AddChildBtn" ToolTip="{x:Static res:StringResources.Ui_AddChild}"
                         AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
-                        Grid.Column="6"
-                        Width="28"
+                        Grid.Column="6" Margin="{StaticResource Margin.IconGap}"
+                        Width="{StaticResource Size.IconButton}"
                         Height="{StaticResource Size.Field}"
                         VerticalAlignment="Top"
                         Style="{StaticResource Button.Icon}"
@@ -123,12 +127,12 @@
 
                 <Button x:Name="DeleteBtn" ToolTip="{x:Static res:StringResources.Ui_DeleteNode}"
                         AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" Grid.Column="7"
-                        Width="28"
+                        Width="{StaticResource Size.IconButton}"
                         Height="{StaticResource Size.Field}"
                         VerticalAlignment="Top"
                         Style="{StaticResource Button.Delete}"
                         Click="DeleteBtn_Click">
-                    <Rectangle Width="{StaticResource Size.Icon.Node}" Height="{StaticResource Size.Icon.Node}" Fill="{DynamicResource Brush.Node.Icon}" OpacityMask="{StaticResource ProfileDeleteIcon}"/>
+                    <Rectangle Width="{StaticResource Size.Icon.Node}" Height="{StaticResource Size.Icon.Node}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" OpacityMask="{StaticResource ProfileDeleteIcon}"/>
                 </Button>
             </Grid>
         </Border>

@@ -1,4 +1,5 @@
 using ExShrinkSidebar.Script.Core;
+using ExShrinkSidebar.Script.Core.Event;
 using ExShrinkSidebar.Script.Localization;
 using ExShrinkSidebar.Script.Utils;
 using ExShrinkSidebar.UI.Views.ContextMenu;
@@ -16,6 +17,14 @@ namespace ExShrinkSidebar
     {
         private Forms.NotifyIcon _notifyIcon;
         private ContextMenuManager _trayMenuManager;
+
+        /// <summary>统一托盘与编辑器的语言入口，验收模式下允许没有托盘。</summary>
+        internal void ChangeLanguage(string cultureName)
+        {
+            LocalizationHelper.ApplyCulture(cultureName);
+            _trayMenuManager?.RebuildMenu();
+            EVENT.emit(EventIds.ON_LANGUAGE_CHANGED, this, new LanguageChangedEventArg { CultureName = cultureName });
+        }
 
         protected override void OnStartup(StartupEventArgs e)
         {

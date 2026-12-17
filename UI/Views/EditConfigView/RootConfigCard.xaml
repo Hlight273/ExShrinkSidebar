@@ -2,10 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:ExShrinkSidebar.UI.Views.EditConfigView"
-        Margin="0,0,0,14" Padding="{StaticResource Padding.Card}" CornerRadius="{StaticResource Radius.Card}"
-        BorderBrush="{DynamicResource Brush.Card.Border}" BorderThickness="1" Background="{DynamicResource Brush.Card.Surface}">
+        Margin="0,0,0,10" Padding="{StaticResource Padding.Card}" CornerRadius="{StaticResource Radius.Card}"
+        BorderBrush="{DynamicResource Brush.Card.Border}" BorderThickness="0" Background="{DynamicResource Brush.Card.Surface}">
     <StackPanel>
-        <TextBlock x:Name="Header" Foreground="{DynamicResource Brush.Card.Header}" FontSize="{StaticResource FontSize.Caption}" FontWeight="{StaticResource FontWeight.Heading}" Margin="4,0,0,3"/>
         <local:SubConfigView x:Name="Node"/>
     </StackPanel>
 </Border>
