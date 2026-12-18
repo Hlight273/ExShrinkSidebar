@@ -12,4 +12,13 @@
     <sys:Double x:Key="Size.Icon.Stroke">20</sys:Double>
     <sys:Double x:Key="Size.ScrollBar">12</sys:Double>
     <sys:Double x:Key="Size.Badge">24</sys:Double>
+    <!-- Dock 用户入口、双端手柄及吸附提示的结构尺寸。 -->
+    <sys:Double x:Key="Size.Dock.Entry">72</sys:Double>
+    <sys:Double x:Key="Size.Dock.Handle">24</sys:Double>
+    <sys:Double x:Key="Size.Dock.Dot">2.5</sys:Double>
+    <sys:Double x:Key="Size.Dock.DotShort">10</sys:Double>
+    <sys:Double x:Key="Size.Dock.DotLong">25</sys:Double>
+    <sys:Double x:Key="Size.Dock.Guide">6</sys:Double>
+    <sys:Double x:Key="Size.Dock.CenterMark">2</sys:Double>
+    <sys:Double x:Key="Size.Dock.CenterExtension">14</sys:Double>
 </ResourceDictionary>

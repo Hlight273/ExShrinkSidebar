@@ -66,17 +66,18 @@
     "Brush.Node.Warning": "#9A560D",
     "Brush.Node.Summary": "#69717C",
     "Brush.Node.Guide": "#D5D9DE",
-    "Brush.Dock.Toggle": "#FAFAFA",
-    "Brush.Dock.ToggleBorder": "#D5D9DE",
     "Brush.Dock.Surface": "#F3F4F6",
-    "Brush.Dock.Track": "#D5D9DE",
     "Brush.Text.Strong": "#34383E",
     "Brush.Icon.Strong": "#1B2027",
-    "Color.Dock.Glow": "#1B2027",
     "Brush.Node.Selected": "#E6F3FF",
     "Brush.Drag.Shadow": "#41000000",
     "Brush.Drag.Surface": "#FFFFFF",
     "Brush.Drag.Border": "#0067B6",
-    "Brush.Drag.Target": "#0067B6"
+    "Brush.Drag.Target": "#0067B6",
+    "Brush.Dock.Handle": "#73202020",
+    "Brush.Dock.HandleHover": "#202020",
+    "Brush.Dock.Snap": "#0077BF",
+    "Brush.Dock.SnapFill": "#B3F3F4F6",
+    "Color.Dock.SnapGlow": "#0077BF"
   }
 }

@@ -16,13 +16,16 @@
     {
         public DockEdge edge { get; set; }
         public int screenIndex { get; set; }
+        /// <summary>本次会话的有效位置，空值表示默认居中。</summary>
+        public DockPlacement? placement { get; set; }
 
         public object Clone()
         {
             return new DockModel
             {
                 edge = this.edge,
-                screenIndex = this.screenIndex
+                screenIndex = this.screenIndex,
+                placement = this.placement
             };
         }
     }

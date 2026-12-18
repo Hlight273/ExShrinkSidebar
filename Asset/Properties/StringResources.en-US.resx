@@ -336,4 +336,46 @@
   <data name="Ui_CornerTopRight" xml:space="preserve"><value>Top right</value></data>
   <data name="Ui_CornerBottomLeft" xml:space="preserve"><value>Bottom left</value></data>
   <data name="Ui_CornerBottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="Ui_DockHandle" xml:space="preserve">
+    <value>Adjust dock position</value>
+  </data>
+  <data name="Ui_DockHandleHint" xml:space="preserve">
+    <value>Drag to reposition the dock, right-click for options</value>
+  </data>
+  <data name="Ui_DockTop" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="Ui_DockBottom" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="Ui_DockLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="Ui_DockRight" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="Ui_DockConnected" xml:space="preserve">
+    <value>This edge is connected to another display</value>
+  </data>
+  <data name="Ui_DockScreen" xml:space="preserve">
+    <value>Display {0}: {1}</value>
+  </data>
+  <data name="Ui_DockCenter" xml:space="preserve">
+    <value>Center along edge</value>
+  </data>
+  <data name="Ui_DockRetry" xml:space="preserve">
+    <value>Retry saving dock position</value>
+  </data>
+  <data name="Ui_DockSaveFailed" xml:space="preserve">
+    <value>The dock position is active for this session, but could not be saved. It may not be restored after restart. Check configuration file permissions and retry saving from the handle menu.</value>
+  </data>
+  <data name="Ui_DockNoEdge" xml:space="preserve">
+    <value>This display has no available edge</value>
+  </data>
+  <data name="Ui_DockPreviewFailed" xml:space="preserve">
+    <value>The dock preview could not be displayed. Dragging was canceled. Please try again.</value>
+  </data>
+  <data name="Ui_DockPreviewLog" xml:space="preserve">
+    <value>Error log: {0}</value>
+  </data>
 </root>

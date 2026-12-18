@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using ExShrinkSidebar.Script.Core;
 using ExShrinkSidebar.Script.Utils;
@@ -21,8 +22,12 @@ public class DockManager
     private IntPtr hwnd = IntPtr.Zero;
     private bool paused = false;
 
-    // 动画相关变量
-    private readonly DispatcherTimer animationTimer;
+    // 仅在显隐过渡期间订阅 WPF 的显示帧，避免 1ms 高优先级计时器挤占渲染。
+    private bool isAnimating;
+    private long previousFrameTimestamp;
+    private int lastNativeLeft;
+    private int lastNativeTop;
+    private double screenScale = 1d;
 
     // 双缓冲变量：动画过程中只读写这些变量，绝不访问 window 属性
     private double animCurrentLeft;
@@ -33,8 +38,9 @@ public class DockManager
     private double cachedHeight;
     private DockVisibilityState visibilityState = DockVisibilityState.Hidden;
 
-    private const double ANIMATION_FACTOR = 0.2; // 调大一点，响应更快
-    private const double DOCK_THICKNESS_DIP = 150;
+    // 保留指数缓出的运动曲线，以 8ms 为基准计算实际经过时间对应的缓动比例。
+    private const double ANIMATION_FACTOR = 0.2;
+    private const double ANIMATION_REFERENCE_MS = 8;
     private const double HIDE_PADDING_DIP = 20;
     private const double EDGE_TRIGGER_DIP = 2;
 
@@ -45,11 +51,6 @@ public class DockManager
         InitializeWindowHandle();
         EnsureTopmost();
 
-        // 使用 Send 优先级，确保动画逻辑优先于其他 UI 逻辑
-        animationTimer = new DispatcherTimer(DispatcherPriority.Send);
-        animationTimer.Interval = TimeSpan.FromMilliseconds(1); // 尽可能快的间隔
-        animationTimer.Tick += AnimationTimer_Tick;
-
         Debug.WriteLine("DockManager 初始化");
 #if DEBUG
         if (ExShrinkSidebar.UiAcceptance.Active) return;
@@ -58,19 +59,50 @@ public class DockManager
         HookManager.Start();
     }
 
-    public void Pause() => paused = true;
-    public void Resume() => paused = false;
+    /// <summary>手柄或菜单操作开始时停止动画，并保持 Dock 展开。</summary>
+    public void Pause()
+    {
+        paused = true;
+        StopAnimation();
+        var layout = DockLayout.Calculate(ScreenHelper.GetScreen(DockState.CurrentScreenIndex),
+            DockState.CurrentEdge, ConfigManager.Instance.Config.Active.buttons.Count);
+        ApplyLayout(layout, true);
+    }
+
+    /// <summary>恢复鼠标显隐，并确保原生窗口仍处于置顶层级。</summary>
+    public void Resume()
+    {
+        paused = false;
+        EnsureTopmostWhenVisible();
+    }
+
+    /// <summary>当前实际物理矩形用于保留手柄抓取偏移。</summary>
+    internal System.Drawing.Rectangle PhysicalBounds
+    {
+        get
+        {
+            var rect = GetWindowBounds();
+            return System.Drawing.Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom);
+        }
+    }
+
+    internal bool IsAnimating => isAnimating;
+
+    internal bool IsShown => visibilityState != DockVisibilityState.Hidden &&
+        visibilityState != DockVisibilityState.AnimatingToHidden;
 
     private void RegisterTopmostEnforcement()
     {
         window.SourceInitialized += OnSourceInitialized;
         window.Deactivated += OnWindowDeactivated;
+        window.DpiChanged += OnWindowDpiChanged;
     }
 
     private void UnregisterTopmostEnforcement()
     {
         window.SourceInitialized -= OnSourceInitialized;
         window.Deactivated -= OnWindowDeactivated;
+        window.DpiChanged -= OnWindowDpiChanged;
     }
 
     private void OnSourceInitialized(object sender, EventArgs e)
@@ -85,6 +117,13 @@ public class DockManager
         window.Dispatcher.BeginInvoke(
             DispatcherPriority.ApplicationIdle,
             new Action(EnsureTopmostWhenVisible));
+    }
+
+    /// <summary>系统 DPI 变化后刷新当前停靠屏的触发距离比例。</summary>
+    private void OnWindowDpiChanged(object sender, System.Windows.DpiChangedEventArgs e)
+    {
+        if (ScreenHelper.IsValidScreenIndex(DockState.CurrentScreenIndex))
+            screenScale = GetScreenScale(ScreenHelper.GetBounds(DockState.CurrentScreenIndex));
     }
 
     private void InitializeWindowHandle()
@@ -121,9 +160,7 @@ public class DockManager
         get => (DockState.curDockOrientation == DockOrientation.Vertical) ? cachedWidth : cachedHeight;
     }
 
-    private double CurrentScreenScale => GetScreenScale(ScreenHelper.GetBounds(DockState.CurrentScreenIndex));
-
-    private static double GetScreenScale(System.Drawing.Rectangle bounds)
+    internal static double GetScreenScale(System.Drawing.Rectangle bounds)
     {
         try
         {
@@ -154,12 +191,24 @@ public class DockManager
 
     private void ApplyNativePosition(double left, double top, double width, double height)
     {
-        SetWindowPos(hwnd, HWND_TOPMOST,
-            (int)Math.Round(left),
-            (int)Math.Round(top),
-            Math.Max(1, (int)Math.Round(width)),
-            Math.Max(1, (int)Math.Round(height)),
+        lastNativeLeft = (int)Math.Round(left);
+        lastNativeTop = (int)Math.Round(top);
+        SetWindowPos(hwnd, HWND_TOPMOST, lastNativeLeft, lastNativeTop,
+            Math.Max(1, (int)Math.Round(width)), Math.Max(1, (int)Math.Round(height)),
             SWP_TOPMOST_POSITION_FLAGS);
+    }
+
+    /// <summary>动画每帧仅移动物理位置，尺寸和置顶层级已由布局和显示入口设置。</summary>
+    private void MoveNativeWindow(double left, double top)
+    {
+        int x = (int)Math.Round(left);
+        int y = (int)Math.Round(top);
+        if (x == lastNativeLeft && y == lastNativeTop) return;
+        if (SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, SWP_ANIMATION_FLAGS))
+        {
+            lastNativeLeft = x;
+            lastNativeTop = y;
+        }
     }
 
     private void SyncWpfBoundsFromNative(double left, double top)
@@ -184,7 +233,7 @@ public class DockManager
             DispatcherPriority.Render,
             new Action(() =>
             {
-                if (hwnd == IntPtr.Zero) return;
+                if (hwnd == IntPtr.Zero || isAnimating) return;
                 var current = GetWindowBounds();
                 SyncWpfBoundsFromNative(current.Left, current.Top);
             }));
@@ -205,96 +254,55 @@ public class DockManager
         }
     }
 
-    // 初始化位置 (瞬间定位)
-    public void updateEdgePosition()
+    /// <summary>按共同布局计算立即定位，保留当前显隐状态。</summary>
+    internal void ApplyLayout(DockLayout layout, bool shown, bool preserveAnimation = false)
     {
-        animationTimer.Stop(); // 停止正在进行的动画
+        screenScale = layout.Scale;
+        var placement = DockState.Model.placement;
+        var rect = layout.GetRectangle(placement is { autoCenter: not true } ? placement.offsetDip : null);
+        cachedWidth = rect.Width;
+        cachedHeight = rect.Height;
+        int left = rect.Left, top = rect.Top;
 
-        var bound = ScreenHelper.GetBounds(DockState.CurrentScreenIndex);
-        var dockThickness = DOCK_THICKNESS_DIP * CurrentScreenScale;
-        double EDGE_LENGTH = (DockState.curDockOrientation == DockOrientation.Vertical
-            ? bound.Height : bound.Width) * 0.9;
-
-        double newLeft, newTop;
-
-        switch (DockState.CurrentEdge)
+        // 方案刷新只改变沿边长度和起点，继续当前显隐动画，避免刷新时突然跳到终点。
+        if (preserveAnimation && isAnimating)
         {
-            case DockEdge.Top:
-                cachedWidth = EDGE_LENGTH;
-                cachedHeight = dockThickness;
-                newLeft = bound.Left + (bound.Width - cachedWidth) / 2;
-                newTop = bound.Top - cachedHeight;
-                break;
-            case DockEdge.Bottom:
-                cachedWidth = EDGE_LENGTH;
-                cachedHeight = dockThickness;
-                newLeft = bound.Left + (bound.Width - cachedWidth) / 2;
-                newTop = bound.Bottom;
-                break;
-            case DockEdge.Left:
-                cachedWidth = dockThickness;
-                cachedHeight = EDGE_LENGTH;
-                newLeft = bound.Left - cachedWidth;
-                newTop = bound.Top + (bound.Height - cachedHeight) / 2;
-                break;
-            case DockEdge.Right:
-                cachedWidth = dockThickness;
-                cachedHeight = EDGE_LENGTH;
-                newLeft = bound.Right;
-                newTop = bound.Top + (bound.Height - cachedHeight) / 2;
-                break;
-            default: return;
+            if (layout.Horizontal)
+            {
+                animCurrentLeft = animTargetLeft = left;
+                top = (int)Math.Round(animCurrentTop);
+            }
+            else
+            {
+                animCurrentTop = animTargetTop = top;
+                left = (int)Math.Round(animCurrentLeft);
+            }
+            ApplyNativePosition(left, top, cachedWidth, cachedHeight);
+            return;
+        }
+        StopAnimation();
+
+        if (!shown)
+        {
+            switch (layout.Edge)
+            {
+                case DockEdge.Top: top -= rect.Height; break;
+                case DockEdge.Bottom: top += rect.Height; break;
+                case DockEdge.Left: left -= rect.Width; break;
+                case DockEdge.Right: left += rect.Width; break;
+            }
         }
 
-        // 1. 同步动画缓冲区变量（统一使用物理像素）
-        animCurrentLeft = newLeft;
-        animCurrentTop = newTop;
-        animTargetLeft = newLeft;
-        animTargetTop = newTop;
-        visibilityState = DockVisibilityState.Hidden;
-
-        // 2. 使用 Win32 API 瞬间定位，避免 WPF 布局延迟
-        ApplyNativePosition(newLeft, newTop, cachedWidth, cachedHeight);
-        ScheduleWpfBoundsSync();
-#if DEBUG
-        if (ExShrinkSidebar.UiAcceptance.Active) ShowDock();
-#endif
-
-        Debug.WriteLine("Edge w h:"+ cachedWidth + " " + cachedHeight);
-    }
-
-    /// <summary>仅调整沿边长度与越界坐标，保留垂直于边缘的显隐动画和目标。</summary>
-    public void ResizeForButtons(int count)
-    {
-        var screen = ScreenHelper.GetBounds(DockState.CurrentScreenIndex);
-        var bounds = GetWindowBounds();
-        // 与容量公式共用每项 88 DIP 及三个预留位置，空方案仍能容纳编辑和停靠控件。
-        var scale = CurrentScreenScale;
-        var length = (Math.Max(5, count) + 3d) * 88 * scale;
-        var saved = ConfigManager.Instance.Config.dockPlacement;
-        double? offset = saved != null && saved.edge == DockState.CurrentEdge &&
-            saved.device == ScreenHelper.GetScreen(DockState.CurrentScreenIndex).DeviceName
-            ? saved.offsetDip * scale : null;
-        double left = bounds.Left, top = bounds.Top;
-        if (DockState.curDockOrientation == DockOrientation.Horizontal)
-        {
-            cachedWidth = Math.Min(length, screen.Width * 0.9);
-            left = screen.Left + Math.Clamp(offset ?? (screen.Width - cachedWidth) / 2, 0, screen.Width - cachedWidth);
-            animCurrentLeft = animTargetLeft = left;
-        }
-        else
-        {
-            cachedHeight = Math.Min(length, screen.Height * 0.9);
-            top = screen.Top + Math.Clamp(offset ?? (screen.Height - cachedHeight) / 2, 0, screen.Height - cachedHeight);
-            animCurrentTop = animTargetTop = top;
-        }
+        animCurrentLeft = animTargetLeft = left;
+        animCurrentTop = animTargetTop = top;
+        visibilityState = shown ? DockVisibilityState.Shown : DockVisibilityState.Hidden;
         ApplyNativePosition(left, top, cachedWidth, cachedHeight);
-        SyncWpfBoundsFromNative(left, top);
+        ScheduleWpfBoundsSync();
     }
 
     private void OnMouseMove(int x, int y)
     {
-        if (paused || hwnd == IntPtr.Zero) return;
+        if (paused || hwnd == IntPtr.Zero || !ScreenHelper.IsValidScreenIndex(DockState.CurrentScreenIndex)) return;
 
         if (!ScreenHelper.IsPointOnScreen(x, y, DockState.CurrentScreenIndex))
         {
@@ -303,9 +311,8 @@ public class DockManager
         }
 
         var bound = ScreenHelper.GetBounds(DockState.CurrentScreenIndex);
-        var scale = CurrentScreenScale;
-        var offset = HiddenOffset + HIDE_PADDING_DIP * scale;
-        var trigger = EDGE_TRIGGER_DIP * scale;
+        var offset = HiddenOffset + HIDE_PADDING_DIP * screenScale;
+        var trigger = EDGE_TRIGGER_DIP * screenScale;
 
         switch (DockState.CurrentEdge)
         {
@@ -330,22 +337,17 @@ public class DockManager
 
     public void ShowDock()
     {
-        EnsureTopmost();
-
-        // 动画阶段保持使用停靠时确定的固定尺寸，避免透明窗口布局把 ActualSize 挤小。
-        EnsureCachedSize();
-
         if (visibilityState == DockVisibilityState.Shown || visibilityState == DockVisibilityState.AnimatingToShown)
-        {
             return;
-        }
 
+        EnsureTopmost();
+        EnsureCachedSize();
         var bound = ScreenHelper.GetBounds(DockState.CurrentScreenIndex);
 
         // 每次显隐都以窗口当前物理位置为基准，避免拖拽后回弹到旧缓存坐标。
         var currentBounds = GetWindowBounds();
-        animCurrentLeft = currentBounds.Left;
-        animCurrentTop = currentBounds.Top;
+        animCurrentLeft = lastNativeLeft = currentBounds.Left;
+        animCurrentTop = lastNativeTop = currentBounds.Top;
 
         // 2. 计算目标位置
         animTargetLeft = animCurrentLeft;
@@ -360,29 +362,21 @@ public class DockManager
         }
         visibilityState = DockVisibilityState.AnimatingToShown;
         Debug.WriteLine("show:"+cachedHeight+ " " + cachedWidth);
-        // 3. 启动动画
-        if (!animationTimer.IsEnabled)
-        {
-            animationTimer.Start();
-        }
-
+        StartAnimation();
     }
 
     public void HideDock()
     {
-        EnsureCachedSize();
-
         if (visibilityState == DockVisibilityState.Hidden || visibilityState == DockVisibilityState.AnimatingToHidden)
-        {
             return;
-        }
 
+        EnsureCachedSize();
         var bound = ScreenHelper.GetBounds(DockState.CurrentScreenIndex);
 
         // 每次显隐都以窗口当前物理位置为基准，避免拖拽后回弹到旧缓存坐标。
         var currentBounds = GetWindowBounds();
-        animCurrentLeft = currentBounds.Left;
-        animCurrentTop = currentBounds.Top;
+        animCurrentLeft = lastNativeLeft = currentBounds.Left;
+        animCurrentTop = lastNativeTop = currentBounds.Top;
 
         // 2. 计算目标位置
         animTargetLeft = animCurrentLeft;
@@ -397,47 +391,58 @@ public class DockManager
         }
         visibilityState = DockVisibilityState.AnimatingToHidden;
 
-        // 3. 启动动画
-        if (!animationTimer.IsEnabled)
-        {
-            animationTimer.Start();
-        }
+        StartAnimation();
         Debug.WriteLine("hide w d:" + cachedWidth + " " + cachedHeight);
     }
 
-    private void AnimationTimer_Tick(object sender, EventArgs e)
+    /// <summary>显隐开始或反向时以当前原生位置为起点，按实际显示帧更新。</summary>
+    private void StartAnimation()
     {
-        // 【关键优化点】
-        // 这里的逻辑非常纯粹：纯数学计算 + 纯 Win32 API 调用
-        // 没有任何 WPF 属性读取，没有布局计算，所以帧率极高
+        previousFrameTimestamp = Stopwatch.GetTimestamp();
+        if (isAnimating) return;
+        isAnimating = true;
+        CompositionTarget.Rendering += OnAnimationFrame;
+    }
 
-        animCurrentLeft += (animTargetLeft - animCurrentLeft) * ANIMATION_FACTOR;
-        animCurrentTop += (animTargetTop - animCurrentTop) * ANIMATION_FACTOR;
+    /// <summary>完成、暂停或关闭时都取消显示帧订阅，避免隐藏后仍持续渲染。</summary>
+    private void StopAnimation()
+    {
+        if (!isAnimating) return;
+        isAnimating = false;
+        CompositionTarget.Rendering -= OnAnimationFrame;
+    }
 
-        Debug.WriteLine("tick:" + cachedWidth + " "+ cachedHeight + " ;"+ animCurrentLeft + " " + animCurrentTop);
+    /// <summary>按实际帧间隔缓动，跳过重复的整数像素位置并在终点同步 WPF。</summary>
+    private void OnAnimationFrame(object? sender, EventArgs e)
+    {
+        if (!isAnimating || hwnd == IntPtr.Zero) return;
+        long now = Stopwatch.GetTimestamp();
+        double elapsed = Stopwatch.GetElapsedTime(previousFrameTimestamp, now).TotalMilliseconds;
+        previousFrameTimestamp = now;
+        double factor = 1 - Math.Pow(1 - ANIMATION_FACTOR, elapsed / ANIMATION_REFERENCE_MS);
 
-        // 直接调用 Win32 API 更新窗口位置
-        ApplyNativePosition(animCurrentLeft, animCurrentTop, cachedWidth, cachedHeight);
+        animCurrentLeft += (animTargetLeft - animCurrentLeft) * factor;
+        animCurrentTop += (animTargetTop - animCurrentTop) * factor;
 
-        // 结束判定
         if (Math.Abs(animCurrentLeft - animTargetLeft) < 1.0 &&
             Math.Abs(animCurrentTop - animTargetTop) < 1.0)
         {
-            ApplyNativePosition(animTargetLeft, animTargetTop, cachedWidth, cachedHeight);
-
-            // 动画结束时，将物理像素坐标同步回 WPF 的逻辑坐标。
-            ScheduleWpfBoundsSync();
+            animCurrentLeft = animTargetLeft;
+            animCurrentTop = animTargetTop;
+            MoveNativeWindow(animTargetLeft, animTargetTop);
             visibilityState = visibilityState == DockVisibilityState.AnimatingToShown
-                ? DockVisibilityState.Shown
-                : DockVisibilityState.Hidden;
-
-            animationTimer.Stop();
+                ? DockVisibilityState.Shown : DockVisibilityState.Hidden;
+            StopAnimation();
+            ScheduleWpfBoundsSync();
+            return;
         }
+        MoveNativeWindow(animCurrentLeft, animCurrentTop);
     }
 
     public void Cleanup()
     {
-        animationTimer.Stop();
+        StopAnimation();
+        hwnd = IntPtr.Zero;
         HookManager.MouseMoved -= OnMouseMove;
         HookManager.Stop();
         UnregisterTopmostEnforcement();
@@ -476,11 +481,14 @@ public class DockManager
     private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
     private const uint SWP_NOSIZE = 0x0001;
     private const uint SWP_NOMOVE = 0x0002;
+    // 显隐帧只移动窗口，不重复调整窗口层级。
+    private const uint SWP_NOZORDER = 0x0004;
     private const uint SWP_NOACTIVATE = 0x0010;
     private const uint SWP_NOOWNERZORDER = 0x0200;
     private const uint SWP_NOSENDCHANGING = 0x0400; // 防止 WPF 收到多余的移动消息
     private const uint SWP_TOPMOST_FLAGS = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
     private const uint SWP_TOPMOST_POSITION_FLAGS = SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_NOSENDCHANGING;
+    private const uint SWP_ANIMATION_FLAGS = SWP_NOSIZE | SWP_NOZORDER | SWP_TOPMOST_POSITION_FLAGS;
     private const uint MONITOR_DEFAULTTONEAREST = 2;
     private const uint MDT_EFFECTIVE_DPI = 0;
     #endregion

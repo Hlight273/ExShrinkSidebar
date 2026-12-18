@@ -336,4 +336,46 @@
   <data name="Ui_CornerTopRight" xml:space="preserve"><value>右上角</value></data>
   <data name="Ui_CornerBottomLeft" xml:space="preserve"><value>左下角</value></data>
   <data name="Ui_CornerBottomRight" xml:space="preserve"><value>右下角</value></data>
+  <data name="Ui_DockHandle" xml:space="preserve">
+    <value>调整停靠位置</value>
+  </data>
+  <data name="Ui_DockHandleHint" xml:space="preserve">
+    <value>拖动调整停靠位置，右键查看更多选项</value>
+  </data>
+  <data name="Ui_DockTop" xml:space="preserve">
+    <value>上方</value>
+  </data>
+  <data name="Ui_DockBottom" xml:space="preserve">
+    <value>下方</value>
+  </data>
+  <data name="Ui_DockLeft" xml:space="preserve">
+    <value>左侧</value>
+  </data>
+  <data name="Ui_DockRight" xml:space="preserve">
+    <value>右侧</value>
+  </data>
+  <data name="Ui_DockConnected" xml:space="preserve">
+    <value>该边缘与其他显示器相连</value>
+  </data>
+  <data name="Ui_DockScreen" xml:space="preserve">
+    <value>显示器 {0}：{1}</value>
+  </data>
+  <data name="Ui_DockCenter" xml:space="preserve">
+    <value>沿边居中</value>
+  </data>
+  <data name="Ui_DockRetry" xml:space="preserve">
+    <value>重试保存停靠位置</value>
+  </data>
+  <data name="Ui_DockSaveFailed" xml:space="preserve">
+    <value>停靠位置已在当前会话生效，但未能保存。重启可能无法恢复此位置。请检查配置文件权限，再从手柄菜单重试保存。</value>
+  </data>
+  <data name="Ui_DockNoEdge" xml:space="preserve">
+    <value>该显示器没有可用边缘</value>
+  </data>
+  <data name="Ui_DockPreviewFailed" xml:space="preserve">
+    <value>无法显示停靠预览，已取消本次拖动。请重新尝试。</value>
+  </data>
+  <data name="Ui_DockPreviewLog" xml:space="preserve">
+    <value>异常日志：{0}</value>
+  </data>
 </root>

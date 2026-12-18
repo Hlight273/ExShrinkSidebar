@@ -5,5 +5,6 @@
         <ResourceDictionary Source="Typography.xaml"/>
         <ResourceDictionary Source="Spacing.xaml"/>
         <ResourceDictionary Source="Sizes.xaml"/>
+        <ResourceDictionary Source="Dock.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

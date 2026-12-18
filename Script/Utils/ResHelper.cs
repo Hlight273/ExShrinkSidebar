@@ -70,8 +70,11 @@ namespace ExShrinkSidebar.Script.Utils
 #if DEBUG
             if (UiAcceptance.Active) return UiAcceptance.ConfigPath;
 #endif
-            string roamingAppData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            return GetPath(roamingAppData + "/ExShrinkBar/Config/config.json");
+            // 优先使用进程的 APPDATA，允许以独立环境启动发布产物而不读写另一个实例的配置。
+            string? roamingAppData = Environment.GetEnvironmentVariable("APPDATA");
+            if (string.IsNullOrWhiteSpace(roamingAppData) || !Path.IsPathFullyQualified(roamingAppData))
+                roamingAppData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            return Path.Combine(roamingAppData, "ExShrinkBar", "Config", "config.json");
         }
 
         public static string GetButtonConfigPathOld() => GetPath("Asset/Resource/Config/config.json");

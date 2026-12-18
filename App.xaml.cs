@@ -51,10 +51,13 @@ namespace ExShrinkSidebar
             mainWindow.Show();
         }
 
-        public void RecreateMainWindow()
+        /// <summary>跨屏提交后仅重建一次 Dock，按原显隐状态展开或隐藏。</summary>
+        public void RecreateMainWindow(bool showDock = false)
         {
             MainWindow?.Close();
-            CreateMainWindow().Show();
+            var window = CreateMainWindow();
+            window.InitiallyShown = showDock;
+            window.Show();
         }
 
         private MainWindow CreateMainWindow()

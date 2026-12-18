@@ -44,4 +44,7 @@
     <Thickness x:Key="Margin.ResizeGrip">2</Thickness>
     <Thickness x:Key="Margin.ScrollThumb">3</Thickness>
     <Thickness x:Key="Padding.Badge">7,2</Thickness>
+    <Thickness x:Key="Margin.Dock.Entry">8</Thickness>
+    <CornerRadius x:Key="Radius.Dock.Handle">10</CornerRadius>
+    <Thickness x:Key="Border.Dock.Snap">2</Thickness>
 </ResourceDictionary>

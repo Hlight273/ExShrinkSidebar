@@ -74,19 +74,21 @@
     <SolidColorBrush x:Key="Brush.Node.Summary" Color="#BEC2C7"/>
     <SolidColorBrush x:Key="Brush.Node.Guide" Color="#444444"/>
     <!-- 停靠方向控件 -->
-    <SolidColorBrush x:Key="Brush.Dock.Toggle" Color="#343434"/>
-    <SolidColorBrush x:Key="Brush.Dock.ToggleBorder" Color="#444444"/>
     <!-- 侧边栏和拖动区域 -->
     <SolidColorBrush x:Key="Brush.Dock.Surface" Color="#202020"/>
-    <SolidColorBrush x:Key="Brush.Dock.Track" Color="#444444"/>
     <!-- 高对比文字与图形；阴影属性需要 Color 而非画刷。 -->
     <SolidColorBrush x:Key="Brush.Text.Strong" Color="#F5F5F5"/>
     <SolidColorBrush x:Key="Brush.Icon.Strong" Color="#F5F5F5"/>
-    <Color x:Key="Color.Dock.Glow">#F5F5F5</Color>
     <!-- 节点工作副本选中、拖动快照及落点指示 -->
     <SolidColorBrush x:Key="Brush.Node.Selected" Color="#273946"/>
     <SolidColorBrush x:Key="Brush.Drag.Shadow" Color="#41000000"/>
     <SolidColorBrush x:Key="Brush.Drag.Surface" Color="#2B2B2B"/>
     <SolidColorBrush x:Key="Brush.Drag.Border" Color="#74C7FF"/>
     <SolidColorBrush x:Key="Brush.Drag.Target" Color="#74C7FF"/>
+    <!-- 手柄和吸附反馈分别使用语义化画刷，适配两套主题。 -->
+    <SolidColorBrush x:Key="Brush.Dock.Handle" Color="#7DFAFAFA"/>
+    <SolidColorBrush x:Key="Brush.Dock.HandleHover" Color="#FAFAFA"/>
+    <SolidColorBrush x:Key="Brush.Dock.Snap" Color="#73D6FF"/>
+    <SolidColorBrush x:Key="Brush.Dock.SnapFill" Color="#B3202020"/>
+    <Color x:Key="Color.Dock.SnapGlow">#73D6FF</Color>
 </ResourceDictionary>

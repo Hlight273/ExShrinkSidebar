@@ -3,50 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:ExShrinkSidebar.UI.ViewModels.Common"
         xmlns:ctrl="clr-namespace:ExShrinkSidebar.UI.Views.MainWindow"
-        WindowStyle="None"
-        ResizeMode="NoResize"
-        AllowsTransparency="True"
-        Background="Transparent"
-        Topmost="True"
-        ShowInTaskbar="False"
-        Height="150">
-
-
-
-    <Grid>
-        <!-- 主内容区 -->
-        <Border Background="{DynamicResource Brush.Dock.Surface}" CornerRadius="{StaticResource Radius.Dock.Panel}" Padding="{StaticResource Padding.Dock.Panel}">
-            <StackPanel x:Name="InnerPanel"
-                 Orientation="Horizontal"
-                 HorizontalAlignment="Center"
-                 VerticalAlignment="Center">
-                <StackPanel x:Name="ButtonPanel"
-                     Orientation="Horizontal"
-                     HorizontalAlignment="Center"
-                     VerticalAlignment="Center"/>
-                <ctrl:AddConfigButton/>
-            </StackPanel>
-
-        </Border>
-
-        <!-- 停靠位置控件 - 放在右上角 -->
-        <ctrl:DockPositionToggle x:Name="dockPositionToggle"
-            Width="100"
-            Height="100"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Top"
-            Margin="0,0,0,0"
-            Opacity="0.8"/>
-
-        <!-- 拖拽条 -->
-        <Border x:Name="DragBar"
-            CornerRadius="{StaticResource Radius.Dock.Panel}"
-            Height="10"
-            Background="{DynamicResource Brush.Dock.Track}"
-            VerticalAlignment="Bottom"
-            Cursor="SizeWE"
-            MouseLeftButtonDown="DragBar_MouseDown"
-            MouseMove="DragBar_MouseMove"
-            MouseLeftButtonUp="DragBar_MouseUp"/>
-    </Grid>
+        WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
+        Background="Transparent" Topmost="True" ShowInTaskbar="False"
+        Title="ExShrinkSidebar" ShowActivated="False" Height="150">
+    <ctrl:DockChrome x:Name="Chrome"/>
 </local:WindowBase>

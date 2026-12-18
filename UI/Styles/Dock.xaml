@@ -1,0 +1,111 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 两端手柄复用同一命中区和点阵模板，方向由停靠布局确定。 -->
+    <Style x:Key="Dock.Handle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Dock.Handle}"/>
+        <Setter Property="Cursor" Value="SizeAll"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource Radius.Dock.Handle}">
+                        <UniformGrid x:Name="Dots" Rows="5" Columns="2" Width="{DynamicResource Size.Dock.DotShort}" Height="{DynamicResource Size.Dock.DotLong}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <UniformGrid.Resources>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Width" Value="{DynamicResource Size.Dock.Dot}"/>
+                                    <Setter Property="Height" Value="{DynamicResource Size.Dock.Dot}"/>
+                                    <Setter Property="Fill" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                </Style>
+                            </UniformGrid.Resources>
+                            <Ellipse/><Ellipse/><Ellipse/><Ellipse/><Ellipse/>
+                            <Ellipse/><Ellipse/><Ellipse/><Ellipse/><Ellipse/>
+                        </UniformGrid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="DockPanel.Dock" Value="Top">
+                            <Setter TargetName="Dots" Property="Rows" Value="2"/>
+                            <Setter TargetName="Dots" Property="Columns" Value="5"/>
+                            <Setter TargetName="Dots" Property="Width" Value="{DynamicResource Size.Dock.DotLong}"/>
+                            <Setter TargetName="Dots" Property="Height" Value="{DynamicResource Size.Dock.DotShort}"/>
+                        </Trigger>
+                        <Trigger Property="DockPanel.Dock" Value="Bottom">
+                            <Setter TargetName="Dots" Property="Rows" Value="2"/>
+                            <Setter TargetName="Dots" Property="Columns" Value="5"/>
+                            <Setter TargetName="Dots" Property="Width" Value="{DynamicResource Size.Dock.DotLong}"/>
+                            <Setter TargetName="Dots" Property="Height" Value="{DynamicResource Size.Dock.DotShort}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Dock.HandleHover}"/>
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource Brush.Dock.TileHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Dock.HandleHover}"/>
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource Brush.Dock.TileHover}"/>
+                        </Trigger>
+                        <Trigger Property="Tag" Value="Pressed">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Dock.Snap}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Dock.Menu" TargetType="ContextMenu">
+        <Setter Property="Background" Value="{DynamicResource Brush.Dropdown.Popup}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Dropdown.PopupBorder}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Dropdown.Text}"/>
+        <Setter Property="Padding" Value="{DynamicResource Padding.Popup}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource Radius.Popup}">
+                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- 停靠菜单没有子菜单，勾选和键盘高亮复用主题图标及选项色。 -->
+    <Style x:Key="Dock.MenuItem" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Dropdown.Text}"/>
+        <Setter Property="Padding" Value="{DynamicResource Padding.Option}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Item" Background="Transparent" CornerRadius="{DynamicResource Radius.Option}"
+                            Padding="{TemplateBinding Padding}">
+                        <DockPanel LastChildFill="True">
+                            <Grid DockPanel.Dock="Left" Width="{DynamicResource Size.IconButton}">
+                                <Path x:Name="Check" Data="{DynamicResource CheckGlyph}"
+                                      Width="{DynamicResource Size.Icon.Node}" Height="{DynamicResource Size.Icon.Node}"
+                                      Fill="{DynamicResource Brush.Accent}" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"/>
+                            </Grid>
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Item" Property="Background" Value="{DynamicResource Brush.Option.Highlight}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Item" Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

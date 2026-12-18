@@ -75,7 +75,7 @@ namespace ExShrinkSidebar.Script.Core
         {
             if (_protected)
             {
-                MessageBox.Show(Get(ProfileProtected), Get(ConfigEditorTitle));
+                if (!positionOnly) MessageBox.Show(Get(ProfileProtected), Get(ConfigEditorTitle));
                 return false;
             }
 
@@ -85,7 +85,7 @@ namespace ExShrinkSidebar.Script.Core
             {
                 // 拖动只提交正式树，编辑器则只提交草稿树，互相不覆盖各自拥有的状态。
                 snapshot = CloneConfig(positionOnly ? Config : draft);
-                snapshot.dockPlacement = positionOnly ? placement : Config.dockPlacement;
+                snapshot.dockPlacement = positionOnly ? placement : DockState.PlacementRestored ? DockState.Model.placement : Config.dockPlacement;
                 var dir = Path.GetDirectoryName(configPath)!;
                 Directory.CreateDirectory(dir);
                 var backup = Path.Combine(dir, "config.v1.bak");
@@ -109,11 +109,13 @@ namespace ExShrinkSidebar.Script.Core
             {
                 try { File.Delete(temp); }
                 catch (Exception cleanup) { System.Diagnostics.Debug.WriteLine(cleanup); }
-                MessageBox.Show(Get(ProfileSaveFailed) + Environment.NewLine + ex.Message, Get(ConfigEditorTitle));
+                if (!positionOnly) MessageBox.Show(Get(ProfileSaveFailed) + Environment.NewLine + ex.Message, Get(ConfigEditorTitle));
+                else System.Diagnostics.Trace.TraceError(ex.ToString());
                 return false;
             }
 
             Config = snapshot;
+            if (DockState.PlacementRestored) DockState.MarkPlacementSaved(snapshot.dockPlacement);
             _legacy = false;
             // 初始化时单例尚未构造完毕，首次渲染由主窗口加载流程负责。
             if (!positionOnly && (_existing || _instance.IsValueCreated))
@@ -144,6 +146,11 @@ namespace ExShrinkSidebar.Script.Core
         /// <summary>先扫描全部树再修复冲突，避免占用后续尚未访问的合法编号。</summary>
         private void NormalizeConfig(AppConfig config)
         {
+            if (config.dockPlacement is { } placement &&
+                (string.IsNullOrWhiteSpace(placement.device) || !Enum.IsDefined(placement.edge) || !double.IsFinite(placement.offsetDip)))
+                config.dockPlacement = null;
+            else if (config.dockPlacement is { } valid)
+                config.dockPlacement = valid with { offsetDip = Math.Max(0, valid.offsetDip), autoCenter = valid.autoCenter ?? false };
             config.profiles ??= [];
             if (config.profiles.Count == 0)
                 config.profiles.Add(new ConfigProfile { name = Get(ProfileDefault) });

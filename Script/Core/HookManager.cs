@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Threading;
 
 public static class HookManager
 {
@@ -13,6 +14,12 @@ public static class HookManager
     private static IntPtr hookId = IntPtr.Zero;
 
     private static LowLevelMouseProc proc = HookCallback;
+    // 低级鼠标 Hook 在安装它的界面线程回调，只保留等待派发的最新坐标。
+    private static bool mouseMovePending;
+    private static int latestMouseX;
+    private static int latestMouseY;
+    // 换屏重建会停止并重新安装 Hook，旧派发任务不能影响新一轮 Hook。
+    private static int hookGeneration;
 
     public static void Start()
     {
@@ -47,13 +54,19 @@ public static class HookManager
                 !dispatcher.HasShutdownStarted &&
                 !dispatcher.HasShutdownFinished)
             {
-                dispatcher.BeginInvoke(() =>
+                latestMouseX = x;
+                latestMouseY = y;
+                if (!mouseMovePending)
                 {
-                    if (hookId != IntPtr.Zero)
+                    mouseMovePending = true;
+                    int generation = hookGeneration;
+                    dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
                     {
-                        MouseMoved?.Invoke(x, y);
-                    }
-                });
+                        if (generation != hookGeneration || hookId == IntPtr.Zero) return;
+                        mouseMovePending = false;
+                        MouseMoved?.Invoke(latestMouseX, latestMouseY);
+                    }));
+                }
             }
         }
 
@@ -72,6 +85,8 @@ public static class HookManager
 
         UnhookWindowsHookEx(hookId);
         hookId = IntPtr.Zero;
+        hookGeneration++;
+        mouseMovePending = false;
     }
 
     #region Win32

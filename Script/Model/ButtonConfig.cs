@@ -13,7 +13,7 @@ namespace ExShrinkSidebar.Script.Model
         /// <summary>按用户指定顺序存储的全部方案。</summary>
         public List<ConfigProfile> profiles { get; set; } = [];
 
-        /// <summary>所有方案共用的手动停靠位置；空值表示默认居中。</summary>
+        /// <summary>所有方案共用的停靠位置；空值表示默认居中。</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public DockPlacement? dockPlacement { get; set; }
 
@@ -23,7 +23,11 @@ namespace ExShrinkSidebar.Script.Model
     }
 
     /// <summary>使用显示器设备名和逻辑坐标，避免显示器枚举顺序或缩放变化造成偏移。</summary>
-    public sealed record DockPlacement(string device, DockEdge edge, double offsetDip);
+    /// <param name="device">目标显示器设备名。</param>
+    /// <param name="edge">目标可用边缘。</param>
+    /// <param name="offsetDip">沿边起点相对于目标屏幕的非负 DIP 偏移。</param>
+    /// <param name="autoCenter">为 true 时随布局尺寸重新居中；旧记录默认为手动偏移。</param>
+    public sealed record DockPlacement(string device, DockEdge edge, double offsetDip, bool? autoCenter = false);
 
     /// <summary>具有稳定标识和独立动作树的配置方案。</summary>
     public sealed class ConfigProfile
