@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 using Button = System.Windows.Controls.Button;
@@ -31,7 +32,10 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
         private Forms.Screen? _originScreen;
         private DockDragSession? _drag;
         private DockDragPreview? _preview;
-        private DockDragFrame? _frame;
+        private TimeSpan? _lastDragFrame;
+        private long _nextTopologyCheck;
+        // 拖动时低频复核屏幕变化，松手提交前仍立即完整校验。
+        private const int TopologyCheckIntervalMs = 120;
         private WpfContextMenu? _menu;
         private bool _suppressRightMenu;
         private bool _suppressLeftRelease;
@@ -164,6 +168,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
                 return;
             }
             _dragTimer.Start();
+            CompositionTarget.Rendering += OnDragFrame;
         }
 
         /// <summary>仅在已捕获手柄时更新拖动。</summary>
@@ -172,9 +177,18 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
             if (_pressedHandle != null)
             {
                 e.Handled = true;
-                // 首次越过阈值立即反馈；后续指针更新统一由拖动计时器按帧处理。
+                // 首次越过阈值立即反馈，后续只在显示帧采样最新坐标。
                 if (_drag == null) UpdateDrag();
             }
+        }
+
+        /// <summary>同一显示帧可能因布局变化再次回调，只定位一次镜像。</summary>
+        private void OnDragFrame(object? sender, EventArgs e)
+        {
+            var time = ((RenderingEventArgs)e).RenderingTime;
+            if (_lastDragFrame == time) return;
+            _lastDragFrame = time;
+            UpdateDrag();
         }
 
         /// <summary>超过系统阈值才创建镜像，并始终使用物理指针位置计算候选。</summary>
@@ -192,20 +206,18 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
                     _preview.Failed += ReportPreviewFailure;
                 }
 
-                if (_drag?.IsTopologyCurrent != true)
-                {
-                    EndDrag(false);
-                    return;
-                }
                 if (_lastCursor == cursor) return;
                 _lastCursor = cursor;
 
                 var buttons = ConfigManager.Instance.Config.Active.buttons;
-                _frame = _drag.Update(cursor, buttons.Count);
-                _preview!.Render(_frame, buttons);
+                var frame = _drag!.Update(cursor, buttons.Count);
+                _preview.Render(frame, buttons);
                 // 显示预览时若系统同步通知失焦或取消，结束请求将在 finally 统一执行。
                 if (_pendingDragEnd == null)
-                    Chrome.Opacity = _originBounds.IntersectsWith(_frame.Rectangle) ? 0 : 0.25;
+                {
+                    double opacity = _originBounds.IntersectsWith(frame.Rectangle) ? 0 : 0.25;
+                    if (Chrome.Opacity != opacity) Chrome.Opacity = opacity;
+                }
             }
             catch (Exception ex)
             {
@@ -338,7 +350,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
             }
         }
 
-        /// <summary>捕获期间监听取消输入与指针变化，不注册常驻热键。</summary>
+        /// <summary>独立监听取消输入和屏幕失效，即使指针静止也能结束拖动。</summary>
         private void OnDragTimer(object? sender, EventArgs e)
         {
             if (_pressedHandle == null)
@@ -362,7 +374,15 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
                 EndDrag(false);
                 return;
             }
-            UpdateDrag();
+            if (_drag != null && Environment.TickCount64 >= _nextTopologyCheck)
+            {
+                _nextTopologyCheck = Environment.TickCount64 + TopologyCheckIntervalMs;
+                try
+                {
+                    if (!_drag.IsTopologyCurrent) EndDrag(false);
+                }
+                catch (Exception ex) { ReportPreviewFailure(ex); }
+            }
         }
 
         /// <summary>先结束捕获会话并清理预览，再提交位置；主动释放捕获不会二次取消。</summary>
@@ -397,7 +417,9 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
             _preview = null;
             if (!_suppressRightMenu) _dragTimer.Stop();
             _drag = null;
-            _frame = null;
+            CompositionTarget.Rendering -= OnDragFrame;
+            _lastDragFrame = null;
+            _nextTopologyCheck = 0;
             _lastCursor = null;
             _originLayout = null;
             _originScreen = null;

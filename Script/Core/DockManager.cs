@@ -25,6 +25,7 @@ public class DockManager
     // 仅在显隐过渡期间订阅 WPF 的显示帧，避免 1ms 高优先级计时器挤占渲染。
     private bool isAnimating;
     private long previousFrameTimestamp;
+    private double remainingAnimationMs;
     private int lastNativeLeft;
     private int lastNativeTop;
     private double screenScale = 1d;
@@ -38,9 +39,10 @@ public class DockManager
     private double cachedHeight;
     private DockVisibilityState visibilityState = DockVisibilityState.Hidden;
 
-    // 保留指数缓出的运动曲线，以 8ms 为基准计算实际经过时间对应的缓动比例。
-    private const double ANIMATION_FACTOR = 0.2;
-    private const double ANIMATION_REFERENCE_MS = 8;
+    // 完整显隐的时长（毫秒），让位移分散在整个过渡期间。
+    private const double AnimationDurationMs = 180;
+    // 限制单帧推进的毫秒数，避免线程短暂阻塞后直接跳到终点。
+    private const double MaxAnimationStepMs = 24;
     private const double HIDE_PADDING_DIP = 20;
     private const double EDGE_TRIGGER_DIP = 2;
 
@@ -398,6 +400,9 @@ public class DockManager
     /// <summary>显隐开始或反向时以当前原生位置为起点，按实际显示帧更新。</summary>
     private void StartAnimation()
     {
+        // 二次缓出时剩余距离与剩余时间的平方成正比，反向短行程不必再走完整时长。
+        double distance = Math.Max(Math.Abs(animTargetLeft - animCurrentLeft), Math.Abs(animTargetTop - animCurrentTop));
+        remainingAnimationMs = AnimationDurationMs * Math.Sqrt(Math.Min(1, distance / Math.Max(1, HiddenOffset)));
         previousFrameTimestamp = Stopwatch.GetTimestamp();
         if (isAnimating) return;
         isAnimating = true;
@@ -419,7 +424,11 @@ public class DockManager
         long now = Stopwatch.GetTimestamp();
         double elapsed = Stopwatch.GetElapsedTime(previousFrameTimestamp, now).TotalMilliseconds;
         previousFrameTimestamp = now;
-        double factor = 1 - Math.Pow(1 - ANIMATION_FACTOR, elapsed / ANIMATION_REFERENCE_MS);
+        // 用剩余时间的比例求本帧位移，沿边坐标在方案刷新后仍以最新布局为准。
+        double before = remainingAnimationMs;
+        remainingAnimationMs = Math.Max(0, before - Math.Min(elapsed, MaxAnimationStepMs));
+        double ratio = before > 0 ? remainingAnimationMs / before : 0;
+        double factor = 1 - ratio * ratio;
 
         animCurrentLeft += (animTargetLeft - animCurrentLeft) * factor;
         animCurrentTop += (animTargetTop - animCurrentTop) * factor;

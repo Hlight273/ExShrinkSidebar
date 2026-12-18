@@ -54,7 +54,16 @@ internal sealed class DockPreviewWindow
     internal void Place(Rectangle rectangle)
     {
         if (_disposed) return;
+        if (_visible && _target == rectangle) return;
+        // 同尺寸移动直接提交目标位置，跨 DPI 时由异步校正读取真实窗口矩形。
+        bool moveOnly = _visible && _target.Size == rectangle.Size && !_dpiSyncPending;
         _target = rectangle;
+        if (moveOnly && _source != null)
+        {
+            if (!SetWindowPos(_source.Handle, IntPtr.Zero, rectangle.X, rectangle.Y, 0, 0, PositionFlags | NoSize))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "SetWindowPos");
+            return;
+        }
         if (_source == null)
         {
             var parameters = new HwndSourceParameters("ExShrinkSidebar Dock Preview", rectangle.Width, rectangle.Height)
@@ -161,6 +170,10 @@ internal sealed class DockDragPreview : IDisposable
     // 确认的原型使用约 100ms 的状态过渡。
     private static readonly Duration Transition = new(TimeSpan.FromMilliseconds(100));
     private readonly Canvas _guides = new();
+    // 每条边一次创建提示线和居中标记，吸附变化时只更新受影响的元素。
+    private readonly Dictionary<DockEdge, (Border Line, Border Marker)> _bands = new();
+    private readonly DropShadowEffect _lineGlow;
+    private readonly DropShadowEffect _outlineGlow;
     private readonly DockChrome _chrome = new();
     private readonly Grid _mirror;
     private readonly Border _outline = new();
@@ -182,6 +195,11 @@ internal sealed class DockDragPreview : IDisposable
     internal DockDragPreview()
     {
         _mirror = new Grid();
+        var glow = (Color)_mirror.FindResource("Color.Dock.SnapGlow");
+        _lineGlow = new DropShadowEffect { Color = glow, BlurRadius = 15, ShadowDepth = 0 };
+        _outlineGlow = new DropShadowEffect { Color = glow, BlurRadius = 18, ShadowDepth = 0 };
+        _lineGlow.Freeze();
+        _outlineGlow.Freeze();
         _mirror.Children.Add(_chrome);
         _outline.SetResourceReference(Border.CornerRadiusProperty, "Radius.Dock.Panel");
         _outline.SetResourceReference(Border.BorderBrushProperty, "Brush.Dock.Snap");
@@ -215,44 +233,62 @@ internal sealed class DockDragPreview : IDisposable
             if (_device != device || _highlight != highlighted || _centered != centered)
             {
                 bool newScreen = _device != device;
-                var priorHighlight = _highlight;
-                _device = device;
-                _highlight = highlighted;
-                _centered = centered;
-                _guides.Children.Clear();
-                var bounds = frame.Screen.Bounds;
-                double scale = DockManager.GetScreenScale(bounds);
-                double width = bounds.Width / scale, height = bounds.Height / scale;
-                double band = (double)_guides.FindResource("Size.Dock.Guide");
-                double mark = (double)_guides.FindResource("Size.Dock.CenterMark");
-                foreach (var edge in frame.AvailableEdges)
+                if (newScreen)
                 {
-                    bool horizontal = edge == DockEdge.Top || edge == DockEdge.Bottom;
-                    bool active = highlighted == edge;
-                    var line = new Border { Width = horizontal ? width : band, Height = horizontal ? band : height };
-                    line.SetResourceReference(Border.BackgroundProperty, "Brush.Dock.Snap");
-                    line.Opacity = active ? 1 : 0.28;
-                    if (!newScreen && SystemParameters.ClientAreaAnimation && (priorHighlight == edge) != active)
-                        line.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(active ? 0.28 : 1, line.Opacity, Transition));
-                    if (active)
-                        line.Effect = new DropShadowEffect { Color = (Color)_guides.FindResource("Color.Dock.SnapGlow"), BlurRadius = 15, ShadowDepth = 0 };
-                    Canvas.SetLeft(line, edge == DockEdge.Right ? width - band : 0);
-                    Canvas.SetTop(line, edge == DockEdge.Bottom ? height - band : 0);
-                    _guides.Children.Add(line);
+                    _guides.Children.Clear();
+                    _bands.Clear();
+                    var bounds = frame.Screen.Bounds;
+                    double width = bounds.Width / frame.Layout.Scale, height = bounds.Height / frame.Layout.Scale;
+                    double band = (double)_guides.FindResource("Size.Dock.Guide");
+                    double mark = (double)_guides.FindResource("Size.Dock.CenterMark");
+                    foreach (var edge in frame.AvailableEdges)
+                    {
+                        bool horizontal = edge == DockEdge.Top || edge == DockEdge.Bottom;
+                        var line = new Border { Width = horizontal ? width : band, Height = horizontal ? band : height };
+                        line.SetResourceReference(Border.BackgroundProperty, "Brush.Dock.Snap");
+                        Canvas.SetLeft(line, edge == DockEdge.Right ? width - band : 0);
+                        Canvas.SetTop(line, edge == DockEdge.Bottom ? height - band : 0);
+                        _guides.Children.Add(line);
 
+                        var marker = new Border { Width = mark, Height = mark, Visibility = Visibility.Hidden };
+                        marker.SetResourceReference(Border.BackgroundProperty, "Brush.Dock.Snap");
+                        Canvas.SetLeft(marker, horizontal ? (width - mark) / 2 : 0);
+                        Canvas.SetTop(marker, horizontal ? 0 : (height - mark) / 2);
+                        _guides.Children.Add(marker);
+                        _bands.Add(edge, (line, marker));
+                    }
+                }
+
+                foreach (var (edge, (line, marker)) in _bands)
+                {
+                    bool active = highlighted == edge;
+                    if (newScreen || (_highlight == edge) != active)
+                    {
+                        // 只淡入局部线条，避免对整个透明屏幕做组透明度动画。
+                        double from = newScreen ? 0 : line.Opacity;
+                        double to = active ? 1 : 0.28;
+                        line.Opacity = to;
+                        line.Effect = active ? _lineGlow : null;
+                        line.BeginAnimation(UIElement.OpacityProperty, SystemParameters.ClientAreaAnimation
+                            ? new DoubleAnimation(from, to, Transition) { FillBehavior = FillBehavior.Stop }
+                            : null);
+                    }
                     if (active && centered)
                     {
                         double length = frame.Layout.ThicknessDip + (double)_guides.FindResource("Size.Dock.CenterExtension");
-                        var marker = new Border { Width = horizontal ? mark : length, Height = horizontal ? length : mark };
-                        marker.SetResourceReference(Border.BackgroundProperty, "Brush.Dock.Snap");
-                        Canvas.SetLeft(marker, horizontal ? width / 2 - mark / 2 : edge == DockEdge.Right ? width - length : 0);
-                        Canvas.SetTop(marker, horizontal ? edge == DockEdge.Bottom ? height - length : 0 : height / 2 - mark / 2);
-                        _guides.Children.Add(marker);
+                        if (frame.Layout.Horizontal) marker.Height = length;
+                        else marker.Width = length;
+                        if (edge == DockEdge.Right) Canvas.SetLeft(marker, frame.Layout.Bounds.Width / frame.Layout.Scale - length);
+                        if (edge == DockEdge.Bottom) Canvas.SetTop(marker, frame.Layout.Bounds.Height / frame.Layout.Scale - length);
+                        marker.Visibility = Visibility.Visible;
                     }
+                    else if (marker.Visibility == Visibility.Visible)
+                        marker.Visibility = Visibility.Hidden;
                 }
-                _guideWindow.Place(bounds);
-                if (newScreen && SystemParameters.ClientAreaAnimation)
-                    _guides.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Transition));
+                _device = device;
+                _highlight = highlighted;
+                _centered = centered;
+                if (newScreen) _guideWindow.Place(frame.Screen.Bounds);
             }
         }
 
@@ -265,10 +301,7 @@ internal sealed class DockDragPreview : IDisposable
             _snapped = snapped;
             _outline.BorderThickness = snapped ? (Thickness)_outline.FindResource("Border.Dock.Snap") : new Thickness(0);
             _chrome.Panel.SetResourceReference(Border.BackgroundProperty, snapped ? "Brush.Dock.SnapFill" : "Brush.Dock.Surface");
-            _outline.Effect = snapped ? new DropShadowEffect
-            {
-                Color = (Color)_mirror.FindResource("Color.Dock.SnapGlow"), BlurRadius = 18, ShadowDepth = 0
-            } : null;
+            _outline.Effect = snapped ? _outlineGlow : null;
             double opacity = snapped ? 0.9 : 0.65;
             if (SystemParameters.ClientAreaAnimation && directionChanged)
                 _mirror.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.25, opacity, Transition));

@@ -20,9 +20,9 @@ internal sealed record DockLayout(Rectangle Bounds, DockEdge Edge, double Scale,
     internal double CenterOffsetDip => Math.Max(0, (SpanDip - LengthDip) / 2);
 
     /// <summary>从实际共享资源读取控件开销，避免方向或 DPI 变化造成容量偏差。</summary>
-    internal static DockLayout Calculate(Screen screen, DockEdge edge, int buttonCount)
+    internal static DockLayout Calculate(Screen screen, DockEdge edge, int buttonCount, double? sessionScale = null)
     {
-        double scale = DockManager.GetScreenScale(screen.Bounds);
+        double scale = sessionScale ?? DockManager.GetScreenScale(screen.Bounds);
         bool horizontal = edge == DockEdge.Top || edge == DockEdge.Bottom;
         double span = (horizontal ? screen.Bounds.Width : screen.Bounds.Height) / scale;
         var padding = (Thickness)Application.Current.FindResource("Padding.Dock.Panel");

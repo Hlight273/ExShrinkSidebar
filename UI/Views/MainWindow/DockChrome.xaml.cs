@@ -14,6 +14,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow;
 public partial class DockChrome : UserControl
 {
     private IReadOnlyList<ButtonConfig>? _buttons;
+    private bool? _horizontal;
 
     public DockChrome()
     {
@@ -49,6 +50,8 @@ public partial class DockChrome : UserControl
             }
         }
 
+        if (_horizontal == layout.Horizontal) return;
+        _horizontal = layout.Horizontal;
         var orientation = layout.Horizontal ? Orientation.Horizontal : Orientation.Vertical;
         ButtonPanel.Orientation = InnerPanel.Orientation = orientation;
         var grip = (double)FindResource("Size.Dock.Handle");

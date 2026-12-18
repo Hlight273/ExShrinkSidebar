@@ -23,8 +23,10 @@ internal sealed class DockDragSession
     private string? _candidateDevice;
     private DockEdge? _candidateEdge;
     private bool _centered;
-    private readonly Dictionary<string, (Rectangle Bounds, double Scale)> _screens = Screen.AllScreens
-        .ToDictionary(screen => screen.DeviceName, screen => (screen.Bounds, DockManager.GetScreenScale(screen.Bounds)));
+    // 同一会话内屏幕几何不变；布局按实际访问的屏幕、边缘和按钮数量惰性计算。
+    private readonly Screen[] _monitors = Screen.AllScreens;
+    private readonly Dictionary<string, (Rectangle Bounds, double Scale, DockEdge[] Available)> _screens = new();
+    private readonly Dictionary<(string Device, DockEdge Edge, int Count), DockLayout> _layouts = new();
 
     /// <summary>显示器拓扑发生变化后原候选已不再可靠，取消当前操作。</summary>
     internal bool IsTopologyCurrent => Screen.AllScreens.Length == _screens.Count &&
@@ -33,6 +35,12 @@ internal sealed class DockDragSession
 
     internal DockDragSession(Screen screen, DockLayout layout, Rectangle origin, Point cursor)
     {
+        for (int index = 0; index < _monitors.Length; index++)
+        {
+            var monitor = _monitors[index];
+            var available = Enum.GetValues<DockEdge>().Where(edge => !ScreenHelper.IsEdgeConnected(index, edge)).ToArray();
+            _screens.Add(monitor.DeviceName, (monitor.Bounds, DockManager.GetScreenScale(monitor.Bounds), available));
+        }
         _device = screen.DeviceName;
         _edge = layout.Edge;
         _originLayout = layout;
@@ -46,9 +54,14 @@ internal sealed class DockDragSession
     /// <summary>计算指针所在屏的可用边、候选和镜像物理矩形。</summary>
     internal DockDragFrame Update(Point cursor, int buttonCount)
     {
-        var screens = Screen.AllScreens;
-        int index = Array.FindIndex(screens, screen => screen.Bounds.Contains(cursor));
-        if (index < 0)
+        Screen? target = null;
+        foreach (var monitor in _monitors)
+        {
+            if (!monitor.Bounds.Contains(cursor)) continue;
+            target = monitor;
+            break;
+        }
+        if (target == null)
         {
             _candidateDevice = null;
             _candidateEdge = null;
@@ -56,9 +69,7 @@ internal sealed class DockDragSession
                 new Rectangle(cursor.X - _grab.X, cursor.Y - _grab.Y, _origin.Width, _origin.Height));
         }
 
-        var target = screens[index];
-        var bounds = target.Bounds;
-        double scale = DockManager.GetScreenScale(bounds);
+        var (bounds, scale, available) = _screens[target.DeviceName];
         if (_candidateDevice != target.DeviceName)
         {
             _candidateEdge = null;
@@ -66,37 +77,51 @@ internal sealed class DockDragSession
             _candidateDevice = target.DeviceName;
         }
 
-        var available = Enum.GetValues<DockEdge>().Where(edge => !ScreenHelper.IsEdgeConnected(index, edge)).ToArray();
-        var distances = new Dictionary<DockEdge, double>
+        // 可用边按枚举顺序排列；距离相等时原边优先，其余保持首次命中顺序。
+        DockEdge? entering = null;
+        double nearest = EnterDistance;
+        double previousDistance = double.PositiveInfinity;
+        foreach (var edge in available)
         {
-            [DockEdge.Top] = (cursor.Y - bounds.Top) / scale,
-            [DockEdge.Bottom] = (bounds.Bottom - cursor.Y) / scale,
-            [DockEdge.Left] = (cursor.X - bounds.Left) / scale,
-            [DockEdge.Right] = (bounds.Right - cursor.X) / scale
-        };
-        var entering = available.Where(edge => distances[edge] <= EnterDistance)
-            .OrderBy(edge => distances[edge]).ThenBy(edge => edge == _edge ? 0 : 1).ThenBy(edge => edge)
-            .Select(edge => (DockEdge?)edge).FirstOrDefault();
+            double distance = (edge switch
+            {
+                DockEdge.Top => cursor.Y - bounds.Top,
+                DockEdge.Bottom => bounds.Bottom - cursor.Y,
+                DockEdge.Left => cursor.X - bounds.Left,
+                _ => bounds.Right - cursor.X
+            }) / scale;
+            if (edge == _candidateEdge) previousDistance = distance;
+            if (distance < nearest || (distance == nearest && (entering == null || edge == _edge)))
+            {
+                nearest = distance;
+                entering = edge;
+            }
+        }
         DockEdge? selected = entering;
 
         // 当前边在退出范围内继续保持，只有显著更近的可进入边才能抢占。
-        if (_candidateEdge is { } previous && available.Contains(previous) && distances[previous] <= LeaveDistance &&
-            (entering == null || distances[previous] - distances[entering.Value] <= CornerAdvantage))
+        if (_candidateEdge is { } previous && previousDistance <= LeaveDistance &&
+            (entering == null || previousDistance - nearest <= CornerAdvantage))
             selected = previous;
+
+        var key = (target.DeviceName, selected ?? _edge, buttonCount);
+        if (!_layouts.TryGetValue(key, out var layout))
+        {
+            layout = DockLayout.Calculate(target, selected ?? _edge, buttonCount, scale);
+            _layouts.Add(key, layout);
+        }
 
         if (selected == null)
         {
             _candidateEdge = null;
             _centered = false;
             // 无候选时使用目标缩放及原方向，自由镜像保持原抓取比例。
-            var free = DockLayout.Calculate(target, _edge, buttonCount);
-            var size = free.GetRectangle(null).Size;
+            var size = layout.GetRectangle(null).Size;
             int x = cursor.X - (int)Math.Round(_grab.X * size.Width / (double)_origin.Width);
             int y = cursor.Y - (int)Math.Round(_grab.Y * size.Height / (double)_origin.Height);
-            return new DockDragFrame(target, available, null, free, new Rectangle(x, y, size.Width, size.Height));
+            return new DockDragFrame(target, available, null, layout, new Rectangle(x, y, size.Width, size.Height));
         }
 
-        var layout = DockLayout.Calculate(target, selected.Value, buttonCount);
         double pointer = layout.Horizontal ? cursor.X - bounds.Left : cursor.Y - bounds.Top;
         bool sameOrigin = target.DeviceName == _device && selected == _edge;
         double grabDip = sameOrigin ? (layout.Horizontal ? _grab.X : _grab.Y) / scale : layout.LengthDip / 2;
