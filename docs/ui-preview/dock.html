@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExShrinkSidebar | 停靠预览</title>
+<link rel="stylesheet" href="styles/dock.css">
+<header>
+  <strong>ExShrinkSidebar</strong>
+  <span>停靠预览</span>
+  <button id="single" aria-pressed="true" title="单屏"></button>
+  <button id="dual" aria-pressed="false" title="双屏"></button>
+  <button id="theme" title="切换主题"></button>
+  <button id="reset" title="重置位置"></button>
+</header>
+<main>
+  <section aria-label="显示器 1"></section>
+  <section aria-label="显示器 2" hidden></section>
+  <aside id="dock"></aside>
+  <aside id="ghost" inert hidden></aside>
+</main>
+<footer><output></output><span>模拟桌面</span></footer>
+<nav aria-label="停靠位置" hidden></nav>
+<script src="assets/icons.js"></script>
+<script src="scripts/dock.js"></script>
+</html>
