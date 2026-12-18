@@ -11,7 +11,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
 {
     public partial class IconButton : System.Windows.Controls.UserControl
     {
-        private ButtonConfig _cfg;
+        private ButtonConfig? _cfg;
 
         public IconButton()
         {
@@ -28,7 +28,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
 
         private void OnClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            BtnCfgLogicRunner.Run(_cfg);
+            if (_cfg != null) BtnCfgLogicRunner.Run(_cfg);
         }
 
     }

@@ -15,8 +15,15 @@ namespace ExShrinkSidebar
 {
     public partial class App : Application
     {
-        private Forms.NotifyIcon _notifyIcon;
-        private ContextMenuManager _trayMenuManager;
+        private Forms.NotifyIcon? _notifyIcon;
+        private ContextMenuManager? _trayMenuManager;
+
+        /// <summary>在 WPF 初始化和创建任何窗口之前统一设置进程的逐显示器 DPI 模式。</summary>
+        [System.Runtime.CompilerServices.ModuleInitializer]
+        internal static void InitializeDpi()
+        {
+            Forms.Application.SetHighDpiMode(Forms.HighDpiMode.PerMonitorV2);
+        }
 
         /// <summary>统一托盘与编辑器的语言入口，验收模式下允许没有托盘。</summary>
         internal void ChangeLanguage(string cultureName)

@@ -107,13 +107,13 @@ public class DockManager
         window.DpiChanged -= OnWindowDpiChanged;
     }
 
-    private void OnSourceInitialized(object sender, EventArgs e)
+    private void OnSourceInitialized(object? sender, EventArgs e)
     {
         InitializeWindowHandle();
         EnsureTopmost();
     }
 
-    private void OnWindowDeactivated(object sender, EventArgs e)
+    private void OnWindowDeactivated(object? sender, EventArgs e)
     {
         // 窗口失焦后不抢占焦点，在当前消息处理完成后恢复原生置顶层级。
         window.Dispatcher.BeginInvoke(

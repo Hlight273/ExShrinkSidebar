@@ -88,7 +88,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             }
         }
 
-        private void OnNodeDeleteRequest(object sender, ConfigNodeEventArg e)
+        private void OnNodeDeleteRequest(object? sender, ConfigNodeEventArg e)
         {
             var nodeToDelete = e.Data;
             if (nodeToDelete == null)
@@ -365,7 +365,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
                 System.Globalization.CultureInfo.CurrentUICulture.Name == "en-US" ? "zh-CN" : "en-US");
         }
 
-        private void OnLanguageChanged(object sender, LanguageChangedEventArg e)
+        private void OnLanguageChanged(object? sender, LanguageChangedEventArg e)
         {
             RefreshThemeButton();
             LanguageBtn.Content = UiTextCatalog.Get("Ui_SwitchLanguage");

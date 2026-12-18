@@ -17,7 +17,7 @@ namespace ExShrinkSidebar.Script.Utils
         /// <summary>
         /// 打开文件夹并应用窗口配置（优先复用已有窗口）
         /// </summary>
-        public static async Task<bool> OpenFolderWithConfigAsync(string folderPath, ExplorerWindowConfig config)
+        public static async Task<bool> OpenFolderWithConfigAsync(string folderPath, ExplorerWindowConfig? config)
         {
             if (string.IsNullOrWhiteSpace(folderPath)) return false;
 
@@ -113,7 +113,7 @@ namespace ExShrinkSidebar.Script.Utils
         /// <summary>
         /// 激活窗口并配置位置
         /// </summary>
-        private static bool ActivateAndConfigure(IntPtr hwnd, ExplorerWindowConfig config)
+        private static bool ActivateAndConfigure(IntPtr hwnd, ExplorerWindowConfig? config)
         {
             try
             {
@@ -139,7 +139,7 @@ namespace ExShrinkSidebar.Script.Utils
         /// <summary>
         /// 打开新窗口并配置
         /// </summary>
-        private static async Task<bool> OpenAndConfigureNewWindowAsync(string path, ExplorerWindowConfig config)
+        private static async Task<bool> OpenAndConfigureNewWindowAsync(string path, ExplorerWindowConfig? config)
         {
             // 记录打开前的窗口列表
             var beforeWindows = GetExplorerWindowHandles();
@@ -205,11 +205,8 @@ namespace ExShrinkSidebar.Script.Utils
 
         private static void ConfigureWindowPosition(IntPtr hwnd, ExplorerWindowConfig config)
         {
-            if (config == null) return;
-
             // 获取屏幕尺寸
             var bounds = ScreenHelper.GetBounds(0);
-            if (bounds == null) return;
 
             int targetWidth = config.Width > 0 ? config.Width : bounds.Width / 2;
             int targetHeight = config.Height > 0 ? config.Height : bounds.Height / 2;

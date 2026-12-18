@@ -6,7 +6,7 @@ using System.Windows.Threading;
 
 public static class HookManager
 {
-    public static event Action<int, int> MouseMoved;
+    public static event Action<int, int>? MouseMoved;
 
     private const int WH_MOUSE_LL = 14;
     private const int WM_MOUSEMOVE = 0x0200;
@@ -123,7 +123,7 @@ public static class HookManager
         IntPtr lParam);
 
     [DllImport("kernel32.dll")]
-    private static extern IntPtr GetModuleHandle(string lpModuleName);
+    private static extern IntPtr GetModuleHandle(string? lpModuleName);
 
     [DllImport("user32.dll")]
     private static extern bool UnhookWindowsHookEx(IntPtr hhk);

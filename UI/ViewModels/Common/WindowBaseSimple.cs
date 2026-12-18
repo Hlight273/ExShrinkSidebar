@@ -41,7 +41,7 @@ namespace ExShrinkSidebar.UI.ViewModels.Common
         /// <summary>
         /// 窗口关闭事件处理器
         /// </summary>
-        protected virtual void OnWindowClosed(object sender, EventArgs e)
+        protected virtual void OnWindowClosed(object? sender, EventArgs e)
         {
             Cleanup();
         }

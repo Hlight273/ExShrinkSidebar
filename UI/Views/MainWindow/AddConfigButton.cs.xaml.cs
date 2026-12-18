@@ -24,7 +24,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
         }
 
 
-        private void OnLanguageChanged(object sender, LanguageChangedEventArg e)
+        private void OnLanguageChanged(object? sender, LanguageChangedEventArg e)
         {
             IconText.Text = UiTextCatalog.Get(UiTextCatalog.ScriptEditorEntry);
         }

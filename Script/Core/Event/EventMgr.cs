@@ -8,8 +8,8 @@ namespace ExShrinkSidebar.Script.Core.Event
     /// </summary>
     public class EventBase : EventArgs
     {
-        public string EventId { get; set; }
-        public object Sender { get; set; }
+        public string? EventId { get; set; }
+        public object? Sender { get; set; }
     }
 
     /// <summary>
@@ -17,13 +17,13 @@ namespace ExShrinkSidebar.Script.Core.Event
     /// </summary>
     public class EventBase<T> : EventBase
     {
-        public T Data { get; set; }
+        public required T Data { get; set; }
     }
 
     /// <summary>
     /// 事件处理器委托
     /// </summary>
-    public delegate void EventHandler<in T>(object sender, T args) where T : EventBase;
+    public delegate void EventHandler<in T>(object? sender, T args) where T : EventBase;
 
     /// <summary>
     /// 全局事件管理器
@@ -54,20 +54,16 @@ namespace ExShrinkSidebar.Script.Core.Event
         /// <summary>
         /// 触发事件
         /// </summary>
-        public static void emit<T>(string eventId, object sender, T data) where T : EventBase
+        public static void emit<T>(string eventId, object? sender, T data) where T : EventBase
         {
             if (string.IsNullOrEmpty(eventId)) throw new ArgumentNullException(nameof(eventId));
 
-            List<Delegate> handlers = null;
+            List<Delegate> handlers;
             lock (_handlers)
             {
-                if (_handlers.ContainsKey(eventId))
-                {
-                    handlers = new List<Delegate>(_handlers[eventId]);
-                }
+                if (!_handlers.TryGetValue(eventId, out var registered)) return;
+                handlers = new List<Delegate>(registered);
             }
-
-            if (handlers == null) return;
 
             data.EventId = eventId;
             data.Sender = sender;

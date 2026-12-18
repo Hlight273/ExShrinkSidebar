@@ -47,7 +47,7 @@ public partial class AddConfigPanel
     }
 
     /// <summary>跳过构建视图时由初值触发的文本变化。</summary>
-    private void OnNodeChanged(object sender, ConfigNodeEventArg e)
+    private void OnNodeChanged(object? sender, ConfigNodeEventArg e)
     {
         if (sender is SubConfigView { IsLoaded: true }) RefreshProfileBar();
     }

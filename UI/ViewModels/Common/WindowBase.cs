@@ -27,8 +27,10 @@ namespace ExShrinkSidebar.UI.ViewModels.Common
         public TViewModel ViewModel
         {
             get => _viewModel;
+            [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_viewModel))]
             set
             {
+                ArgumentNullException.ThrowIfNull(value);
                 if (_viewModel != value)
                 {
                     // 清理旧的 ViewModel
@@ -41,10 +43,7 @@ namespace ExShrinkSidebar.UI.ViewModels.Common
                     _viewModel = value;
                     DataContext = _viewModel;
 
-                    if (_viewModel != null)
-                    {
-                        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
-                    }
+                    _viewModel.PropertyChanged += OnViewModelPropertyChanged;
 
                     OnViewModelChanged();
                 }
@@ -87,7 +86,7 @@ namespace ExShrinkSidebar.UI.ViewModels.Common
         /// <summary>
         /// 窗口关闭
         /// </summary>
-        protected virtual void OnClosed(object sender, EventArgs e)
+        protected virtual void OnClosed(object? sender, EventArgs e)
         {
             Cleanup();
         }
@@ -144,7 +143,7 @@ namespace ExShrinkSidebar.UI.ViewModels.Common
         /// <summary>
         /// ViewModel 属性变化时触发
         /// </summary>
-        protected virtual void OnViewModelPropertyChanged(object sender, PropertyChangedEventArgs e)
+        protected virtual void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             // 子类可以重写此方法响应 ViewModel 属性变化
         }

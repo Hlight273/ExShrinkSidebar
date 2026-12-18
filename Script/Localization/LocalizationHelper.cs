@@ -14,8 +14,8 @@ namespace ExShrinkSidebar.Script.Localization
 
         public static string GetLocalizedString(Enum value)
         {
-            FieldInfo field = value.GetType().GetField(value.ToString());
-            DescriptionAttribute attribute = field?.GetCustomAttribute<DescriptionAttribute>();
+            FieldInfo? field = value.GetType().GetField(value.ToString());
+            DescriptionAttribute? attribute = field?.GetCustomAttribute<DescriptionAttribute>();
 
             if (attribute != null)
             {

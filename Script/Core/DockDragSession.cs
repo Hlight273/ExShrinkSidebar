@@ -15,7 +15,6 @@ internal sealed class DockDragSession
     private const double CenterEnter = 12;
     private const double CenterLeave = 20;
 
-    private readonly string _device;
     private readonly DockEdge _edge;
     private readonly DockLayout _originLayout;
     private readonly Point _grab;
@@ -41,12 +40,11 @@ internal sealed class DockDragSession
             var available = Enum.GetValues<DockEdge>().Where(edge => !ScreenHelper.IsEdgeConnected(index, edge)).ToArray();
             _screens.Add(monitor.DeviceName, (monitor.Bounds, DockManager.GetScreenScale(monitor.Bounds), available));
         }
-        _device = screen.DeviceName;
         _edge = layout.Edge;
         _originLayout = layout;
         _origin = origin;
         _grab = new Point(cursor.X - origin.Left, cursor.Y - origin.Top);
-        _candidateDevice = _device;
+        _candidateDevice = screen.DeviceName;
         _candidateEdge = _edge;
         _centered = DockState.Model.placement?.autoCenter ?? true;
     }
@@ -111,20 +109,24 @@ internal sealed class DockDragSession
             _layouts.Add(key, layout);
         }
 
-        if (selected == null)
+        // 平行边和自由镜像共用同一次物理像素取整，跨屏长度变化时仍对齐原抓取比例。
+        double grabDip = layout.LengthDip / 2;
+        if (layout.Horizontal == _originLayout.Horizontal)
         {
-            _candidateEdge = null;
-            _centered = false;
-            // 无候选时使用目标缩放及原方向，自由镜像保持原抓取比例。
             var size = layout.GetRectangle(null).Size;
-            int x = cursor.X - (int)Math.Round(_grab.X * size.Width / (double)_origin.Width);
-            int y = cursor.Y - (int)Math.Round(_grab.Y * size.Height / (double)_origin.Height);
-            return new DockDragFrame(target, available, null, layout, new Rectangle(x, y, size.Width, size.Height));
+            int grabX = (int)Math.Round(_grab.X * (double)size.Width / _origin.Width);
+            int grabY = (int)Math.Round(_grab.Y * (double)size.Height / _origin.Height);
+            if (selected == null)
+            {
+                _candidateEdge = null;
+                _centered = false;
+                return new DockDragFrame(target, available, null, layout,
+                    new Rectangle(cursor.X - grabX, cursor.Y - grabY, size.Width, size.Height));
+            }
+            grabDip = (layout.Horizontal ? grabX : grabY) / scale;
         }
 
         double pointer = layout.Horizontal ? cursor.X - bounds.Left : cursor.Y - bounds.Top;
-        bool sameOrigin = target.DeviceName == _device && selected == _edge;
-        double grabDip = sameOrigin ? (layout.Horizontal ? _grab.X : _grab.Y) / scale : layout.LengthDip / 2;
         double rawStart = pointer / scale - grabDip;
         double threshold = _candidateEdge == selected && _centered ? CenterLeave : CenterEnter;
         _centered = Math.Abs(rawStart - layout.CenterOffsetDip) <= threshold;
@@ -132,7 +134,7 @@ internal sealed class DockDragSession
 
         double offset = _centered ? layout.CenterOffsetDip :
             Math.Clamp(rawStart, 0, Math.Max(0, layout.SpanDip - layout.LengthDip));
-        var placement = new DockPlacement(target.DeviceName, selected.Value, offset, _centered);
+        var placement = new DockPlacement(target.DeviceName, layout.Edge, offset, _centered);
         return new DockDragFrame(target, available, placement, layout, layout.GetRectangle(offset));
     }
 }

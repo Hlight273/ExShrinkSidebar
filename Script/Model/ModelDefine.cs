@@ -6,7 +6,7 @@
     public class TestModel
     {
         public int Id { get; set; }
-        public string Avatar { get; set; }
+        public string? Avatar { get; set; }
     }
 
     /// <summary>

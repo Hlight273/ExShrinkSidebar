@@ -38,14 +38,14 @@ namespace ExShrinkSidebar.Script.Core.Event
 
     public class ConfigNodeReorderEventArg : EventBase
     {
-        public ButtonConfig DragNode { get; set; }
-        public ButtonConfig TargetNode { get; set; }
+        public required ButtonConfig DragNode { get; set; }
+        public required ButtonConfig TargetNode { get; set; }
         public bool InsertAfter { get; set; }
     }
 
     public class LanguageChangedEventArg : EventBase
     {
-        public string CultureName { get; set; }
+        public required string CultureName { get; set; }
     }
 
     public class ConfigSavedEventArg : EventBase
@@ -59,6 +59,6 @@ namespace ExShrinkSidebar.Script.Core.Event
     {
         public bool IsCollapsed { get; set; }
         public double Width { get; set; }
-        public string Mode { get; set; }  // "normal", "mini", "hidden"
+        public string? Mode { get; set; }  // 未指定时为空，可选 normal、mini、hidden。
     }
 }

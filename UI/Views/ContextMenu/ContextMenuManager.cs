@@ -86,7 +86,7 @@ namespace ExShrinkSidebar.UI.Views.ContextMenu
         }
 
         //动态生成显示器列表
-        private void OnScreenMenuOpening(object sender, EventArgs e)
+        private void OnScreenMenuOpening(object? sender, EventArgs e)
         {
             var parentItem = sender as ToolStripMenuItem;
             if (parentItem == null) return;

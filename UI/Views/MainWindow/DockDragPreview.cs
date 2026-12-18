@@ -30,6 +30,7 @@ internal sealed class DockPreviewWindow
     private readonly FrameworkElement _visual;
     private HwndSource? _source;
     private Rectangle _target;
+    private double _targetScale;
     private bool _disposed;
     private bool _visible;
     private bool _dpiSyncPending;
@@ -51,12 +52,13 @@ internal sealed class DockPreviewWindow
 #endif
 
     /// <summary>直接创建目标屏幕的 WPF 原生宿主，避免 Window.Show 和跨 DPI 属性同步夺取鼠标捕获。</summary>
-    internal void Place(Rectangle rectangle)
+    internal void Place(Rectangle rectangle, double scale)
     {
         if (_disposed) return;
-        if (_visible && _target == rectangle) return;
+        bool scaleChanged = _targetScale != scale;
+        if (_visible && !scaleChanged && _target == rectangle) return;
         // 同尺寸移动直接提交目标位置，跨 DPI 时由异步校正读取真实窗口矩形。
-        bool moveOnly = _visible && _target.Size == rectangle.Size && !_dpiSyncPending;
+        bool moveOnly = _visible && !scaleChanged && _target.Size == rectangle.Size && !_dpiSyncPending;
         _target = rectangle;
         if (moveOnly && _source != null)
         {
@@ -80,13 +82,21 @@ internal sealed class DockPreviewWindow
             _source.DpiChanged += OnDpiChanged;
             _source.RootVisual = _visual;
         }
+        if (scaleChanged)
+        {
+            // 宿主保留创建时的 DPI。镜像可能横跨两屏，视觉缩放必须跟随指针所在屏而非窗口中心。
+            double ratio = scale / _source.CompositionTarget.TransformToDevice.M11;
+            _visual.LayoutTransform = ratio == 1 ? Transform.Identity : new ScaleTransform(ratio, ratio);
+            _targetScale = scale;
+        }
         PositionNative(show: !_visible);
         _visible = true;
     }
 
-    /// <summary>跨屏 DPI 可能产生多个系统建议矩形，只校正最新目标且不修改 Window 逻辑坐标。</summary>
+    /// <summary>阻止 WPF 应用可能激活预览的 DPI 建议矩形，改由无激活定位校正最新目标。</summary>
     private void OnDpiChanged(object sender, HwndDpiChangedEventArgs e)
     {
+        e.Handled = true;
         if (_dpiSyncPending || _disposed) return;
         _dpiSyncPending = true;
         _visual.Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() =>
@@ -288,7 +298,7 @@ internal sealed class DockDragPreview : IDisposable
                 _device = device;
                 _highlight = highlighted;
                 _centered = centered;
-                if (newScreen) _guideWindow.Place(frame.Screen.Bounds);
+                if (newScreen) _guideWindow.Place(frame.Screen.Bounds, frame.Layout.Scale);
             }
         }
 
@@ -311,7 +321,7 @@ internal sealed class DockDragPreview : IDisposable
                 _mirror.Opacity = opacity;
             }
         }
-        _mirrorWindow.Place(frame.Rectangle);
+        _mirrorWindow.Place(frame.Rectangle, frame.Layout.Scale);
     }
 
     /// <summary>同步释放全部临时窗口。</summary>

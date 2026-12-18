@@ -19,7 +19,7 @@ namespace ExShrinkSidebar.Script.Utils
         /// </summary>
         /// <param name="relativePath">相对路径（输入统一使用 "/" 分隔）</param>
         /// <param name="prefix">路径前缀（可选），例如 "Asset/Resource/Icons"</param>
-        public static string GetPath(string relativePath, string prefix = null)
+        public static string GetPath(string relativePath, string? prefix = null)
         {
             if (!string.IsNullOrWhiteSpace(prefix))
             {
@@ -53,7 +53,7 @@ namespace ExShrinkSidebar.Script.Utils
         /// <summary>按动作类型获取内置图标，忽略节点自定义图标，资源缺失时使用默认图标。</summary>
         public static string GetExConfigTypeIconPath(ExConfigType type)
         {
-            if (ButtonConfigDefine.TypeIconMap.TryGetValue(type, out string iconFileName))
+            if (ButtonConfigDefine.TypeIconMap.TryGetValue(type, out var iconFileName))
             {
                 string path = GetPath(iconFileName, ButtonIconFolderPrefix);
                 if (File.Exists(path))

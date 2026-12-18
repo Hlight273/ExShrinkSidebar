@@ -15,7 +15,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 {
     public partial class SubConfigView : System.Windows.Controls.UserControl
     {
-        private ButtonConfig _cfg;
+        private ButtonConfig? _cfg;
         private int _depth;
         private string _prefix = "";
         private string _path = "";
@@ -27,13 +27,13 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         private const int INDENT_WIDTH = 20;
 
         /// <summary>提供当前节点数据，供编辑器校验同级落点。</summary>
-        internal ButtonConfig ConfigNode => _cfg;
+        internal ButtonConfig ConfigNode => _cfg ?? throw new InvalidOperationException("节点尚未绑定配置。");
 
         /// <summary>提供自身节点行，不包含展开的子树。</summary>
         internal FrameworkElement DragRow => NodeBorder;
 
         /// <summary>根节点使用完整外层卡片，子节点使用包含展开子树的视图作为提示边界。</summary>
-        internal FrameworkElement DragContainer => _cfg.Parent == null &&
+        internal FrameworkElement DragContainer => ConfigNode.Parent == null &&
             Parent is StackPanel content && content.Parent is Border card ? card : this;
 
         /// <summary>节点的树层级缩进，用于对齐快照及插入提示。</summary>
@@ -60,17 +60,17 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             InitializeComponent();
             Loaded += (_, _) =>
             {
-                if (Window.GetWindow(this) is AddConfigPanel editor)
+                if (_cfg != null && Window.GetWindow(this) is AddConfigPanel editor)
                     editor.SelectNode(_cfg, NodeBorder, true);
             };
             NodeBorder.PreviewMouseDown += (_, _) =>
             {
-                if (Window.GetWindow(this) is AddConfigPanel editor)
+                if (_cfg != null && Window.GetWindow(this) is AddConfigPanel editor)
                     editor.SelectNode(_cfg, NodeBorder, false);
             };
             NodeBorder.MouseRightButtonUp += (_, e) =>
             {
-                if (Window.GetWindow(this) is not AddConfigPanel editor) return;
+                if (_cfg == null || Window.GetWindow(this) is not AddConfigPanel editor) return;
                 editor.OpenCopyMenu(_cfg, NodeBorder);
                 e.Handled = true;
             };
@@ -87,7 +87,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         }
 
         /// <summary>绑定工作副本节点、树层级、父节点和从 1 开始的同级显示序号。</summary>
-        public void SetData(ButtonConfig cfg, int depth = 0, ButtonConfig parent = null, int siblingOrdinal = 1)
+        public void SetData(ButtonConfig cfg, int depth = 0, ButtonConfig? parent = null, int siblingOrdinal = 1)
         {
             _isBinding = true;
             _cfg = cfg;
@@ -113,6 +113,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private void RefreshNodeDisplay()
         {
+            if (_cfg == null) return;
             var summary = BuildSummary();
             NameTextBox.ToolTip = summary;
             bool group = _cfg.useChainLogic;
@@ -127,6 +128,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private string BuildSummary()
         {
+            if (_cfg == null) return string.Empty;
             _cfg.arg ??= new ButtonConfigNodeArg();
 
             switch (_cfg.configType)
@@ -164,6 +166,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private void UpdateNodeState()
         {
+            if (_cfg == null) return;
             var isCombine = _cfg.useChainLogic;
             AddChildBtn.Visibility = isCombine ? Visibility.Visible : Visibility.Collapsed;
             ExpandBtn.Visibility = isCombine ? Visibility.Visible : Visibility.Collapsed;
@@ -180,7 +183,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         private void RenderChildren()
         {
             ChildrenContainer.Children.Clear();
-            if (!_cfg.useChainLogic || _cfg.logicChain == null)
+            if (_cfg == null || !_cfg.useChainLogic || _cfg.logicChain == null)
             {
                 return;
             }
@@ -211,7 +214,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             {
                 Owner = Window.GetWindow(this)
             };
-            detailWindow.Init(_cfg);
+            detailWindow.Init(ConfigNode);
 
             if (detailWindow.ShowDialog() == true)
             {
@@ -222,7 +225,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private void AddChildBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (!_cfg.useChainLogic)
+            if (_cfg == null || !_cfg.useChainLogic)
             {
                 return;
             }
@@ -247,6 +250,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private void ExpandBtn_Click(object sender, RoutedEventArgs e)
         {
+            if (_cfg == null) return;
             _cfg.IsExpanded = !_cfg.IsExpanded;
             UpdateNodeState();
 
@@ -284,8 +288,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         {
             EVENT.emit(EventIds.ON_CONFIG_NODE_DELETE_REQUEST, this, new ConfigNodeEventArg
             {
-                Data = _cfg,
-                ParentId = _cfg.Parent?.id ?? 0
+                Data = ConfigNode,
+                ParentId = ConfigNode.Parent?.id ?? 0
             });
         }
 
@@ -293,7 +297,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         {
             EVENT.emit(EventIds.ON_CONFIG_NODE_UPDATED, this, new ConfigNodeEventArg
             {
-                Data = _cfg
+                Data = ConfigNode
             });
         }
 
