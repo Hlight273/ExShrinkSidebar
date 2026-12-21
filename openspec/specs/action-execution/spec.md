@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义点击配置入口后的动作展开和执行语义。实现参考 `Script/Core/BtnCfgLogicRunner.cs` 与 `Script/Utils/ExplorerWindowHelper.cs`。
+定义点击配置入口后的动作展开和执行语义。实现参考 `src/ExShrinkSidebar/Services/BtnCfgLogicRunner.cs` 与 `src/ExShrinkSidebar/Platform/ExplorerWindowHelper.cs`。
 
 ## Requirements
 

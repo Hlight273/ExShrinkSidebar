@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义图形化动作树编辑与保存边界。实现参考 `UI/Views/EditConfigView/` 中的 AddConfigPanel、SubConfigView 和 NodeDetailWindow。
+定义图形化动作树编辑与保存边界。实现参考 `src/ExShrinkSidebar/UI/Views/EditConfigView/` 中的 AddConfigPanel、SubConfigView 和 NodeDetailWindow。
 
 ## Requirements
 

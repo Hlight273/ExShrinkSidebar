@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义 Windows 桌面 Dock 的停靠、唤出、显示器选择和入口展示行为。实现参考 `Script/Core/DockManager.cs`、`DockState.cs` 与 `UI/Views/MainWindow/MainWindow.xaml.cs`。
+定义 Windows 桌面 Dock 的停靠、唤出、显示器选择和入口展示行为。实现参考 `src/ExShrinkSidebar/Core/Dock/DockManager.cs`、`DockState.cs` 与 `src/ExShrinkSidebar/UI/Views/MainWindow/MainWindow.xaml.cs`。
 
 ## Requirements
 

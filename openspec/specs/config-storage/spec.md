@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义配置树的持久化、默认值、兼容迁移及编辑隔离。实现参考 `Script/Core/ConfigManager.cs`、`Script/Model/ButtonConfig.cs` 与 `Script/Utils/ResHelper.cs`。
+定义配置树的持久化、默认值、兼容迁移及编辑隔离。实现参考 `src/ExShrinkSidebar/Services/ConfigManager.cs`、`src/ExShrinkSidebar/Models/ButtonConfig.cs` 与 `src/ExShrinkSidebar/Resources/ResHelper.cs`。
 
 ## Requirements
 

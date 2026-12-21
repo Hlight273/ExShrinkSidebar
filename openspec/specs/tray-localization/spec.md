@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义应用启动、托盘菜单及语言切换。实现参考 `App.xaml.cs`、`UI/Views/ContextMenu/ContextMenuManager.cs` 和 `Script/Localization/`。
+定义应用启动、托盘菜单及语言切换。实现参考 `src/ExShrinkSidebar/App.xaml.cs`、`src/ExShrinkSidebar/UI/Views/ContextMenu/ContextMenuManager.cs` 和 `src/ExShrinkSidebar/Localization/`。
 
 ## Requirements
 

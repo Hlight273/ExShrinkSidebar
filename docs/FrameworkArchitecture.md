@@ -8,8 +8,8 @@
 
 ## 启动与退出
 
-- `App.xaml` 使用 `OnExplicitShutdown`；主窗口关闭不等于主动退出应用。
-- `App.xaml.cs` 的 OnStartup 选择初始语言、初始化 ThemeManager、请求顶部停靠、创建主窗口和托盘并显示窗口。顶部是否可用仍由 DockState 校验。
+- `src/ExShrinkSidebar/App.xaml` 使用 `OnExplicitShutdown`；主窗口关闭不等于主动退出应用。
+- `src/ExShrinkSidebar/App.xaml.cs` 的 OnStartup 选择初始语言、初始化 ThemeManager、请求顶部停靠、创建主窗口和托盘并显示窗口。顶部是否可用仍由 DockState 校验。
 - MainWindow Loaded 时创建 DockManager、布局并刷新按钮；显示器改变时 App 重建主窗口。
 - 托盘退出先请求关闭编辑器，编辑器关闭后才调用 Shutdown。App 释放 NotifyIcon，主窗口 Cleanup 释放 DockManager 的动画、Hook 和相关窗口订阅。
 
@@ -19,14 +19,15 @@
 
 | 模块 | 当前职责与入口 |
 | --- | --- |
-| `UI/Views/MainWindow/` | Dock 布局、入口显示、拖动与点击 |
-| `UI/Views/EditConfigView/` | 配置工作副本的树编辑及详情面板 |
-| `UI/Views/ContextMenu/` | 托盘菜单、语言和显示器选择 |
-| `UI/ViewModels/Common/` | 窗口基类、绑定及清理辅助 |
-| `Script/Core/` | Dock 状态与控制、配置管理、动作执行、Hook、事件总线 |
-| `Script/Model/` | AppConfig、ButtonConfig、动作与角落枚举、DockModel |
-| `Script/Utils/` | 路径、屏幕和 Explorer/Windows 适配 |
-| `Script/Localization/`、`Asset/Properties/` | 文本 key、资源与区域设置 |
+| `src/ExShrinkSidebar/UI/Views/MainWindow/` | Dock 布局、入口显示、拖动与点击 |
+| `src/ExShrinkSidebar/UI/Views/EditConfigView/` | 配置工作副本的树编辑及详情面板 |
+| `src/ExShrinkSidebar/UI/Views/ContextMenu/` | 托盘菜单、语言和显示器选择 |
+| `src/ExShrinkSidebar/UI/ViewModels/Common/` | 窗口基类、绑定及清理辅助 |
+| `src/ExShrinkSidebar/Core/` | Dock 状态与控制、事件总线 |
+| `src/ExShrinkSidebar/Services/` | 配置管理、动作执行和主题管理 |
+| `src/ExShrinkSidebar/Models/` | AppConfig、ButtonConfig、动作与角落枚举、DockModel |
+| `src/ExShrinkSidebar/Platform/` | 全局 Hook、屏幕和 Explorer/Windows 适配 |
+| `src/ExShrinkSidebar/Localization/`、`src/ExShrinkSidebar/Resources/Strings/` | 文本 key、资源与区域设置 |
 
 局部视图交互可保留 code-behind；跨视图规则放入适当核心模块或 ViewModel。平台细节优先放在已有适配位置，不在多个视图复制 COM/Win32 调用。
 
@@ -64,9 +65,9 @@ AddConfigButton 或托盘通过 App.OpenEditor 打开或激活唯一编辑器
 → 保存：UpdateAndSave → ON_CONFIG_SAVED → MainWindow 刷新
 ```
 
-方案、节点类型和目录角落共享 UI/Styles/Inputs.xaml 的 EditorDropdown 模板，展开状态由 ComboBox 管理。ProfileManagerWindow 负责列表内命名、复制、删除、搜索与排序。
+方案、节点类型和目录角落共享 src/ExShrinkSidebar/UI/Styles/Inputs.xaml 的 EditorDropdown 模板，展开状态由 ComboBox 管理。ProfileManagerWindow 负责列表内命名、复制、删除、搜索与排序。
 
-App.xaml 先加载 [Theme.xaml](../UI/Styles/Theme.xaml) 聚合的颜色、排版、间距和尺寸，再合并图标、按钮、输入和滚动条字典。视图、节点选中背景和拖拽绘制共用这组资源；依赖方向与预览映射见 [WPF 界面指南](WpfUiGuidelines.md)。树和方案列表在各自作用域启用滚动条模板。
+src/ExShrinkSidebar/App.xaml 先加载 [Theme.xaml](../src/ExShrinkSidebar/UI/Styles/Theme.xaml) 聚合的颜色、排版、间距和尺寸，再合并图标、按钮、输入和滚动条字典。视图、节点选中背景和拖拽绘制共用这组资源；依赖方向与预览映射见 [WPF 界面指南](WpfUiGuidelines.md)。树和方案列表在各自作用域启用滚动条模板。
 
 RootConfigCard 的根 Border 是拖拽容器，其 Tag 指向同一张卡片里的节点视图。详情窗口从独立参数草稿提交，EditorClosePrompt 只返回保存选择。
 
@@ -94,22 +95,22 @@ COM 依赖决定了完整 MSBuild 的构建要求。不要为使 dotnet build �
 
 ## 事件与线程生命周期
 
-`Script/Core/Event/EventMgr.cs` 的 EVENT 使用事件名和参数类型进行进程内通知。emit 获取监听副本并在调用线程依次执行，没有自动切换到 WPF Dispatcher。后台通知更新 UI 时必须明确线程切换。
+`src/ExShrinkSidebar/Core/Events/EventMgr.cs` 的 EVENT 使用事件名和参数类型进行进程内通知。emit 获取监听副本并在调用线程依次执行，没有自动切换到 WPF Dispatcher。后台通知更新 UI 时必须明确线程切换。
 
 监听者负责释放订阅；窗口基类使用 Cleanup/targetOff，编辑器显式 off。新增 lambda 或长期订阅时核对真实委托 Target 与释放方式，不假设全部捕获闭包都会被窗口清理。事件处理异常当前写入 Debug，不代表上层获得可靠的失败反馈。
 
 ## 本地化与资源
 
-[ThemeManager](../Script/Core/ThemeManager.cs) 在首窗创建前按独立的 `appearance.json` 选择内置 [Dark](../Asset/Themes/FluentDark.json) 或 [Light](../Asset/Themes/FluentLight.json)。[ThemeConfig](../Script/Model/ThemeConfig.cs) 只描述版本、标识和语义颜色。Colors.xaml 既是设计时与异常深色基线，也是键及类型白名单。候选资源完整校验后在应用 Dispatcher 上替换专属合并字典，不清空本地化资源或重建编辑器。切换时同目录准备偏好文件，替换失败恢复上一字典并提示；不调用 ConfigManager 保存或发送配置事件。
+[ThemeManager](../src/ExShrinkSidebar/Services/ThemeManager.cs) 在首窗创建前按独立的 `appearance.json` 选择内置 [Dark](../src/ExShrinkSidebar/Resources/Themes/FluentDark.json) 或 [Light](../src/ExShrinkSidebar/Resources/Themes/FluentLight.json)。[ThemeConfig](../src/ExShrinkSidebar/Models/ThemeConfig.cs) 只描述版本、标识和语义颜色。Colors.xaml 既是设计时与异常深色基线，也是键及类型白名单。候选资源完整校验后在应用 Dispatcher 上替换专属合并字典，不清空本地化资源或重建编辑器。切换时同目录准备偏好文件，替换失败恢复上一字典并提示；不调用 ConfigManager 保存或发送配置事件。
 
 LocalizationHelper 应用区域设置；UiTextCatalog 和中英文 resx 提供文本。托盘切换语言发出 ON_LANGUAGE_CHANGED，订阅者刷新文本。显示器菜单仍有中文硬编码，参数详情窗口不保证即时语言刷新。
 
-WPF 打包图标与运行时文件用途不同：`Asset/Resource/Icons/`、`Asset/Texture/` 按 Resource 使用，`Asset/Resource/ButtonIcons/` 等运行时内容由 csproj 配置复制。新增资源核对 Build Action、路径、发布输出；Designer 文件从 resx 重新生成。
+WPF 打包图标与运行时文件用途不同：`src/ExShrinkSidebar/Resources/Icons/`、`src/ExShrinkSidebar/Resources/Textures/` 按 Resource 使用，`src/ExShrinkSidebar/Resources/ButtonIcons/` 通过 TargetPath 保持 `Asset/Resource/ButtonIcons/` 运行时路径，资源生成器保留 `ExShrinkSidebar.Asset.Properties` 基名。新增资源核对 Build Action、路径、发布输出；Designer 文件从 resx 重新生成。
 
 ## 构建发布与验证入口
 
 [Debug 验收入口](DebugUiAcceptance.md) 在 App 初始化主题和配置之前分流。UiAcceptance 持有真实窗口，在 Dispatcher 上操作控件并渲染截图。ResHelper 重定向到每轮独占目录，BtnCfgLogicRunner 拒绝外部动作，DockManager 跳过 Hook 并展开。正常启动不启用隔离，Release 不编译验收分支。
 
-构建、发布命令和验证矩阵统一维护在 AGENTS.md。`scripts/Publish-Windows.ps1` 供本地和 GitHub Actions 共用，在 `obj/` 暂存打包内容，成功后更新 `dist/windows-x64/`。工作流核对发布标签与构建提交，再上传 ZIP。Visual Studio 和直接调用 MSBuild 的发布路径为 `dist/visual-studio/windows-x64/`。编译验证、规格校验和 Windows 运行验收是三类不同证据。
+构建、发布命令和验证矩阵统一维护在 AGENTS.md。`scripts/Publish-Windows.ps1` 供本地和 GitHub Actions 共用，在 `artifacts/packaging/` 持锁暂存。Full 压缩自包含程序集，Lite 依赖共享桌面运行时；两者使用独立输出，均不裁剪。两版通过单文件检查并压缩成功后整体更新 `dist/windows-x64/`。工作流核对发布标签与构建提交，再上传两份 ZIP；旧工程布局仅重发原版。Visual Studio 和直接调用 MSBuild 的发布路径为 `dist/visual-studio/windows-x64/`。编译验证、规格校验和 Windows 运行验收是三类不同证据。
 
 尚未落实为保证的能力包括完整自动化回归、配置事务保存、每屏独立 Dock 和统一动作错误反馈。不要把架构建议当作已实现功能。

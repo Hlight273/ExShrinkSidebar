@@ -1,9 +1,9 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36221.1 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExShrinkSidebar", "ExShrinkSidebar.csproj", "{CFB84B2C-C0C3-4BA5-9B57-0BCEF1D416AA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExShrinkSidebar", "src\ExShrinkSidebar\ExShrinkSidebar.csproj", "{CFB84B2C-C0C3-4BA5-9B57-0BCEF1D416AA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

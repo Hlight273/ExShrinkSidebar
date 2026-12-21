@@ -30,7 +30,7 @@
   ];
   const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
     glyphs[key].map(([tag,attrs])=>'<'+tag+' '+Object.entries(attrs).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>';
-  const typeImage = i => '<img alt="" src="../../Asset/Resource/ButtonIcons/'+files[i]+'.ico">';
+  const typeImage = i => '<img alt="" src="../../src/ExShrinkSidebar/Resources/ButtonIcons/'+files[i]+'.ico">';
   const typeHtml = i => typeImage(i)+typeName(i);
   const button = (key,label,cls="") => '<button type="button" class="icon '+cls+'" title="'+label+'" aria-label="'+label+'">'+icon(key)+'</button>';
   const typeName=i=>en?["Combined action","Open folder","Execute","Notepad"][i]:types[i];

@@ -52,7 +52,7 @@
 
 ## 项目与构建环境
 
-ExShrinkSidebar 是面向 Windows 的 .NET 8 / WPF 桌面侧边栏，使用 Windows Forms 托盘、Win32 和 SHDocVw COM 互操作。解决方案为 `ExShrinkSidebar.sln`，项目为 `ExShrinkSidebar.csproj`，目标框架为 `net8.0-windows`。
+ExShrinkSidebar 是面向 Windows 的 .NET 8 / WPF 桌面侧边栏，使用 Windows Forms 托盘、Win32 和 SHDocVw COM 互操作。解决方案为 `ExShrinkSidebar.sln`，项目为 `src/ExShrinkSidebar/ExShrinkSidebar.csproj`，目标框架为 `net8.0-windows`。
 
 ### 常用命令
 
@@ -78,7 +78,7 @@ git diff --check
 
 ## AI 验证流程
 
-WPF 改动优先运行 [Debug 自动化验收](docs/DebugUiAcceptance.md)：从根目录执行 `./scripts/Test-WpfUi.ps1`，局部复查可加 `-Case themes` 等。无需 Computer Use 或外部窗口枚举。默认允许现有构建、规格校验、冒烟及此脚本正常生成的 `bin/`、`obj/` 和 `artifacts/ui-tests/` 隔离产物。新增测试脚本、框架、testspec 或调试探针仍遵循第 1 节的授权规则。
+WPF 改动优先运行 [Debug 自动化验收](docs/DebugUiAcceptance.md)：从根目录执行 `./scripts/Test-WpfUi.ps1`，局部复查可加 `-Case themes` 等。无需 Computer Use 或外部窗口枚举。默认允许现有构建、规格校验、冒烟及此脚本正常生成的 `artifacts/bin/`、`artifacts/obj/` 和 `artifacts/ui-tests/` 隔离产物。新增测试脚本、框架、testspec 或调试探针仍遵循第 1 节的授权规则。
 
 1. **确定范围**：根据实际改动选择下表中的验证项，先说明需要验证的行为和预期结果，不要求每次运行完整发布流程。
 2. **静态与构建检查**：检查差异、资源引用和配置兼容性；代码、XAML、资源修改执行 Debug 构建。构建失败先判断是本次修改还是环境问题，保留命令与错误信息。
@@ -97,11 +97,11 @@ WPF 改动优先运行 [Debug 自动化验收](docs/DebugUiAcceptance.md)：从�
 | Explorer 窗口放置 | 打开目录、启用/禁用放置、角落与尺寸；记录尽力重排失败的实际情况 |
 | 发布属性、打包、运行时资源 | Release 发布、检查产物及资源，从发布目录启动验证 |
 
-运行配置与动作测试前，确认不会覆盖用户真实配置或执行用户配置中的未知外部命令；不得直接用损坏 JSON 测试覆盖现有用户配置。需要隔离数据或新增测试产物但尚无授权时，说明所需条件，将相关验证标为待执行。只清理本次验证启动的进程，不终止用户原有实例。不要提交 `bin/`、`obj/`、`.vs/`、发布包、个人配置或 IDE 用户文件。
+运行配置与动作测试前，确认不会覆盖用户真实配置或执行用户配置中的未知外部命令；不得直接用损坏 JSON 测试覆盖现有用户配置。需要隔离数据或新增测试产物但尚无授权时，说明所需条件，将相关验证标为待执行。只清理本次验证启动的进程，不终止用户原有实例。不要提交 `artifacts/bin/`、`artifacts/obj/`、`.vs/`、发布包、个人配置或 IDE 用户文件。
 
 ### 发布验证
 
-发布采用 win-x64 单文件、自包含模式，以 `.github/workflows/publish-windows.yml` 为准。本地验证仅执行构建/发布和启动检查，不触发上传或 GitHub Release。
+发布采用 win-x64 单文件模式。使用 `./scripts/Publish-Windows.ps1 -NoOpen` 同时生成 Full（压缩自包含）和 Lite（依赖 .NET 8 桌面运行时），分别验证。下方 MSBuild 命令仅发布 Full，以 `.github/workflows/publish-windows.yml` 为准。本地验证仅执行构建/发布和启动检查，不触发上传或 GitHub Release。
 
 ```powershell
 msbuild ExShrinkSidebar.sln /restore /t:Publish `
@@ -126,14 +126,15 @@ msbuild ExShrinkSidebar.sln /restore /t:Publish `
 - 同步维护 README、架构说明和已知限制；主规格与代码不一致时核对实际实现，并明确属于实现缺陷还是文档漂移。
 ## 目录与职责
 
-- `App.xaml`、`App.xaml.cs`：应用启动、退出、托盘图标和初始语言选择。
-- `Script/Core/`：停靠状态与窗口控制、全局 Hook、配置读写、动作执行、事件系统。
-- `Script/Model/`：配置数据模型和枚举。配置结构变更应优先在这里定义。
-- `Script/Utils/`：屏幕、资源路径、资源管理器窗口等平台辅助能力。
-- `Script/Localization/`、`Asset/Properties/`：本地化辅助类、`.resx` 资源和生成的资源访问器。
-- `UI/Views/`：WPF 视图及其 code-behind；`UI/ViewModels/`：可复用窗口基类与 ViewModel。
-- `Asset/Resource/ButtonIcons/`：运行时复制到输出目录的按钮图标。
-- `Asset/Resource/Icons/`、`Asset/Texture/`：WPF 打包资源。
+- `src/ExShrinkSidebar/App.xaml`、`src/ExShrinkSidebar/App.xaml.cs`：应用启动、退出、托盘图标和初始语言选择。
+- `src/ExShrinkSidebar/Core/`：停靠状态、窗口控制和事件系统。
+- `src/ExShrinkSidebar/Services/`：配置读写、动作执行和主题管理。
+- `src/ExShrinkSidebar/Models/`：配置数据模型和枚举。配置结构变更应优先在这里定义。
+- `src/ExShrinkSidebar/Platform/`：屏幕、全局 Hook、资源管理器窗口等平台辅助能力。
+- `src/ExShrinkSidebar/Localization/`、`src/ExShrinkSidebar/Resources/Strings/`：本地化辅助类、`.resx` 资源和生成的资源访问器。
+- `src/ExShrinkSidebar/UI/Views/`：WPF 视图及其 code-behind；`src/ExShrinkSidebar/UI/ViewModels/`：可复用窗口基类与 ViewModel。
+- `src/ExShrinkSidebar/Resources/ButtonIcons/`：运行时复制到输出目录的按钮图标。
+- `src/ExShrinkSidebar/Resources/Icons/`、`src/ExShrinkSidebar/Resources/Textures/`：WPF 打包资源。
 
 ## 关键设计约束
 
@@ -154,7 +155,7 @@ msbuild ExShrinkSidebar.sln /restore /t:Publish `
 ### WPF 界面交付
 
 - 先查现有控件与样式；复杂布局用 XAML，复用与验收标准见 [WPF 界面指南](docs/WpfUiGuidelines.md)。
-- 仅使用原生 WPF 和项目自有控件。视觉值以 [Theme.xaml](UI/Styles/Theme.xaml) 聚合的字典为准；业务 XAML 和 C# 绘制禁止写死主题颜色、字号、圆角及可复用间距或尺寸。透明命中区、结构布局和交互几何按指南处理。
+- 仅使用原生 WPF 和项目自有控件。视觉值以 [Theme.xaml](src/ExShrinkSidebar/UI/Styles/Theme.xaml) 聚合的字典为准；业务 XAML 和 C# 绘制禁止写死主题颜色、字号、圆角及可复用间距或尺寸。透明命中区、结构布局和交互几何按指南处理。
 - 新界面或明显改版先提交离线 HTML 预览，确认视觉后再转译 XAML；原值迁移及局部修正可直接走 WPF 验收。预览仅用假数据，不连接真实配置或动作。
 - 公共外观优先用有键样式和共享模板。新业务状态归入草稿、ViewModel 或核心层，视图只处理呈现与交互；不要借样式调整改写既有业务流程。
 - 功能图标使用资源，不用文本符号代替；模板内显式指定关键绘制样式或属性。
@@ -164,7 +165,7 @@ msbuild ExShrinkSidebar.sln /restore /t:Publish `
 
 ### 本地化与文本编码
 
-- 新增面向用户的文本时，优先在 `Asset/Properties/StringResources.resx` 和 `StringResources.en-US.resx` 同时添加 key，再经 `UiTextCatalog` 或本地化辅助方法访问；不要在业务逻辑中散落硬编码文本。
+- 新增面向用户的文本时，优先在 `src/ExShrinkSidebar/Resources/Strings/StringResources.resx` 和 `StringResources.en-US.resx` 同时添加 key，再经 `UiTextCatalog` 或本地化辅助方法访问；不要在业务逻辑中散落硬编码文本。
 - 枚举显示名通过 `Description` 和资源管理器解析；新增 `ExConfigType` 的显示文本也必须补充资源 key。
 - 所有源码、XAML、Markdown、YAML 和 `.resx` 文件使用 UTF-8。修改包含中文内容的旧文件时，先确认读取/写入编码，避免将乱码或 BOM 差异混入无关改动。
 - `StringResources.Designer.cs` 是由 `.resx` 生成的文件；必须修改资源源文件后重新生成，不得手工修改生成产物。

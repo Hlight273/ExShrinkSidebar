@@ -14,7 +14,7 @@ description: 定位并修复 ExShrinkSidebar 已有缺陷、异常、崩溃或�
 ## 上下文与排查
 
 - 遵循根目录 [AGENTS.md](../../../AGENTS.md)，通过 [business-context-router](../business-context-router/SKILL.md) 选择主规格、架构章节、目标代码及直接依赖，不重复加载已读内容。
-- 区分 WPF 视图、核心状态、配置模型、Windows/COM 适配和构建环境问题；入口为 App.xaml.cs，不使用其他项目的端侧划分。
+- 区分 WPF 视图、核心状态、配置模型、Windows/COM 适配和构建环境问题；入口为 src/ExShrinkSidebar/App.xaml.cs，不使用其他项目的端侧划分。
 - 配置问题检查 ConfigManager、ButtonConfig、ResHelper 与编辑器工作副本；定位实际用户配置路径，不直接覆盖真实配置复现损坏文件问题。
 - 停靠问题检查 DockState、DockManager、MainWindow、ScreenHelper 和 Hook 的坐标、DPI、状态与释放链。
 - UI 更新检查 Dispatcher、事件触发线程和订阅生命周期；动作问题追踪 BtnCfgLogicRunner 与 ExplorerWindowHelper。

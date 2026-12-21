@@ -1,5 +1,7 @@
 # Debug WPF 自动化验收
 
+`tests/DebugUi/` 仅链接进 Debug 工程。脚本从 `artifacts/bin/Debug/net8.0-windows/win-x64/` 启动依赖本机 .NET 8 Desktop Runtime x64 的程序，发布版不包含验收代码。
+
 从仓库根目录运行，要求 Windows 桌面、完整 Visual Studio MSBuild 和 .NET 8 SDK。脚本自动定位 MSBuild、还原、构建并运行 win-x64 Debug，不依赖 Computer Use、桌面窗口枚举或真实用户配置。
 
 ```powershell

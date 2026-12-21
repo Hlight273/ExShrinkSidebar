@@ -25,35 +25,35 @@ ExShrinkSidebar 是一个基于 `.NET 8` 与 `WPF` 的 Windows 桌面侧边栏 D
 
 ## 目录结构
 
-- `Asset/`
+- `src/ExShrinkSidebar/Resources/`
   - 图标、图片、资源文件、本地化资源。
-- `Script/`
-  - 核心逻辑、配置模型、事件系统、工具类、本地化辅助。
-- `UI/`
+- `src/ExShrinkSidebar/Core/`
+  - 停靠控制和事件系统。同级 `Services/` 管理配置、动作和主题，`Models/` 保存模型，`Platform/` 提供 Windows 适配。
+- `src/ExShrinkSidebar/UI/`
   - 主窗口、编辑器窗口、各类 WPF 视图与 ViewModel。
 
 ## 核心模块
 
 ### 1. 侧边栏与停靠
 
-- `Script/Core/DockManager.cs`
+- `src/ExShrinkSidebar/Core/Dock/DockManager.cs`
   - 负责屏幕边缘停靠、滑入滑出、窗口位置控制。
-- `Script/Core/DockState.cs`
+- `src/ExShrinkSidebar/Core/Dock/DockState.cs`
   - 维护当前 Dock 状态。
-- `Script/Utils/ScreenHelper.cs`
+- `src/ExShrinkSidebar/Platform/ScreenHelper.cs`
   - 提供屏幕边界与方向辅助能力。
 
 ### 2. 配置管理
 
-- `Script/Core/ConfigManager.cs`
+- `src/ExShrinkSidebar/Services/ConfigManager.cs`
   - 负责配置读取、保存、克隆、规范化。
   - 负责新节点 ID 分配与兼容迁移。
-- `Script/Model/ButtonConfig.cs`
+- `src/ExShrinkSidebar/Models/ButtonConfig.cs`
   - 定义入口配置、动作节点、动作参数结构。
 
 ### 3. 动作执行
 
-- `Script/Core/BtnCfgLogicRunner.cs`
+- `src/ExShrinkSidebar/Services/BtnCfgLogicRunner.cs`
   - 先把配置树展开成顺序动作列表。
   - 再按顺序执行叶子动作。
   - 当前支持：
@@ -64,11 +64,11 @@ ExShrinkSidebar 是一个基于 `.NET 8` 与 `WPF` 的 Windows 桌面侧边栏 D
 
 ### 4. 图形化配置编辑器
 
-- `UI/Views/EditConfigView/AddConfigPanel.xaml`
+- `src/ExShrinkSidebar/UI/Views/EditConfigView/AddConfigPanel.xaml`
   - 编辑器主窗口。
-- `UI/Views/EditConfigView/SubConfigView.xaml`
+- `src/ExShrinkSidebar/UI/Views/EditConfigView/SubConfigView.xaml`
   - 树节点组件。
-- `UI/Views/EditConfigView/NodeDetailWindow.xaml`
+- `src/ExShrinkSidebar/UI/Views/EditConfigView/NodeDetailWindow.xaml`
   - 额外参数面板。
 
 当前编辑器原则：
@@ -84,11 +84,11 @@ ExShrinkSidebar 是一个基于 `.NET 8` 与 `WPF` 的 Windows 桌面侧边栏 D
 ## 本地化策略
 
 - 资源文件位于：
-  - `Asset/Properties/StringResources.resx`
-  - `Asset/Properties/StringResources.en-US.resx`
+  - `src/ExShrinkSidebar/Resources/Strings/StringResources.resx`
+  - `src/ExShrinkSidebar/Resources/Strings/StringResources.en-US.resx`
 - 枚举文本通过 `Description + ResourceManager` 获取。
 - UI 代码文本统一通过：
-  - `Script/Localization/UiTextCatalog.cs`
+  - `src/ExShrinkSidebar/Localization/UiTextCatalog.cs`
 - 该类负责：
   - 定义资源 key
   - 提供回退文案
@@ -97,10 +97,10 @@ ExShrinkSidebar 是一个基于 `.NET 8` 与 `WPF` 的 Windows 桌面侧边栏 D
 ## 当前代码风格约定
 
 - 优先保持模块职责单一。
-- 配置模型尽量集中在 `Script/Model`。
+- 配置模型尽量集中在 `Models`。
 - 纯 UI 交互逻辑尽量放在对应视图代码后置中。
 - 复杂字符串优先走本地化 key，不直接写死在逻辑代码里。
-- 资源图标统一放在 `Asset/Resource/Icons/`。
+- 资源图标统一放在 `src/ExShrinkSidebar/Resources/Icons/`。
 
 ## 后续建议
 

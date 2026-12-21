@@ -6,10 +6,10 @@ window.fluentView = (() => {
   let palette = palettes[0];
   const labels = ["组合动作", "打开文件夹", "直接执行", "记事本"];
   const images = ["combine", "folder", "terminal", "notepad"].map(
-    (k) => "../../Asset/Resource/ButtonIcons/" + k + ".ico",
+    (k) => "../../src/ExShrinkSidebar/Resources/ButtonIcons/" + k + ".ico",
   );
   const image = (n) =>
-    `<img width="32" height="32" alt="" src="${n ? images[n.type] : "../../Asset/Resource/Icons/addConfig.png"}">`;
+    `<img width="32" height="32" alt="" src="${n ? images[n.type] : "../../src/ExShrinkSidebar/Resources/Icons/addConfig.png"}">`;
   function bar() {
     $("#compare").innerHTML =
       `<strong>${icon("panels-top-left")}ExShrinkSidebar</strong><nav>${["脚本配置编辑器", "管理方案", "停靠栏"].map((t, i) => cmd("page:" + i, pages[i][0], t, page === i ? "active" : "")).join("")}</nav><div class="tools">${palettes.map((t) => btn("palette:" + t.id, t.scheme === "dark" ? "moon" : "sun", t.name, "", true, 'aria-pressed="' + (t === palette) + '"')).join("")}${btn("reset", "rotate-ccw", "重置预览")}</div>`;

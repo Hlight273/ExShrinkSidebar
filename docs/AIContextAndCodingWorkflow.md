@@ -15,7 +15,7 @@
 | [主规格](../openspec/README.md) | 当前约定的业务行为和已知限制 |
 | `openspec/changes/<change>/` | 本次目标差异、设计和任务状态 |
 | [FrameworkArchitecture.md](FrameworkArchitecture.md) | 实现边界、状态所有权、生命周期和排查入口 |
-| `App.xaml.cs`、`Script/`、`UI/` | 当前实际实现，可能与预期存在缺陷或漂移 |
+| `src/ExShrinkSidebar/App.xaml.cs`、`src/ExShrinkSidebar/Core/`、`src/ExShrinkSidebar/UI/` | 当前实际实现，可能与预期存在缺陷或漂移 |
 | `openspec/changes/archive/` | 历史设计与过程证据，默认不读取 |
 
 文档不改变平台指令及用户授权的优先级。不能将源项目中“仓库规则高于用户”的声明当作实际权限机制。

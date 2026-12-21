@@ -19,7 +19,7 @@ if (!$msbuild) { throw 'Visual Studio MSBuild.exe required.' }
 
 & $msbuild (Join-Path $root 'ExShrinkSidebar.sln') /restore /p:Configuration=Debug /p:RuntimeIdentifier=win-x64 /nologo /v:quiet
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-$exe = Get-Item (Join-Path $root 'bin\Debug\net8.0-windows\win-x64\ExShrinkSidebar.exe')
+$exe = Get-Item (Join-Path $root 'artifacts\bin\Debug\net8.0-windows\win-x64\ExShrinkSidebar.exe')
 Write-Host "$($exe.FullName)  $($exe.LastWriteTime)"
 $options = @('--ui-test')
 if ($Case) { $options += @('--case', $Case.ToLowerInvariant()) }

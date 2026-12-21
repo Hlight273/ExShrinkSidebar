@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <RepositoryRoot>$(MSBuildThisFileDirectory)</RepositoryRoot>
+    <!-- 两种发布使用不同的还原图和宿主，避免增量构建复用另一版本的文件。 -->
+    <BuildFlavor Condition="'$(SelfContained)' == 'false' and '$(Configuration)' == 'Release'">Lite\</BuildFlavor>
+    <BaseOutputPath>$(RepositoryRoot)artifacts\bin\$(BuildFlavor)</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(RepositoryRoot)artifacts\obj\$(BuildFlavor)</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>

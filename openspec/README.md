@@ -15,6 +15,7 @@
 | 图形化配置编辑 | [config-editor](specs/config-editor/spec.md) | AddConfigPanel、SubConfigView、NodeDetailWindow |
 | 托盘与语言 | [tray-localization](specs/tray-localization/spec.md) | App、ContextMenuManager、LocalizationHelper |
 | Debug 自动化验收 | [debug-ui-automation](specs/debug-ui-automation/spec.md) | UiAcceptance、Test-WpfUi.ps1 |
+| Windows 发布与构建产物 | [windows-distribution](specs/windows-distribution/spec.md) | Publish-Windows.ps1、Clean.ps1、Directory.Build.props |
 
 ## 维护流程
 

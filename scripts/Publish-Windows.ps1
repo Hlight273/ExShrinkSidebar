@@ -2,13 +2,9 @@
 
 <#
 .SYNOPSIS
-Publish a self-contained Windows x64 executable and package it as a ZIP.
-.PARAMETER RepoRoot
-Source directory to publish. Defaults to the repository containing this script.
-.PARAMETER NoOpen
-Skip opening the output folder and waiting for input in automated runs.
+打包 Windows x64 发行版.旧标签仅构建原版.
 .OUTPUTS
-With -NoOpen, returns the ZIP file object so callers can read its absolute path.
+指定 -NoOpen 时输出本轮生成的 ZIP 文件对象.
 #>
 [CmdletBinding()]
 param(
@@ -21,7 +17,7 @@ $PSNativeCommandUseErrorActionPreference = $false
 
 $publishOutput = @()
 try {
-    # Windows PowerShell 5.1 can evaluate parameter defaults before setting PSScriptRoot.
+    # Windows PowerShell 5.1 设置脚本目录前可能已计算默认参数.
     if (-not $PSBoundParameters.ContainsKey('RepoRoot')) {
         $RepoRoot = Split-Path -Parent $PSScriptRoot
     }
@@ -31,7 +27,7 @@ try {
         throw "Solution not found: $solutionPath"
     }
 
-    # Full MSBuild is required to resolve the SHDocVw COM reference.
+    # SHDocVw 的 COM 引用需要完整版 MSBuild.
     $msbuild = (Get-Command MSBuild.exe -CommandType Application -ErrorAction SilentlyContinue |
         Select-Object -First 1).Source
     if (-not $msbuild) {
@@ -49,15 +45,18 @@ try {
     }
 
     $distDir = Join-Path $repoPath 'dist'
-    $objDir = Join-Path $repoPath 'obj'
+    $artifacts = Join-Path $repoPath 'artifacts'
+    $objDir = Join-Path $artifacts 'packaging'
     $packageDir = Join-Path $distDir 'windows-x64'
     $exeName = 'ExShrinkSidebar.exe'
     $zipName = 'ExShrinkSidebar-Windows.zip'
-    $exePath = Join-Path $packageDir $exeName
-    $zipPath = Join-Path $packageDir $zipName
+    # 依据目标提交的工程能力选择版本，禁止在 Lite 构建失败时降级.
+    $dual = Test-Path -LiteralPath (Join-Path $repoPath 'src\ExShrinkSidebar\ExShrinkSidebar.csproj') -PathType Leaf
+    $variants = [ordered]@{ Full = $zipName }
+    if ($dual) { $variants.Lite = 'ExShrinkSidebar-Windows-Lite.zip' }
 
-    # Reject directory junctions that could redirect publishing outside the repository.
-    foreach ($dir in @($objDir, $distDir, $packageDir)) {
+    # 拒绝可能将发布重定向到仓库外的目录链接.
+    foreach ($dir in @($artifacts, $objDir, $distDir, $packageDir)) {
         $item = Get-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue
         if ($item -and (-not $item.PSIsContainer -or $item.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint))) {
             throw "Expected a regular directory: $dir"
@@ -66,7 +65,7 @@ try {
     [IO.Directory]::CreateDirectory($distDir) | Out-Null
     [IO.Directory]::CreateDirectory($objDir) | Out-Null
 
-    # Lock the workspace so concurrent runs cannot overwrite each other's output.
+    # 发布与清理互斥，避免替换过程中丢失产物.
     $lockPath = Join-Path $objDir 'windows-package.lock'
     $packageLock = [IO.FileStream]::new($lockPath, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write,
         [IO.FileShare]::None, 1, [IO.FileOptions]::DeleteOnClose)
@@ -80,46 +79,56 @@ try {
         '/t:Publish'
         '/p:Configuration=Release'
         '/p:RuntimeIdentifier=win-x64'
-        '/p:SelfContained=true'
         '/p:PublishSingleFile=true'
         '/p:PublishTrimmed=false'
         '/p:PreferredUILang=en-US'
         '/p:IncludeNativeLibrariesForSelfExtract=true'
         '/p:IncludeAllContentForSelfExtract=true'
         '/p:CopyOutputSymbolsToPublishDirectory=false'
-        "/p:PublishDir=$publishDir"
         '/nologo'
         '/v:minimal'
     )
     try {
-        # Set the language for MSBuild and its .NET SDK tools for this invocation.
+        # 仅在本轮调用期间固定构建工具语言.
         $previousVsLang = $env:VSLANG
         $previousDotnetUiLanguage = $env:DOTNET_CLI_UI_LANGUAGE
         try {
             $env:VSLANG = '1033'
             $env:DOTNET_CLI_UI_LANGUAGE = 'en-US'
-            & $msbuild @publishArguments | Tee-Object -Variable publishOutput | Out-Host
+            foreach ($variant in $variants.Keys) {
+                $output = if ($dual) { Join-Path $publishDir $variant } else { $publishDir }
+                $selfContained = $variant -eq 'Full'
+                & $msbuild @publishArguments "/p:SelfContained=$selfContained" "/p:PublishDir=$output" |
+                    Tee-Object -Variable publishOutput | Out-Host
+                if ($LASTEXITCODE -ne 0) {
+                    throw "MSBuild $variant publish failed with exit code $LASTEXITCODE."
+                }
+
+                $items = @(Get-ChildItem -LiteralPath $output -Force)
+                if ($items.Count -ne 1 -or $items[0].PSIsContainer -or $items[0].Name -cne $exeName) {
+                    throw "Expected a single $exeName in $output."
+                }
+                Compress-Archive -LiteralPath $items[0].FullName -DestinationPath (Join-Path $publishDir $variants[$variant])
+            }
         } finally {
             $env:VSLANG = $previousVsLang
             $env:DOTNET_CLI_UI_LANGUAGE = $previousDotnetUiLanguage
         }
-        if ($LASTEXITCODE -ne 0) {
-            throw "MSBuild publish failed with exit code $LASTEXITCODE."
-        }
 
-        $publishedItems = @(Get-ChildItem -LiteralPath $publishDir -Force)
-        if ($publishedItems.Count -ne 1 -or $publishedItems[0].PSIsContainer -or $publishedItems[0].Name -cne $exeName) {
-            throw "Expected a single $exeName in $publishDir."
-        }
-        Compress-Archive -LiteralPath $publishedItems[0].FullName -DestinationPath (Join-Path $publishDir $zipName)
-
-        # Replace the previous package only once the new archive is complete.
+        # 所有压缩包完成后才替换旧目录.
         if (Test-Path -LiteralPath $packageDir) {
-            $unexpectedItems = Get-ChildItem -LiteralPath $packageDir -Force | Where-Object {
-                $_.PSIsContainer -or $_.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint) -or $_.Name -notin @($exeName, $zipName)
-            }
-            if ($unexpectedItems) {
-                throw "Unexpected files in the package directory: $packageDir"
+            # 允许旧单包布局，但不删除用户额外放入的文件或链接.
+            foreach ($item in Get-ChildItem -LiteralPath $packageDir -Force) {
+                if ($item.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)) { throw "Unexpected link: $item" }
+                if ($item.PSIsContainer -and $variants.Contains($item.Name)) {
+                    foreach ($child in Get-ChildItem -LiteralPath $item.FullName -Force) {
+                        if ($child.PSIsContainer -or $child.Name -ne $exeName -or $child.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)) {
+                            throw "Unexpected package item: $child"
+                        }
+                    }
+                } elseif ($item.PSIsContainer -or ($item.Name -ne $exeName -and $item.Name -notin $variants.Values)) {
+                    throw "Unexpected package item: $item"
+                }
             }
             [IO.Directory]::Move($packageDir, $previousDir)
         }
@@ -127,7 +136,7 @@ try {
             [IO.Directory]::Move($publishDir, $packageDir)
         } catch {
             if (Test-Path -LiteralPath $previousDir -PathType Container) {
-                # Keep the backup available if the rollback fails.
+                # 回滚失败时保留备份.
                 try {
                     [IO.Directory]::Move($previousDir, $packageDir)
                 } catch {
@@ -137,8 +146,10 @@ try {
             throw
         }
         if (Test-Path -LiteralPath $previousDir -PathType Container) {
-            Remove-Item -LiteralPath (Join-Path $previousDir $exeName), (Join-Path $previousDir $zipName) -ErrorAction SilentlyContinue
-            [IO.Directory]::Delete($previousDir)
+            if ([IO.Path]::GetDirectoryName((Resolve-Path -LiteralPath $previousDir).ProviderPath) -ine $stagingDir) {
+                throw "Unexpected backup path: $previousDir"
+            }
+            Remove-Item -LiteralPath $previousDir -Recurse -Force
         }
     } finally {
         try {
@@ -155,13 +166,10 @@ try {
         }
     }
 
-    $zipFile = Get-Item -LiteralPath $zipPath
-    Write-Host "Publish complete."
-    Write-Host "EXE: $exePath"
-    Write-Host "ZIP: $zipPath"
-    Write-Host "Output folder: $packageDir"
+    $zipFiles = foreach ($name in $variants.Values) { Get-Item -LiteralPath (Join-Path $packageDir $name) }
+    Write-Host "Publish complete: $packageDir"
     if ($NoOpen) {
-        $zipFile
+        $zipFiles
     } else {
         Start-Process -FilePath explorer.exe -ArgumentList ('"{0}"' -f $packageDir)
         if ($Host.Name -eq 'ConsoleHost') {
@@ -172,7 +180,7 @@ try {
 } catch {
     $publishError = $_
 
-    # Record each failure for review after the console closes.
+    # 控制台关闭后仍可查看错误.
     try {
         $logName = 'ExShrinkSidebar-Publish-{0:yyyyMMdd-HHmmssfff}-{1}.log' -f (Get-Date), $PID
         $logPath = Join-Path ([IO.Path]::GetTempPath()) $logName

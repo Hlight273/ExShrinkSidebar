@@ -51,6 +51,18 @@ msbuild ExShrinkSidebar.sln /restore /p:Configuration=Debug
 
 配置位于 `%APPDATA%/ExShrinkBar/Config/config.json`。旧按钮树在内存中迁入默认方案，首次写入版本 2 前保留同目录的 `config.v1.bak`，已有备份不覆盖。旧程序不能识别新版，请勿同时运行新旧版本。回退前退出应用并另存新版配置，再使用核实过的旧备份恢复。读取损坏或不受支持的配置时禁止写入，修复后重启。
 
+## 工程目录
+
+`src/ExShrinkSidebar/` 是唯一应用工程，`tests/DebugUi/` 仅在 Debug 编译。开发构建使用共享桌面运行时，输出集中在 `artifacts/bin/`、`artifacts/obj/`。请关闭正在调试的实例后再清理：
+
+```powershell
+./scripts/Clean.ps1                       # 仅清理上述构建目录
+./scripts/Clean.ps1 -IncludeTests -WhatIf # 预览额外清理全部验收记录
+./scripts/Clean.ps1 -IncludeDist -WhatIf  # 预览额外清理整个 dist（包括历史发行包）
+```
+
+去掉 `-WhatIf` 才实际执行对应清理。脚本不处理旧构建备份、个人设置和打包回滚目录。
+
 ## 打包与发布
 
 **本地发布**支持 Windows PowerShell 5.1 和 PowerShell 7，需要 .NET 8 SDK，以及装有 .NET 桌面开发组件的 Visual Studio 或 Build Tools。可以在资源管理器中右键点击 `scripts/Publish-Windows.ps1`，选择「使用 PowerShell 运行」。也可以在仓库根目录的 PowerShell 中执行以下命令。
@@ -59,7 +71,16 @@ msbuild ExShrinkSidebar.sln /restore /p:Configuration=Debug
 ./scripts/Publish-Windows.ps1
 ```
 
-成功后自动打开 `dist/windows-x64/`，其中有单文件 `ExShrinkSidebar.exe` 和分发用的 `ExShrinkSidebar-Windows.zip`。本地控制台会保留打包结果，按 Enter 后退出脚本。自动化调用可追加 `-NoOpen`，跳过打开目录和等待输入。如果运行失败，可在 `%TEMP%` 中按修改时间查找最新的 `ExShrinkSidebar-Publish-*.log`。
+成功后自动打开 `dist/windows-x64/`。两版 ZIP 均仅含一个 `ExShrinkSidebar.exe`，任选其一解压运行：
+
+| 版本 | ZIP | 本地 EXE 目录 | 要求 |
+| --- | --- | --- | --- |
+| Full（默认） | ExShrinkSidebar-Windows.zip | Full/ | 自带运行时，首次解压可能稍慢 |
+| Lite | ExShrinkSidebar-Windows-Lite.zip | Lite/ | 预装 [.NET 8 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0) |
+
+两版共用用户配置。脚本在两版均成功时才替换正式目录，重发旧布局标签时只生成原版。Visual Studio 文件夹发布默认仅生成 Full，路径为 `dist/visual-studio/windows-x64/`。
+
+本地控制台会保留打包结果，按 Enter 后退出脚本。自动化调用可追加 `-NoOpen`，跳过打开目录和等待输入并返回本轮所有 ZIP 文件对象。如果运行失败，可在 `%TEMP%` 中按修改时间查找最新的 `ExShrinkSidebar-Publish-*.log`。
 
 **GitHub 发布**可推送 `v` 开头的标签，或到 **Actions → Build and Release WPF App → Run workflow** 选择分支并填写标签。已有标签按其对应提交构建，新标签在打包成功后指向本次构建的提交。完成后从 **Releases** 下载 ZIP。
 

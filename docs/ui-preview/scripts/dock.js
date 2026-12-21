@@ -58,7 +58,7 @@ function paint(node, box) {
   if (node.dataset.count !== String(count)) {
     const grip = '<button class="grip" aria-label="调整停靠位置" aria-haspopup="true" title="拖动调整停靠位置，右键查看更多选项"></button>';
     const tiles = Object.entries(items).slice(0,count).map(([file,label]) =>
-      '<div class="tile"><img draggable="false" alt="" src="../../Asset/Resource/ButtonIcons/'+file+'.ico">'+label+'</div>');
+      '<div class="tile"><img draggable="false" alt="" src="../../src/ExShrinkSidebar/Resources/ButtonIcons/'+file+'.ico">'+label+'</div>');
     node.innerHTML = grip + tiles.join("") + '<div class="tile">'+icon("plus",40)+'编辑脚本</div>' + grip;
     node.dataset.count = count;
   }
