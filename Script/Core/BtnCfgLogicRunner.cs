@@ -20,19 +20,19 @@ namespace ExShrinkSidebar.Script.Core
 #endif
             if (cfg == null) return;
 
-            // 【关键修复】使用 Task.Run 在后台线程执行整个逻辑链
-            // 这样即使内部有 .GetAwaiter().GetResult() 或耗时操作，也不会阻塞 UI 线程
-            Task.Run(() => ExecuteInternal(cfg));
+            // Shell 和 COM 查询留在后台；等待窗口事件时不占用工作线程。
+            Task.Run(() => ExecuteInternalAsync(cfg));
         }
 
-        private static void ExecuteInternal(ButtonConfig cfg)
+        /// <summary>按展开顺序等待每个动作完成调用，不等待外部进程退出。</summary>
+        private static async Task ExecuteInternalAsync(ButtonConfig cfg)
         {
             try
             {
                 var steps = ExpandExecutionSteps(cfg);
                 foreach (var step in steps)
                 {
-                    DoLogic(step);
+                    await DoLogicAsync(step);
                 }
             }
             catch (Exception ex)
@@ -64,21 +64,23 @@ namespace ExShrinkSidebar.Script.Core
             result.Add(cfg);
         }
 
-        private static bool DoLogic(ButtonConfig cfg)
+        /// <summary>调用一个叶子动作，单步失败不影响后续步骤。</summary>
+        private static async Task<bool> DoLogicAsync(ButtonConfig cfg)
         {
             switch (cfg.configType)
             {
                 case ExConfigType.Notepad:
                     return StartShellTarget("notepad.exe", string.Empty);
                 case ExConfigType.OpenFolder:
-                    return OpenFolder(cfg.arg);
+                    return await OpenFolderAsync(cfg.arg);
                 case ExConfigType.Execute:
                     return ExecuteTarget(cfg.arg);
             }
             return true;
         }
 
-        private static bool OpenFolder(ButtonConfigNodeArg arg)
+        /// <summary>从触发时的节点读取放置参数，等待本次目录打开与定位。</summary>
+        private static async Task<bool> OpenFolderAsync(ButtonConfigNodeArg? arg)
         {
             var path = arg?.path ?? string.Empty;
             if (string.IsNullOrWhiteSpace(path)) return false;
@@ -90,8 +92,7 @@ namespace ExShrinkSidebar.Script.Core
                 Corner = arg.windowCorner.Value
             } : null;
 
-            // 此时因为在后台线程，同步等待是安全的
-            return ExplorerWindowHelper.OpenFolderWithConfigAsync(path, config).GetAwaiter().GetResult();
+            return await ExplorerWindowHelper.OpenFolderWithConfigAsync(path, config);
         }
 
         private static bool ExecuteTarget(ButtonConfigNodeArg arg)

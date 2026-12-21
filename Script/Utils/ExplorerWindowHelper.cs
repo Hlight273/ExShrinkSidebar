@@ -1,11 +1,12 @@
-﻿using ExShrinkSidebar.Script.Model;
+using ExShrinkSidebar.Script.Model;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 // 引入 COM 组件命名空间
 using SHDocVw;
@@ -14,181 +15,176 @@ namespace ExShrinkSidebar.Script.Utils
 {
     public static class ExplorerWindowHelper
     {
-        /// <summary>
-        /// 打开文件夹并应用窗口配置（优先复用已有窗口）
-        /// </summary>
+        /// <summary>在动作后台线程复用目录窗口，或启动 Explorer 并按需等待目标窗口登记。</summary>
         public static async Task<bool> OpenFolderWithConfigAsync(string folderPath, ExplorerWindowConfig? config)
         {
             if (string.IsNullOrWhiteSpace(folderPath)) return false;
 
-            // 1. 规范化路径
-            string normalizedPath;
+            string path;
             try
             {
-                normalizedPath = Path.GetFullPath(folderPath.Trim().TrimEnd('\\'));
+                // 先解析完整路径，避免将盘符根目录变为驱动器当前目录。
+                path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folderPath.Trim()));
             }
-            catch
+            catch (Exception ex)
             {
-                normalizedPath = folderPath;
+                Debug.WriteLine($"目录路径无法规范化：{ex.Message}");
+                path = folderPath;
             }
 
-            // 2. 尝试通过 COM 查找现有窗口
-            // 使用 Task.Run 避免 COM 操作在某些情况下可能造成的短暂卡顿
-            var existingHwnd = await Task.Run(() => FindExplorerWindowByPath(normalizedPath));
-
-            if (existingHwnd != IntPtr.Zero)
+            var target = config == null ? Rectangle.Empty : GetTargetBounds(config);
+            var existing = GetExplorerWindowHandles();
+            var hwnd = FindExplorerWindowByPath(path, existing);
+            if (hwnd != IntPtr.Zero)
             {
-                // 3. 找到了 -> 激活并配置
-                return ActivateAndConfigure(existingHwnd, config);
-            }
-            else
-            {
-                // 4. 没找到 -> 打开新的并配置
-                return await OpenAndConfigureNewWindowAsync(normalizedPath, config);
-            }
-        }
+                if (IsIconic(hwnd) || (config != null && IsZoomed(hwnd)))
+                    ShowWindow(hwnd, SW_RESTORE);
 
-        /// <summary>
-        /// 使用 SHDocVw (ShellWindows) 精确查找路径对应的窗口句柄
-        /// </summary>
-        private static IntPtr FindExplorerWindowByPath(string targetPath)
-        {
+                if (config != null)
+                    SetWindowPos(hwnd, IntPtr.Zero, target.X, target.Y,
+                        target.Width, target.Height, SWP_NOZORDER);
+                SetForegroundWindow(hwnd);
+                return true;
+            }
+
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            using var signal = new SemaphoreSlim(0, 1);
+            IntPtr hook = IntPtr.Zero;
+
+            // 进程外回调由注册线程的消息循环投递。只合并唤醒信号，不在界面线程调用 COM。
+            WinEventProc notify = (_, _, window, objectId, childId, _, _) =>
+            {
+                if (objectId == 0 && childId == 0 && window != IntPtr.Zero &&
+                    signal.CurrentCount == 0 && !existing.Contains(window) && IsExplorerWindow(window))
+                    signal.Release();
+            };
+
             try
             {
-                // ShellWindows 代表当前运行的所有 Shell 窗口（包括资源管理器和 IE）
-                var shellWindows = new ShellWindows();
+                if (config != null && dispatcher != null)
+                {
+                    hook = await dispatcher.InvokeAsync(() => SetWinEventHook(EVENT_OBJECT_CREATE,
+                        EVENT_OBJECT_SHOW, IntPtr.Zero, notify, 0, 0, WINEVENT_OUTOFCONTEXT));
+                }
 
-                foreach (InternetExplorer window in shellWindows)
+                // 对本地目录直接请求 Shell 浏览，省去启动 explorer.exe 转发请求的开销。
+                // 网络盘、特殊路径沿用原入口，避免同步探测远程目录。
+                bool opened = false;
+                if (Path.IsPathFullyQualified(path) && path[1] == ':' &&
+                    new DriveInfo(path).DriveType == DriveType.Fixed && Directory.Exists(path))
                 {
                     try
                     {
-                        // 过滤：只处理资源管理器窗口
-                        // 资源管理器的进程名通常为 "explorer"，而 IE 是 "iexplore"
-                        string filename = Path.GetFileNameWithoutExtension(window.FullName);
-                        if (filename == null || !filename.Equals("explorer", StringComparison.OrdinalIgnoreCase))
+                        using var shell = Process.Start(new ProcessStartInfo(path)
                         {
-                            continue;
-                        }
-
-                        // 获取窗口当前路径
-                        // LocationURL 格式通常是 "file:///C:/Users/..."，需要转换为本地路径
-                        string url = window.LocationURL;
-                        if (string.IsNullOrEmpty(url)) continue;
-
-                        string localPath = Uri.UnescapeDataString(url);
-                        if (Uri.TryCreate(localPath, UriKind.Absolute, out var uri))
-                        {
-                            string explorerPath = uri.LocalPath;
-
-                            // 比较路径（忽略大小写，忽略末尾反斜杠）
-                            if (string.Equals(explorerPath.TrimEnd('\\'), targetPath.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
-                            {
-                                // 匹配成功，返回窗口句柄
-                                return (IntPtr)window.HWND;
-                            }
-                        }
+                            Verb = "explore",
+                            UseShellExecute = true
+                        });
+                        opened = true;
                     }
-                    catch (Exception ex)
+                    catch (System.ComponentModel.Win32Exception ex)
                     {
-                        Debug.WriteLine($"检查 Shell 窗口时出错: {ex.Message}");
+                        Debug.WriteLine($"系统浏览目录失败，改用资源管理器启动：{ex.Message}");
+                    }
+                }
+                if (!opened)
+                {
+                    using var process = Process.Start(new ProcessStartInfo("explorer.exe")
+                    {
+                        ArgumentList = { path },
+                        UseShellExecute = true
+                    });
+                }
+                if (config == null) return true;
+
+                // 新窗口的句柄通常先于 Shell 路径出现。只查询新增候选，避免反复读取旧窗口路径。
+                var elapsed = Stopwatch.StartNew();
+                int delay = InitialRetryMs;
+                while (elapsed.ElapsedMilliseconds < PlacementTimeoutMs)
+                {
+                    var candidates = GetExplorerWindowHandles();
+                    candidates.ExceptWith(existing);
+                    hwnd = FindExplorerWindowByPath(path, candidates);
+                    if (hwnd != IntPtr.Zero) break;
+
+                    bool notified = await signal.WaitAsync(delay);
+                    delay = notified ? InitialRetryMs : Math.Min(delay * 2, MaxRetryMs);
+                }
+                if (hwnd == IntPtr.Zero) return false;
+                if (IsZoomed(hwnd)) ShowWindow(hwnd, SW_RESTORE);
+                SetWindowPos(hwnd, IntPtr.Zero, target.X, target.Y, target.Width, target.Height, SWP_NOZORDER);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"打开目录或等待窗口失败：{ex.Message}");
+                return false;
+            }
+            finally
+            {
+                if (hook != IntPtr.Zero)
+                {
+                    await dispatcher!.InvokeAsync(() => UnhookWinEvent(hook));
+                    GC.KeepAlive(notify);
+                }
+            }
+
+            // Explorer 可能在导航完成时恢复上次布局。仅在短期内复核一次，不持续抢占窗口。
+            await Task.Delay(LayoutRecheckMs);
+            if (!GetWindowRect(hwnd, out var actual)) return false;
+            if (actual.Left == target.Left && actual.Top == target.Top &&
+                actual.Right == target.Right && actual.Bottom == target.Bottom) return true;
+
+            return FindExplorerWindowByPath(path, new HashSet<IntPtr> { hwnd }) == hwnd &&
+                SetWindowPos(hwnd, IntPtr.Zero, target.X, target.Y, target.Width, target.Height, SWP_NOZORDER);
+        }
+
+        /// <summary>仅在候选窗口中查找目标目录，避免无关窗口的跨进程路径查询。</summary>
+        private static IntPtr FindExplorerWindowByPath(string path, HashSet<IntPtr> candidates)
+        {
+            if (candidates.Count == 0) return IntPtr.Zero;
+
+            ShellWindows? windows = null;
+            try
+            {
+                windows = new ShellWindows();
+                int count = windows.Count;
+                for (int i = count - 1; i >= 0; i--)
+                {
+                    InternetExplorer? window = null;
+                    try
+                    {
+                        window = windows.Item(i) as InternetExplorer;
+                        if (window == null) continue;
+                        var hwnd = (IntPtr)window.HWND;
+                        if (!candidates.Contains(hwnd)) continue;
+
+                        // LocalPath 已解码，提前解码会将目录名中的井号误解析为片段。
+                        if (Uri.TryCreate(window.LocationURL, UriKind.Absolute, out var uri) && uri.IsFile &&
+                            string.Equals(Path.TrimEndingDirectorySeparator(uri.LocalPath), path, StringComparison.OrdinalIgnoreCase))
+                            return hwnd;
+                    }
+                    catch (COMException ex)
+                    {
+                        Debug.WriteLine($"窗口尚未登记或已关闭：{ex.Message}");
                     }
                     finally
                     {
-                        // 释放 COM 对象引用，防止内存泄漏
                         if (window != null) Marshal.ReleaseComObject(window);
                     }
                 }
-
-                // 释放集合对象
-                if (shellWindows != null) Marshal.ReleaseComObject(shellWindows);
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"FindExplorerWindowByPath Error: {ex.Message}");
+                Debug.WriteLine($"查询资源管理器窗口失败：{ex.Message}");
             }
-
+            finally
+            {
+                if (windows != null) Marshal.ReleaseComObject(windows);
+            }
             return IntPtr.Zero;
         }
 
-        /// <summary>
-        /// 激活窗口并配置位置
-        /// </summary>
-        private static bool ActivateAndConfigure(IntPtr hwnd, ExplorerWindowConfig? config)
-        {
-            try
-            {
-                // 如果最小化，先恢复
-                if (IsIconic(hwnd))
-                {
-                    ShowWindow(hwnd, SW_RESTORE);
-                }
-
-                SetForegroundWindow(hwnd);
-
-                if (config != null)
-                {
-                    // 稍微延时，确保窗口状态更新
-                    System.Threading.Thread.Sleep(50);
-                    ConfigureWindowPosition(hwnd, config);
-                }
-                return true;
-            }
-            catch { return false; }
-        }
-
-        /// <summary>
-        /// 打开新窗口并配置
-        /// </summary>
-        private static async Task<bool> OpenAndConfigureNewWindowAsync(string path, ExplorerWindowConfig? config)
-        {
-            // 记录打开前的窗口列表
-            var beforeWindows = GetExplorerWindowHandles();
-
-            // 启动新进程
-            try
-            {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    Arguments = QuoteArgument(path),
-                    UseShellExecute = true
-                });
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("OpenExplorer Error: " + ex.Message);
-                return false;
-            }
-
-            // 如果不需要配置，直接返回
-            if (config == null) return true;
-
-            // 轮询查找新出现的窗口
-            return await Task.Run(() =>
-            {
-                IntPtr targetHwnd = IntPtr.Zero;
-                for (int i = 0; i < 20; i++) // 尝试约5秒
-                {
-                    System.Threading.Thread.Sleep(250);
-
-                    var afterWindows = GetExplorerWindowHandles();
-
-                    // 找出新增的那个窗口
-                    targetHwnd = afterWindows.FirstOrDefault(h => !beforeWindows.Contains(h));
-
-                    if (targetHwnd != IntPtr.Zero)
-                        break;
-                }
-
-                if (targetHwnd != IntPtr.Zero)
-                {
-                    ConfigureWindowPosition(targetHwnd, config);
-                    return true;
-                }
-                return false;
-            });
-        }
-
+        /// <summary>收集现有资源管理器顶层窗口，用于启动前复用和启动后筛选。</summary>
         private static HashSet<IntPtr> GetExplorerWindowHandles()
         {
             var handles = new HashSet<IntPtr>();
@@ -203,7 +199,8 @@ namespace ExShrinkSidebar.Script.Utils
             return handles;
         }
 
-        private static void ConfigureWindowPosition(IntPtr hwnd, ExplorerWindowConfig config)
+        /// <summary>按第一块屏幕边界和默认半屏规则预计算位置及尺寸。</summary>
+        private static Rectangle GetTargetBounds(ExplorerWindowConfig config)
         {
             // 获取屏幕尺寸
             var bounds = ScreenHelper.GetBounds(0);
@@ -231,9 +228,10 @@ namespace ExShrinkSidebar.Script.Utils
                     break;
             }
 
-            SetWindowPos(hwnd, IntPtr.Zero, targetLeft, targetTop, targetWidth, targetHeight, SWP_NOZORDER | SWP_SHOWWINDOW);
+            return new Rectangle(targetLeft, targetTop, targetWidth, targetHeight);
         }
 
+        /// <summary>按窗口类排除不属于资源管理器的顶层窗口。</summary>
         private static bool IsExplorerWindow(IntPtr hwnd)
         {
             var className = new StringBuilder(256);
@@ -242,13 +240,45 @@ namespace ExShrinkSidebar.Script.Utils
             return cls == "CabinetWClass" || cls == "ExploreWClass";
         }
 
-        private static string QuoteArgument(string value)
+        #region P/Invoke
+
+        // 保持原有约五秒的查找预算，单次跨进程调用耗时由系统决定。
+        private const int PlacementTimeoutMs = 5000;
+        // 路径尚未登记时从约一帧开始重试，窗口事件会重置间隔。
+        private const int InitialRetryMs = 16;
+        // 限制慢启动期间的窗口枚举频率。
+        private const int MaxRetryMs = 160;
+        // 首次定位后留给资源管理器恢复布局的时间，不延迟首次定位。
+        private const int LayoutRecheckMs = 80;
+        // 监听创建事件。
+        private const uint EVENT_OBJECT_CREATE = 0x8000;
+        // 显示事件是监听区间的上界。
+        private const uint EVENT_OBJECT_SHOW = 0x8002;
+        // 在本进程的注册线程接收通知。
+        private const uint WINEVENT_OUTOFCONTEXT = 0;
+
+        private delegate void WinEventProc(IntPtr hook, uint eventType, IntPtr hwnd,
+            int objectId, int childId, uint threadId, uint time);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr module,
+            WinEventProc callback, uint processId, uint threadId, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern bool UnhookWinEvent(IntPtr hook);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsZoomed(IntPtr hwnd);
+
+        // 原生矩形使用屏幕坐标的右下边界，而非宽高。
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
         {
-            if (string.IsNullOrWhiteSpace(value)) return string.Empty;
-            return "\"" + value.Trim().Replace("\"", "\\\"") + "\"";
+            public int Left, Top, Right, Bottom;
         }
 
-        #region P/Invoke
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hwnd, out RECT bounds);
 
         [DllImport("user32.dll")]
         private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
@@ -271,7 +301,6 @@ namespace ExShrinkSidebar.Script.Utils
 
         private const int SW_RESTORE = 9;
         private const uint SWP_NOZORDER = 0x0004;
-        private const uint SWP_SHOWWINDOW = 0x0040;
 
         #endregion
     }
