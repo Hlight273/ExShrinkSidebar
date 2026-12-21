@@ -7,6 +7,7 @@
     <Border Style="{StaticResource Dock.Tile}"
             MouseLeftButtonUp="OnClick">
 
+        <Grid>
         <StackPanel HorizontalAlignment="Center">
 
             <Image x:Name="IconImage"
@@ -25,6 +26,9 @@
                        VerticalAlignment="Center"/>
 
         </StackPanel>
+        <Ellipse x:Name="StatusDot" IsHitTestVisible="False" Width="8" Height="8" Visibility="Collapsed"
+                 VerticalAlignment="Top" HorizontalAlignment="Right" Stroke="{DynamicResource Brush.Surface}"/>
+        </Grid>
 
     </Border>
 

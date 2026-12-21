@@ -19,6 +19,11 @@ namespace ExShrinkSidebar.Services
             if (UiAcceptance.Active) return;
 #endif
             if (cfg == null) return;
+            if (cfg.configType == ExConfigType.DesktopLayout)
+            {
+                if (cfg.Parent == null) DesktopLayoutManager.Activate(cfg);
+                return;
+            }
 
             // Shell 和 COM 查询留在后台；等待窗口事件时不占用工作线程。
             Task.Run(() => ExecuteInternalAsync(cfg));

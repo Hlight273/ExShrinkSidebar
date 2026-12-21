@@ -17,6 +17,10 @@ namespace ExShrinkSidebar.Services
         private bool _legacy;
         private bool _protected;
         private bool _existing;
+        // 比较最近一次读取或写入的原文，避免时间戳粒度导致漏检。
+        private string? _diskText;
+        /// <summary>外部重载版本，内部停靠位置保存不使草稿失效。</summary>
+        internal long ExternalRevision { get; private set; }
 
         public static ConfigManager Instance => _instance.Value;
         public AppConfig Config { get; private set; } = new();
@@ -42,24 +46,9 @@ namespace ExShrinkSidebar.Services
                     return;
                 }
 
+                Config = ParseConfig(json, out _legacy);
                 _existing = true;
-                using var document = JsonDocument.Parse(json);
-                var root = document.RootElement;
-                int version = root.TryGetProperty("version", out var field) ? field.GetInt32() : 1;
-                if (version == 1 && root.TryGetProperty("buttons", out var buttons) && !root.TryGetProperty("profiles", out _))
-                {
-                    initial.buttons = buttons.Deserialize<List<ButtonConfig>>() ?? [];
-                    _legacy = true;
-                }
-                else if (version == 2 && root.TryGetProperty("profiles", out _) && !root.TryGetProperty("buttons", out _))
-                {
-                    Config = root.Deserialize<AppConfig>() ?? throw new JsonException();
-                }
-                else
-                {
-                    throw new JsonException();
-                }
-                NormalizeConfig(Config);
+                _diskText = json;
             }
             catch (Exception ex)
             {
@@ -71,8 +60,72 @@ namespace ExShrinkSidebar.Services
             }
         }
 
+        /// <summary>启动与外部重载共用版本识别、迁移和整树校验，候选树通过后才可发布。</summary>
+        private AppConfig ParseConfig(string json, out bool legacy)
+        {
+            legacy = false;
+            var candidate = new AppConfig();
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+            // 未归档的实验字段不可被普通反序列化静默丢弃再写回。
+            var reader = new Utf8JsonReader(System.Text.Encoding.UTF8.GetBytes(json));
+            while (reader.Read())
+                if (reader.TokenType == JsonTokenType.PropertyName &&
+                    reader.GetString() is "workspace" or "windowRules" or "windowLayout")
+                    throw new JsonException();
+            int version = root.TryGetProperty("version", out var field) ? field.GetInt32() : 1;
+            if (version == 1 && root.TryGetProperty("buttons", out var buttons) && !root.TryGetProperty("profiles", out _))
+            {
+                candidate.profiles.Add(new ConfigProfile
+                {
+                    name = Get(ProfileDefault),
+                    buttons = buttons.Deserialize<List<ButtonConfig>>() ?? []
+                });
+                legacy = true;
+            }
+            else if (version == 2 && root.TryGetProperty("profiles", out _) && !root.TryGetProperty("buttons", out _))
+            {
+                candidate = root.Deserialize<AppConfig>() ?? throw new JsonException();
+            }
+            else
+            {
+                throw new JsonException();
+            }
+            NormalizeConfig(candidate);
+            return candidate;
+        }
+
+        /// <summary>布局操作和新编辑会话核对磁盘快照，读取或校验失败时不替换有效配置。</summary>
+        internal bool RefreshFromDisk()
+        {
+            AppConfig candidate;
+            bool legacy;
+            string json;
+            try
+            {
+                json = File.ReadAllText(configPath);
+                if (json == _diskText) return true;
+                candidate = ParseConfig(json, out legacy);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Get("WsReloadFailed") + Environment.NewLine + ex.Message, Get(ConfigEditorTitle));
+                return false;
+            }
+
+            Config = candidate;
+            _diskText = json;
+            _existing = true;
+            _protected = false;
+            _legacy = legacy;
+            ExternalRevision++;
+            DesktopLayoutManager.Reconcile(candidate);
+            EVENT.emit(EventIds.ON_CONFIG_SAVED, this, new ConfigSavedEventArg());
+            return true;
+        }
+
         /// <summary>提交独立快照。只有磁盘替换成功后才发布正式配置，旧动作仍持有原树。</summary>
-        public bool UpdateAndSave(AppConfig draft, bool positionOnly = false, DockPlacement? placement = null)
+        public bool UpdateAndSave(AppConfig draft, bool positionOnly = false, DockPlacement? placement = null, long? draftRevision = null)
         {
             if (_protected)
             {
@@ -82,6 +135,7 @@ namespace ExShrinkSidebar.Services
 
             var temp = configPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
             AppConfig snapshot;
+            string serialized;
             try
             {
                 // 拖动只提交正式树，编辑器则只提交草稿树，互相不覆盖各自拥有的状态。
@@ -96,11 +150,16 @@ namespace ExShrinkSidebar.Services
                     File.Copy(configPath, temp);
                     File.Move(temp, backup);
                 }
+                serialized = JsonSerializer.Serialize(snapshot, new JsonSerializerOptions { WriteIndented = true });
                 using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
-                    JsonSerializer.Serialize(stream, snapshot, new JsonSerializerOptions { WriteIndented = true });
+                    stream.Write(System.Text.Encoding.UTF8.GetBytes(serialized));
                     stream.Flush(true);
                 }
+                // 即使布局操作已经重载磁盘，旧编辑会话也不能覆盖新配置。
+                if (draftRevision.HasValue && draftRevision != ExternalRevision ||
+                    _existing && File.ReadAllText(configPath) != _diskText)
+                    throw new IOException(Get("WsDraftConflict"));
                 if (_existing)
                     File.Replace(temp, configPath, null);
                 else
@@ -115,7 +174,9 @@ namespace ExShrinkSidebar.Services
                 return false;
             }
 
+            _diskText = serialized;
             Config = snapshot;
+            if (!positionOnly) DesktopLayoutManager.Reconcile(snapshot);
             if (DockState.PlacementRestored) DockState.MarkPlacementSaved(snapshot.dockPlacement);
             _legacy = false;
             // 初始化时单例尚未构造完毕，首次渲染由主窗口加载流程负责。
@@ -200,6 +261,39 @@ namespace ExShrinkSidebar.Services
                 node.name ??= string.Empty;
                 node.icon ??= string.Empty;
                 node.arg ??= new ButtonConfigNodeArg();
+                node.arg.path ??= string.Empty;
+                node.arg.arguments ??= string.Empty;
+                if (!Enum.IsDefined(node.configType) || parent != null && node.configType == ExConfigType.DesktopLayout)
+                    throw new JsonException(Get("WsChanged"));
+                if (node.configType != ExConfigType.DesktopLayout) node.desktopLayout = null;
+                else
+                {
+                    var options = node.desktopLayout ??= new();
+                    options.Group = string.IsNullOrWhiteSpace(options.Group) ? "default" : options.Group.Trim();
+                    if (!Enum.IsDefined(options.Policy)) options.Policy = CollapsePolicy.Follow;
+                    options.Windows ??= [];
+                    var ids = new HashSet<Guid>();
+                    foreach (var window in options.Windows)
+                    {
+                        if (window?.Layout is not { } l || string.IsNullOrWhiteSpace(l.Device) ||
+                            string.IsNullOrWhiteSpace(window.Path) || l.X < 0 || l.Y < 0 || l.Width <= 0 || l.Height <= 0 ||
+                            l.Relative && (l.X + l.Width > 1.0000001 || l.Y + l.Height > 1.0000001))
+                            throw new JsonException(Get("WsTarget"));
+                        if (seen == null || window.Id == Guid.Empty || !ids.Add(window.Id))
+                        {
+                            window.Id = Guid.NewGuid();
+                            ids.Add(window.Id);
+                        }
+                        window.Name ??= window.Path;
+                        window.Arguments ??= "";
+                        var rules = window.Rules ??= new();
+                        rules.Title ??= "";
+                        rules.ClassName ??= "";
+                        rules.Directory ??= "";
+                        rules.Share = seen == null ? "" : rules.Share?.Trim() ?? "";
+                        if (!Enum.IsDefined(rules.Reuse)) rules.Reuse = ReuseMode.ExistingOnly;
+                    }
+                }
                 if (node.configType == ExConfigType.Execute && string.IsNullOrWhiteSpace(node.arg.path) && !string.IsNullOrWhiteSpace(node.arg.script))
                     node.arg.path = node.arg.script;
                 node.logicChain ??= [];

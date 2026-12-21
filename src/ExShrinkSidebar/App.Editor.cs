@@ -22,6 +22,7 @@ public partial class App
             Editor.Activate();
             return;
         }
+        if (!Services.ConfigManager.Instance.RefreshFromDisk()) return;
         Editor = new AddConfigPanel();
         Editor.Closed += (_, _) => Editor = null;
         Editor.Init();
@@ -37,6 +38,10 @@ public partial class App
             return;
         }
         Editor?.Close();
-        if (Editor == null) Shutdown();
+        if (Editor == null)
+        {
+            Services.DesktopLayoutManager.Stop();
+            Shutdown();
+        }
     }
 }

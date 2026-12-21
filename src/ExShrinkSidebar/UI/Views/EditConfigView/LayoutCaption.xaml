@@ -1,0 +1,48 @@
+<UserControl x:Class="ExShrinkSidebar.UI.Views.EditConfigView.LayoutCaption"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:r="clr-namespace:ExShrinkSidebar.Asset.Properties"
+ Height="{StaticResource Size.Layout.Caption}">
+ <UserControl.Resources>
+  <Style x:Key="Caption.Action" TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+   <Setter Property="Width" Value="{StaticResource Size.IconButton}"/>
+   <Setter Property="Height" Value="{StaticResource Size.IconButton}"/>
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}"/>
+  </Style>
+  <Geometry x:Key="Caption.Maximize">M3,3 H17 V17 H3 Z</Geometry>
+  <Geometry x:Key="Caption.Restore">M2,6 H14 V18 H2 Z M6,6 V2 H18 V14 H14</Geometry>
+ </UserControl.Resources>
+ <Border Padding="{StaticResource Padding.Field}" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border.Secondary}">
+  <DockPanel>
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+    <Button x:Name="Settings" Visibility="Collapsed" Style="{StaticResource Button.Secondary}"
+            Margin="{StaticResource Margin.ActionGap}" Content="{x:Static r:StringResources.WsSettings}"/>
+    <Button Style="{StaticResource Caption.Action}" Click="Minimize" ToolTip="{x:Static r:StringResources.WsMin}">
+     <Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsMinus}"/>
+    </Button>
+    <Button Style="{StaticResource Caption.Action}" Click="ToggleSize" ToolTip="{x:Static r:StringResources.WsMax}">
+     <Path>
+      <Path.Style>
+       <Style TargetType="Path" BasedOn="{StaticResource WsGlyph}">
+        <Setter Property="Data" Value="{StaticResource Caption.Maximize}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding WindowState,RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+          <Setter Property="Data" Value="{StaticResource Caption.Restore}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </Path.Style>
+     </Path>
+    </Button>
+    <Button x:Name="CloseButton" Style="{StaticResource Caption.Action}" Click="Cancel" ToolTip="{x:Static r:StringResources.WsCancel}">
+     <Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CloseGlyph}"/>
+    </Button>
+   </StackPanel>
+   <Image Source="{StaticResource Layout.ActionIcon}" Width="{StaticResource Size.Icon.Title}" Height="{StaticResource Size.Icon.Title}" Margin="{StaticResource Margin.ActionGap}"/>
+   <TextBlock VerticalAlignment="Center" FontWeight="{StaticResource FontWeight.Heading}" FontSize="{StaticResource FontSize.EditorTitle}"
+              Foreground="{DynamicResource Brush.Text.Strong}" TextTrimming="CharacterEllipsis"
+              Text="{Binding Title,RelativeSource={RelativeSource AncestorType=Window}}"/>
+  </DockPanel>
+ </Border>
+</UserControl>

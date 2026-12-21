@@ -115,6 +115,11 @@
             <Grid>
             <TextBlock x:Name="Notice" Margin="20,0,320,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Editor.Notice}" VerticalAlignment="Center"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0">
+                <Button ToolTip="{x:Static res:StringResources.WsCapture}" Click="CreateDesktopLayout"
+                        AutomationProperties.Name="{Binding ToolTip,RelativeSource={RelativeSource Self}}"
+                        Style="{StaticResource Button.Icon}" Margin="{StaticResource Margin.FieldGap}">
+                    <Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsMonitor}"/>
+                </Button>
                 <Button x:Name="AddRootBtn"
                         Click="OnAddRootClick"
                         Style="{StaticResource Button.Secondary}"

@@ -53,6 +53,9 @@ namespace ExShrinkSidebar.Models
         public ExConfigType configType { get; set; }
         public List<ButtonConfig> logicChain { get; set; } = new List<ButtonConfig>();
         public ButtonConfigNodeArg arg { get; set; } = new ButtonConfigNodeArg();
+        /// <summary>仅桌面布局根动作持有，普通动作不写此字段。</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public DesktopLayoutConfig? desktopLayout { get; set; }
 
         [JsonIgnore]
         public bool useChainLogic { get => configType == ExConfigType.Combine; }
@@ -82,6 +85,9 @@ namespace ExShrinkSidebar.Models
         Execute,
         [Description("ExConfigType_Notepad")]
         Notepad,
+        /// <summary>仅作为根动作，数值 4 留给已废弃的实验类型。</summary>
+        [Description("ExConfigType_DesktopLayout")]
+        DesktopLayout = 5,
     }
 
     public enum ExWindowCorner
@@ -98,6 +104,7 @@ namespace ExShrinkSidebar.Models
         {
             { ExConfigType.OpenFolder, "folder.ico" },
             { ExConfigType.Execute, "terminal.ico" },
+            { ExConfigType.DesktopLayout, "default.ico" },
             { ExConfigType.Notepad, "notepad.ico" },
             { ExConfigType.Combine, "combine.ico" }
         };

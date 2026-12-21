@@ -15,7 +15,32 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
+# 备份、安装和回滚都可能遇到短时占用；只重试可恢复的访问冲突，不覆盖已有目录。
+function Move-PackageDirectory {
+    param([string]$Source, [string]$Destination)
+
+    # 首次失败后最多再等三秒，避免长时间阻塞发布和清理共用锁。
+    $maxAttempts = 4
+    for ($attempt = 1; ; $attempt++) {
+        try {
+            [IO.Directory]::Move($Source, $Destination)
+            return
+        } catch {
+            # 拒绝访问、共享冲突和锁冲突的 Win32 错误码分别为 5、32、33。
+            $cause = $_.Exception.GetBaseException()
+            if (($cause.HResult -band 0xffff) -notin 5, 32, 33) { throw }
+            if ($attempt -ge $maxAttempts) {
+                throw "Cannot move '$Source' to '$Destination'. Close running copies, Explorer windows or terminals using these folders and check write permissions. $($cause.Message)"
+            }
+            Write-Warning "Directory busy or access denied: $Source -> $Destination. Retrying in 1 second ($attempt/$maxAttempts)."
+            Start-Sleep -Seconds 1
+        }
+    }
+}
+
 $publishOutput = @()
+$retainedPackage = $null
+$interactiveConsole = !$NoOpen -and $Host.Name -eq 'ConsoleHost' -and ![Console]::IsInputRedirected
 try {
     # Windows PowerShell 5.1 设置脚本目录前可能已计算默认参数.
     if (-not $PSBoundParameters.ContainsKey('RepoRoot')) {
@@ -115,7 +140,8 @@ try {
             $env:DOTNET_CLI_UI_LANGUAGE = $previousDotnetUiLanguage
         }
 
-        # 所有压缩包完成后才替换旧目录.
+        # 仅保留已经完成全部压缩的版本；正式目录接管成功前不清理这些文件。
+        $retainedPackage = $publishDir
         if (Test-Path -LiteralPath $packageDir) {
             # 允许旧单包布局，但不删除用户额外放入的文件或链接.
             foreach ($item in Get-ChildItem -LiteralPath $packageDir -Force) {
@@ -130,15 +156,16 @@ try {
                     throw "Unexpected package item: $item"
                 }
             }
-            [IO.Directory]::Move($packageDir, $previousDir)
+            Move-PackageDirectory $packageDir $previousDir
         }
         try {
-            [IO.Directory]::Move($publishDir, $packageDir)
+            Move-PackageDirectory $publishDir $packageDir
+            $retainedPackage = $null
         } catch {
             if (Test-Path -LiteralPath $previousDir -PathType Container) {
                 # 回滚失败时保留备份.
                 try {
-                    [IO.Directory]::Move($previousDir, $packageDir)
+                    Move-PackageDirectory $previousDir $packageDir
                 } catch {
                     throw "Could not restore the previous package. It is available at $previousDir. $_"
                 }
@@ -153,7 +180,7 @@ try {
         }
     } finally {
         try {
-            if ((Test-Path -LiteralPath $stagingDir -PathType Container) -and
+            if (!$retainedPackage -and (Test-Path -LiteralPath $stagingDir -PathType Container) -and
                 -not (Test-Path -LiteralPath $previousDir -PathType Container)) {
                 $resolvedStagingDir = (Resolve-Path -LiteralPath $stagingDir).ProviderPath
                 if ([IO.Path]::GetDirectoryName($resolvedStagingDir) -ieq $objDir -and
@@ -172,13 +199,17 @@ try {
         $zipFiles
     } else {
         Start-Process -FilePath explorer.exe -ArgumentList ('"{0}"' -f $packageDir)
-        if ($Host.Name -eq 'ConsoleHost') {
+        if ($interactiveConsole) {
             Write-Host 'Press Enter to exit.'
             [void][Console]::ReadLine()
         }
     }
 } catch {
     $publishError = $_
+    Write-Host "Publish failed: $($publishError.Exception.Message)" -ForegroundColor Red
+    if ($retainedPackage) {
+        Write-Host "New packages retained at: $retainedPackage" -ForegroundColor Yellow
+    }
 
     # 控制台关闭后仍可查看错误.
     try {
@@ -187,6 +218,7 @@ try {
         $logLines = @(
             "PowerShell $($PSVersionTable.PSVersion)"
             "Source: $RepoRoot"
+            if ($retainedPackage) { "New packages retained at: $retainedPackage" }
             $publishOutput
             ($publishError | Format-List * -Force | Out-String -Width 240)
         )
@@ -194,6 +226,10 @@ try {
         Write-Host "Publish error log: $logPath"
     } catch {
         Write-Warning "Could not save the publish error log: $_"
+    }
+    if ($interactiveConsole) {
+        Write-Host 'Press Enter to exit.'
+        [void][Console]::ReadLine()
     }
     throw $publishError
 }

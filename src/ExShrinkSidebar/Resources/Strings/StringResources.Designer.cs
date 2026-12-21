@@ -79,6 +79,15 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 桌面布局 的本地化字符串。
+        /// </summary>
+        public static string ExConfigType_DesktopLayout {
+            get {
+                return ResourceManager.GetString("ExConfigType_DesktopLayout", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 直接执行 的本地化字符串。
         /// </summary>
         public static string ExConfigType_Execute {
@@ -115,7 +124,7 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 新增根配置 的本地化字符串。
+        ///   查找类似 添加动作 的本地化字符串。
         /// </summary>
         public static string Ui_AddRootTooltip {
             get {
@@ -133,7 +142,7 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 脚本配置编辑器 的本地化字符串。
+        ///   查找类似 脚本配置 的本地化字符串。
         /// </summary>
         public static string Ui_ConfigEditorTitle {
             get {
@@ -147,6 +156,42 @@ namespace ExShrinkSidebar.Asset.Properties {
         public static string Ui_ConfigNameLabel {
             get {
                 return ResourceManager.GetString("Ui_ConfigNameLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 左下角 的本地化字符串。
+        /// </summary>
+        public static string Ui_CornerBottomLeft {
+            get {
+                return ResourceManager.GetString("Ui_CornerBottomLeft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 右下角 的本地化字符串。
+        /// </summary>
+        public static string Ui_CornerBottomRight {
+            get {
+                return ResourceManager.GetString("Ui_CornerBottomRight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 左上角 的本地化字符串。
+        /// </summary>
+        public static string Ui_CornerTopLeft {
+            get {
+                return ResourceManager.GetString("Ui_CornerTopLeft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 右上角 的本地化字符串。
+        /// </summary>
+        public static string Ui_CornerTopRight {
+            get {
+                return ResourceManager.GetString("Ui_CornerTopRight", resourceCulture);
             }
         }
 
@@ -286,11 +331,137 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 下方 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockBottom {
+            get {
+                return ResourceManager.GetString("Ui_DockBottom", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 沿边居中 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockCenter {
+            get {
+                return ResourceManager.GetString("Ui_DockCenter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 该边缘与其他显示器相连 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockConnected {
+            get {
+                return ResourceManager.GetString("Ui_DockConnected", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 Dock 展示序号： 的本地化字符串。
         /// </summary>
         public static string Ui_DockDisplayOrderLabel {
             get {
                 return ResourceManager.GetString("Ui_DockDisplayOrderLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 调整停靠位置 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockHandle {
+            get {
+                return ResourceManager.GetString("Ui_DockHandle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 拖动调整停靠位置，右键查看更多选项 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockHandleHint {
+            get {
+                return ResourceManager.GetString("Ui_DockHandleHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 左侧 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockLeft {
+            get {
+                return ResourceManager.GetString("Ui_DockLeft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 该显示器没有可用边缘 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockNoEdge {
+            get {
+                return ResourceManager.GetString("Ui_DockNoEdge", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 无法显示停靠预览，已取消本次拖动。请重新尝试。 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockPreviewFailed {
+            get {
+                return ResourceManager.GetString("Ui_DockPreviewFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 异常日志：{0} 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockPreviewLog {
+            get {
+                return ResourceManager.GetString("Ui_DockPreviewLog", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 重试保存停靠位置 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockRetry {
+            get {
+                return ResourceManager.GetString("Ui_DockRetry", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 右侧 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockRight {
+            get {
+                return ResourceManager.GetString("Ui_DockRight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 停靠位置已在当前会话生效，但未能保存。重启可能无法恢复此位置。请检查配置文件权限，再从手柄菜单重试保存。 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockSaveFailed {
+            get {
+                return ResourceManager.GetString("Ui_DockSaveFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 显示器 {0}：{1} 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockScreen {
+            get {
+                return ResourceManager.GetString("Ui_DockScreen", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 上方 的本地化字符串。
+        /// </summary>
+        public static string Ui_DockTop {
+            get {
+                return ResourceManager.GetString("Ui_DockTop", resourceCulture);
             }
         }
 
@@ -354,6 +525,15 @@ namespace ExShrinkSidebar.Asset.Properties {
         public static string Ui_NodeParameters {
             get {
                 return ResourceManager.GetString("Ui_NodeParameters", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未配置 的本地化字符串。
+        /// </summary>
+        public static string Ui_NotSet {
+            get {
+                return ResourceManager.GetString("Ui_NotSet", resourceCulture);
             }
         }
 
@@ -484,11 +664,20 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 存在未保存的方案修改，是否保存？ 的本地化字符串。
+        ///   查找类似 存在未保存的修改，是否保存？ 的本地化字符串。
         /// </summary>
         public static string Ui_ProfilePrompt {
             get {
                 return ResourceManager.GetString("Ui_ProfilePrompt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 保存更改？ 的本地化字符串。
+        /// </summary>
+        public static string Ui_ProfilePromptTitle {
+            get {
+                return ResourceManager.GetString("Ui_ProfilePromptTitle", resourceCulture);
             }
         }
 
@@ -655,11 +844,20 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 步骤: {0} 的本地化字符串。
+        ///   查找类似 {0} 步 的本地化字符串。
         /// </summary>
         public static string Ui_SummarySteps {
             get {
                 return ResourceManager.GetString("Ui_SummarySteps", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 EN 的本地化字符串。
+        /// </summary>
+        public static string Ui_SwitchLanguage {
+            get {
+                return ResourceManager.GetString("Ui_SwitchLanguage", resourceCulture);
             }
         }
 
@@ -714,6 +912,870 @@ namespace ExShrinkSidebar.Asset.Properties {
         public static string Ui_TrayExit {
             get {
                 return ResourceManager.GetString("Ui_TrayExit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未保存 的本地化字符串。
+        /// </summary>
+        public static string Ui_Unsaved {
+            get {
+                return ResourceManager.GetString("Ui_Unsaved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 从桌面添加 的本地化字符串。
+        /// </summary>
+        public static string WsAdd {
+            get {
+                return ResourceManager.GetString("WsAdd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 添加窗口 的本地化字符串。
+        /// </summary>
+        public static string WsAddWindow {
+            get {
+                return ResourceManager.GetString("WsAddWindow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 高级窗口识别 的本地化字符串。
+        /// </summary>
+        public static string WsAdvanced {
+            get {
+                return ResourceManager.GetString("WsAdvanced", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 对齐与分布 的本地化字符串。
+        /// </summary>
+        public static string WsAlign {
+            get {
+                return ResourceManager.GetString("WsAlign", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 左对齐;右对齐;顶部对齐;底部对齐;水平均匀分布;垂直均匀分布 的本地化字符串。
+        /// </summary>
+        public static string WsAlignments {
+            get {
+                return ResourceManager.GetString("WsAlignments", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 窗口不唯一或已被接管，请检查匹配条件和共享标识 的本地化字符串。
+        /// </summary>
+        public static string WsAmbiguous {
+            get {
+                return ResourceManager.GetString("WsAmbiguous", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 快捷定位 的本地化字符串。
+        /// </summary>
+        public static string WsAnchor {
+            get {
+                return ResourceManager.GetString("WsAnchor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 左上;居上;右上;居左;居中;居右;左下;居下;右下 的本地化字符串。
+        /// </summary>
+        public static string WsAnchors {
+            get {
+                return ResourceManager.GetString("WsAnchors", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 重新应用布局 的本地化字符串。
+        /// </summary>
+        public static string WsApply {
+            get {
+                return ResourceManager.GetString("WsApply", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 启动参数 的本地化字符串。
+        /// </summary>
+        public static string WsArgs {
+            get {
+                return ResourceManager.GetString("WsArgs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 隐藏失败，请尝试最小化 的本地化字符串。
+        /// </summary>
+        public static string WsBlocked {
+            get {
+                return ResourceManager.GetString("WsBlocked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 浏览 的本地化字符串。
+        /// </summary>
+        public static string WsBrowse {
+            get {
+                return ResourceManager.GetString("WsBrowse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 启动中 的本地化字符串。
+        /// </summary>
+        public static string WsBusy {
+            get {
+                return ResourceManager.GetString("WsBusy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 取消 的本地化字符串。
+        /// </summary>
+        public static string WsCancel {
+            get {
+                return ResourceManager.GetString("WsCancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 从桌面创建布局 的本地化字符串。
+        /// </summary>
+        public static string WsCapture {
+            get {
+                return ResourceManager.GetString("WsCapture", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 编辑器中存在不同的目标，请先确认草稿 的本地化字符串。
+        /// </summary>
+        public static string WsChanged {
+            get {
+                return ResourceManager.GetString("WsChanged", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 选择运行窗口 的本地化字符串。
+        /// </summary>
+        public static string WsChoose {
+            get {
+                return ResourceManager.GetString("WsChoose", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 窗口类名 的本地化字符串。
+        /// </summary>
+        public static string WsClass {
+            get {
+                return ResourceManager.GetString("WsClass", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已收起 的本地化字符串。
+        /// </summary>
+        public static string WsCollapsed {
+            get {
+                return ResourceManager.GetString("WsCollapsed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 确定 的本地化字符串。
+        /// </summary>
+        public static string WsConfirm {
+            get {
+                return ResourceManager.GetString("WsConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 复制窗口 的本地化字符串。
+        /// </summary>
+        public static string WsCopy {
+            get {
+                return ResourceManager.GetString("WsCopy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} 个窗口 的本地化字符串。
+        /// </summary>
+        public static string WsCount {
+            get {
+                return ResourceManager.GetString("WsCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 工作目录 的本地化字符串。
+        /// </summary>
+        public static string WsCwd {
+            get {
+                return ResourceManager.GetString("WsCwd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 删除窗口 的本地化字符串。
+        /// </summary>
+        public static string WsDelete {
+            get {
+                return ResourceManager.GetString("WsDelete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 无法核验或控制窗口，请检查权限 的本地化字符串。
+        /// </summary>
+        public static string WsDenied {
+            get {
+                return ResourceManager.GetString("WsDenied", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 添加文件夹 的本地化字符串。
+        /// </summary>
+        public static string WsDirectory {
+            get {
+                return ResourceManager.GetString("WsDirectory", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 配置已被外部修改。请保留需要的草稿内容，放弃旧草稿并重新打开编辑器。 的本地化字符串。
+        /// </summary>
+        public static string WsDraftConflict {
+            get {
+                return ResourceManager.GetString("WsDraftConflict", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 编辑桌面布局 的本地化字符串。
+        /// </summary>
+        public static string WsEdit {
+            get {
+                return ResourceManager.GetString("WsEdit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 收起方式 的本地化字符串。
+        /// </summary>
+        public static string WsEffect {
+            get {
+                return ResourceManager.GetString("WsEffect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未选择窗口 的本地化字符串。
+        /// </summary>
+        public static string WsEmpty {
+            get {
+                return ResourceManager.GetString("WsEmpty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 部分异常 的本地化字符串。
+        /// </summary>
+        public static string WsError {
+            get {
+                return ResourceManager.GetString("WsError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 完全匹配标题 的本地化字符串。
+        /// </summary>
+        public static string WsExact {
+            get {
+                return ResourceManager.GetString("WsExact", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 启用互斥 的本地化字符串。
+        /// </summary>
+        public static string WsExclusive {
+            get {
+                return ResourceManager.GetString("WsExclusive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 适应画布 的本地化字符串。
+        /// </summary>
+        public static string WsFit {
+            get {
+                return ResourceManager.GetString("WsFit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 文件夹路径 的本地化字符串。
+        /// </summary>
+        public static string WsFolder {
+            get {
+                return ResourceManager.GetString("WsFolder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 跟随收起方式 的本地化字符串。
+        /// </summary>
+        public static string WsFollow {
+            get {
+                return ResourceManager.GetString("WsFollow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 互斥分组 的本地化字符串。
+        /// </summary>
+        public static string WsGroup {
+            get {
+                return ResourceManager.GetString("WsGroup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 隐藏 的本地化字符串。
+        /// </summary>
+        public static string WsHide {
+            get {
+                return ResourceManager.GetString("WsHide", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请输入工作区内的有效矩形，最小 160 × 100 像素 的本地化字符串。
+        /// </summary>
+        public static string WsInvalid {
+            get {
+                return ResourceManager.GetString("WsInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请输入非空组标识 的本地化字符串。
+        /// </summary>
+        public static string WsInvalidGroup {
+            get {
+                return ResourceManager.GetString("WsInvalidGroup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 桌面布局 的本地化字符串。
+        /// </summary>
+        public static string WsLayout {
+            get {
+                return ResourceManager.GetString("WsLayout", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 原布局已删除或当前方案已改变，请从最新配置重新选择。 的本地化字符串。
+        /// </summary>
+        public static string WsLayoutChanged {
+            get {
+                return ResourceManager.GetString("WsLayoutChanged", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 全屏;左右平分;上下平分;四宫格;左一右二;左二右一;三列;三行 的本地化字符串。
+        /// </summary>
+        public static string WsLayouts {
+            get {
+                return ResourceManager.GetString("WsLayouts", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 最大化 的本地化字符串。
+        /// </summary>
+        public static string WsMax {
+            get {
+                return ResourceManager.GetString("WsMax", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 最小化 的本地化字符串。
+        /// </summary>
+        public static string WsMin {
+            get {
+                return ResourceManager.GetString("WsMin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 应用未采用请求的尺寸或位置 的本地化字符串。
+        /// </summary>
+        public static string WsMismatch {
+            get {
+                return ResourceManager.GetString("WsMismatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未找到可确认的窗口，请检查匹配条件 的本地化字符串。
+        /// </summary>
+        public static string WsMissing {
+            get {
+                return ResourceManager.GetString("WsMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 布局名称 的本地化字符串。
+        /// </summary>
+        public static string WsName {
+            get {
+                return ResourceManager.GetString("WsName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 始终请求新建 的本地化字符串。
+        /// </summary>
+        public static string WsNew {
+            get {
+                return ResourceManager.GetString("WsNew", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 空间不足，无法均匀分布 的本地化字符串。
+        /// </summary>
+        public static string WsNoSpace {
+            get {
+                return ResourceManager.GetString("WsNoSpace", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未启动 的本地化字符串。
+        /// </summary>
+        public static string WsOff {
+            get {
+                return ResourceManager.GetString("WsOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 仅复用 的本地化字符串。
+        /// </summary>
+        public static string WsOnly {
+            get {
+                return ResourceManager.GetString("WsOnly", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 编辑窗口参数 的本地化字符串。
+        /// </summary>
+        public static string WsParameters {
+            get {
+                return ResourceManager.GetString("WsParameters", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 程序路径 的本地化字符串。
+        /// </summary>
+        public static string WsPath {
+            get {
+                return ResourceManager.GetString("WsPath", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 拾取窗口 的本地化字符串。
+        /// </summary>
+        public static string WsPick {
+            get {
+                return ResourceManager.GetString("WsPick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 固定像素 的本地化字符串。
+        /// </summary>
+        public static string WsPixel {
+            get {
+                return ResourceManager.GetString("WsPixel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 位置与尺寸 的本地化字符串。
+        /// </summary>
+        public static string WsPosition {
+            get {
+                return ResourceManager.GetString("WsPosition", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 优先复用 的本地化字符串。
+        /// </summary>
+        public static string WsPrefer {
+            get {
+                return ResourceManager.GetString("WsPrefer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 主屏 的本地化字符串。
+        /// </summary>
+        public static string WsPrimary {
+            get {
+                return ResourceManager.GetString("WsPrimary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 添加应用 的本地化字符串。
+        /// </summary>
+        public static string WsProgram {
+            get {
+                return ResourceManager.GetString("WsProgram", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 窗口属性 的本地化字符串。
+        /// </summary>
+        public static string WsProps {
+            get {
+                return ResourceManager.GetString("WsProps", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 比例 的本地化字符串。
+        /// </summary>
+        public static string WsRatio {
+            get {
+                return ResourceManager.GetString("WsRatio", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 恢复时重新应用布局 的本地化字符串。
+        /// </summary>
+        public static string WsReapply {
+            get {
+                return ResourceManager.GetString("WsReapply", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 重做 的本地化字符串。
+        /// </summary>
+        public static string WsRedo {
+            get {
+                return ResourceManager.GetString("WsRedo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 配置文件读取或校验失败，本次操作已取消。请检查文件后重试。 的本地化字符串。
+        /// </summary>
+        public static string WsReloadFailed {
+            get {
+                return ResourceManager.GetString("WsReloadFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 恢复所有隐藏窗口 的本地化字符串。
+        /// </summary>
+        public static string WsRestore {
+            get {
+                return ResourceManager.GetString("WsRestore", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 恢复中 的本地化字符串。
+        /// </summary>
+        public static string WsResume {
+            get {
+                return ResourceManager.GetString("WsResume", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 重试失败窗口 的本地化字符串。
+        /// </summary>
+        public static string WsRetry {
+            get {
+                return ResourceManager.GetString("WsRetry", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 复用策略 的本地化字符串。
+        /// </summary>
+        public static string WsReuse {
+            get {
+                return ResourceManager.GetString("WsReuse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 运行中的桌面布局 的本地化字符串。
+        /// </summary>
+        public static string WsRunning {
+            get {
+                return ResourceManager.GetString("WsRunning", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请选择同一台已连接显示器的窗口 的本地化字符串。
+        /// </summary>
+        public static string WsSame {
+            get {
+                return ResourceManager.GetString("WsSame", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 显示器 的本地化字符串。
+        /// </summary>
+        public static string WsScreen {
+            get {
+                return ResourceManager.GetString("WsScreen", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 显示器不可用或布局无效，请重新指定 的本地化字符串。
+        /// </summary>
+        public static string WsScreenMissing {
+            get {
+                return ResourceManager.GetString("WsScreenMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 搜索窗口 的本地化字符串。
+        /// </summary>
+        public static string WsSearch {
+            get {
+                return ResourceManager.GetString("WsSearch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请至少选择一个有效窗口 的本地化字符串。
+        /// </summary>
+        public static string WsSelect {
+            get {
+                return ResourceManager.GetString("WsSelect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已选 {0} 个窗口 的本地化字符串。
+        /// </summary>
+        public static string WsSelected {
+            get {
+                return ResourceManager.GetString("WsSelected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 布局设置 的本地化字符串。
+        /// </summary>
+        public static string WsSettings {
+            get {
+                return ResourceManager.GetString("WsSettings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 共享标识（留空不共享） 的本地化字符串。
+        /// </summary>
+        public static string WsShare {
+            get {
+                return ResourceManager.GetString("WsShare", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 显示布局 的本地化字符串。
+        /// </summary>
+        public static string WsShow {
+            get {
+                return ResourceManager.GetString("WsShow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 快捷尺寸 的本地化字符串。
+        /// </summary>
+        public static string WsSize {
+            get {
+                return ResourceManager.GetString("WsSize", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 吸附 的本地化字符串。
+        /// </summary>
+        public static string WsSnap {
+            get {
+                return ResourceManager.GetString("WsSnap", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 拖动排序 的本地化字符串。
+        /// </summary>
+        public static string WsSort {
+            get {
+                return ResourceManager.GetString("WsSort", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 被互斥时 的本地化字符串。
+        /// </summary>
+        public static string WsStrategy {
+            get {
+                return ResourceManager.GetString("WsStrategy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 交换布局 的本地化字符串。
+        /// </summary>
+        public static string WsSwap {
+            get {
+                return ResourceManager.GetString("WsSwap", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请检查目标路径和参数 的本地化字符串。
+        /// </summary>
+        public static string WsTarget {
+            get {
+                return ResourceManager.GetString("WsTarget", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 布局模板 的本地化字符串。
+        /// </summary>
+        public static string WsTemplates {
+            get {
+                return ResourceManager.GetString("WsTemplates", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 窗口标题 的本地化字符串。
+        /// </summary>
+        public static string WsTitle {
+            get {
+                return ResourceManager.GetString("WsTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 再次点击收起 的本地化字符串。
+        /// </summary>
+        public static string WsToggle {
+            get {
+                return ResourceManager.GetString("WsToggle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 撤销 的本地化字符串。
+        /// </summary>
+        public static string WsUndo {
+            get {
+                return ResourceManager.GetString("WsUndo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 更新为当前布局 的本地化字符串。
+        /// </summary>
+        public static string WsUpdate {
+            get {
+                return ResourceManager.GetString("WsUpdate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 正在显示 的本地化字符串。
+        /// </summary>
+        public static string WsVisible {
+            get {
+                return ResourceManager.GetString("WsVisible", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 窗口名称 的本地化字符串。
+        /// </summary>
+        public static string WsWindow {
+            get {
+                return ResourceManager.GetString("WsWindow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 窗口列表 的本地化字符串。
+        /// </summary>
+        public static string WsWindows {
+            get {
+                return ResourceManager.GetString("WsWindows", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 放大 的本地化字符串。
+        /// </summary>
+        public static string WsZoomIn {
+            get {
+                return ResourceManager.GetString("WsZoomIn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 缩小 的本地化字符串。
+        /// </summary>
+        public static string WsZoomOut {
+            get {
+                return ResourceManager.GetString("WsZoomOut", resourceCulture);
             }
         }
     }

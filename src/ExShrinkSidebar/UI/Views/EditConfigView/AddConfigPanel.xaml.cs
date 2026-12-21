@@ -18,6 +18,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
     public partial class AddConfigPanel : Window
     {
         private AppConfig _workingConfig = new AppConfig();
+        // 记录草稿创建时的磁盘版本，关闭确认与直接保存使用同一冲突检查。
+        private long _draftRevision;
         private List<ButtonConfig> _rootList = new List<ButtonConfig>();
 #if DEBUG
         // 验收直接核对排序会话实际修改的草稿，避免对复制列表做无效断言。
@@ -54,6 +56,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             AddRootBtn.ToolTip = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
             AddLabel.Text = UiTextCatalog.Get(UiTextCatalog.AddRootTooltip);
             ConfirmBtn.Content = UiTextCatalog.Get(UiTextCatalog.ProfileSave);
+            _draftRevision = ConfigManager.Instance.ExternalRevision;
             _workingConfig = ConfigManager.Instance.CloneConfig(ConfigManager.Instance.Config);
             _rootList = _workingConfig.Active.buttons;
             EVENT.on<ConfigNodeEventArg>(EventIds.ON_CONFIG_NODE_UPDATED, OnNodeChanged);
@@ -72,6 +75,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             _rootList.Add(newCfg);
         }
 
+        /// <summary>重建工作副本的根视图，保留方案和节点标识。</summary>
         private void RenderTree()
         {
             RefreshProfileBar();
@@ -86,6 +90,31 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             {
                 TreeContainer.Children.Add(new RootConfigCard(cfg, TreeContainer.Children.Count + 1));
             }
+        }
+
+        /// <summary>从 Dock 打开同一份草稿；目标变动时不覆盖未提交的编辑。</summary>
+        internal void EditDesktopLayout(ButtonConfig source,DesktopLayoutManager.Session? capture)
+        {
+            var root=_rootList.FirstOrDefault(n=>n.id==source.id && n.configType==source.configType);
+            if(root==null)
+            {
+                System.Windows.MessageBox.Show(this,UiTextCatalog.Get("WsChanged"));
+                return;
+            }
+            var layout=new LayoutWindow(root){Owner=this};
+            try
+            {
+                if(capture!=null) foreach(var (id,slot) in capture.Slots)
+                {
+                    if(!slot.Window.Verified) continue;
+                    var node=layout.Draft.Items.Keys.FirstOrDefault(n=>n.Id==id);
+                    if(node==null || node!=slot.Step)
+                        throw new InvalidOperationException(UiTextCatalog.Get("WsChanged"));
+                    layout.Draft.Items[node]=slot.Window.Capture(layout.Draft.Items[node].Relative);
+                }
+                if(layout.ShowDialog()==true){layout.Draft.Apply(root);RenderTree();}
+            }
+            catch(Exception ex){System.Windows.MessageBox.Show(this,ex.Message);}
         }
 
         private void OnNodeDeleteRequest(object? sender, ConfigNodeEventArg e)
@@ -106,6 +135,21 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             }
 
             RenderTree();
+        }
+
+        /// <summary>桌面捕获只追加草稿，后续仍需编辑器保存。</summary>
+        private void CreateDesktopLayout(object sender,RoutedEventArgs e)
+        {
+            var picker=new DesktopPicker {Owner=this};
+            if(picker.ShowDialog()!=true) return;
+            var root=new ButtonConfig { id=ConfigManager.Instance.ReserveNextId(),name=UiTextCatalog.Get("WsLayout"),
+                configType=ExConfigType.DesktopLayout,desktopLayout=new(){Windows=picker.Result} };
+            var layout=new LayoutWindow(root){Owner=this};
+            if(layout.ShowDialog()!=true) return;
+            layout.Draft.Apply(root);
+            _rootList.Add(root);
+            RenderTree();
+            TreeScrollViewer.ScrollToEnd();
         }
 
         private void OnAddRootClick(object sender, RoutedEventArgs e)
@@ -273,7 +317,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private void OnConfirmClick(object sender, RoutedEventArgs e)
         {
-            if (ConfigManager.Instance.UpdateAndSave(_workingConfig))
+            if (ConfigManager.Instance.UpdateAndSave(_workingConfig, draftRevision: _draftRevision))
             {
                 RefreshProfileBar();
                 Notice.Text = UiTextCatalog.Get(UiTextCatalog.ProfileSaved);

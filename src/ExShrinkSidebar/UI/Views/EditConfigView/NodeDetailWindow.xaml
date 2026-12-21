@@ -4,7 +4,7 @@
         Title="更多参数"
         SizeToContent="Height"
         Width="560"
-        WindowStartupLocation="CenterOwner"
+        WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" FontFamily="{StaticResource Font.Editor}" FontSize="{StaticResource FontSize.Body}">
     <Border Background="{DynamicResource Brush.Editor.Surface}" BorderBrush="{DynamicResource Brush.Editor.Border}"

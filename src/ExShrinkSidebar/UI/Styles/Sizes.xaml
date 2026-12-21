@@ -21,4 +21,11 @@
     <sys:Double x:Key="Size.Dock.Guide">6</sys:Double>
     <sys:Double x:Key="Size.Dock.CenterMark">2</sys:Double>
     <sys:Double x:Key="Size.Dock.CenterExtension">14</sys:Double>
+    <!-- 桌面布局三栏按原型固定侧栏与窗口识别图标，中心画布自适应。 -->
+    <sys:Double x:Key="Size.Layout.List">244</sys:Double>
+    <sys:Double x:Key="Size.Layout.Props">284</sys:Double>
+    <sys:Double x:Key="Size.Layout.App">27</sys:Double>
+    <sys:Double x:Key="Size.Layout.Row">60</sys:Double>
+    <!-- 自绘窗口头的拖动区域覆盖标题和上下留白，不侵入工具栏。 -->
+    <sys:Double x:Key="Size.Layout.Caption">48</sys:Double>
 </ResourceDictionary>

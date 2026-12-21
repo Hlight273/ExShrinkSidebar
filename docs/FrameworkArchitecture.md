@@ -87,6 +87,14 @@ AddConfigPanel 处理节点删除和拖拽会话；按方案保留选中节点�
 
 `IconButton` 点击调用 `BtnCfgLogicRunner.Run`，后台任务先递归展开 Combine，再调用叶子动作。Execute/Notepad 使用 Shell 启动，OpenFolder 委托 ExplorerWindowHelper 打开目录并尽力重排窗口。
 
+桌面布局是独立根动作。BtnCfgLogicRunner 在普通动作展开前仅对 DesktopLayout 分发到应用级 DesktopLayoutManager。窗口存于 desktopLayout.Windows，以独立 GUID 标识，不使用 logicChain、动作节点 ID 或普通目录参数。LayoutDraft 持有窗口记录、几何和操作历史，确认后仅更新父草稿。WindowLayoutEngine 在画布、捕获和实际放置之间共用工作区物理坐标换算。
+
+DesktopLayoutManager 按方案 GUID 和根 ID 维护会话，在 UI 调度线程协调显式共享、互斥、目标归属和提交版本，在后台发现及启动目标。成功保存后才解除失效绑定；Dock 重建不释放会话。DesktopWindow 复核进程和窗口标记；HiddenWindows 独立保存本机恢复记录，不持久化启动参数。管理能力不包含关闭窗口或结束进程。
+
+布局按列表顺序发起请求，不同路径独立等待窗口登记与放置，同路径串行认领以防重复接管。普通窗口等待还原后定位，短时回读实际矩形，最多额外纠正两次，仍有偏差时提示。被收起打断或未完成的放置在恢复时重试；成功放置后默认保留用户临时位置。布局编辑器、布局设置、窗口参数和桌面拾取共用 LayoutCaption，使用 WindowChrome 保留系统拖动和缩放。
+
+ConfigManager 在新建编辑会话和执行布局命令前按文件内容检查外部更新。启动与重载共用 ParseConfig 校验，成功后协调会话并通知 Dock；旧草稿通过外部版本和保存前文件比对防止覆盖。布局命令以方案 GUID 和根 ID 重新定位目标，几何变化标记 PendingPlacement，收起时保留，成功应用后清除。设置类窗口保留 Owner 并采用 CenterScreen，避免偏移父窗影响初始位置。
+
 后台动作不是外部进程完成队列；步骤返回 false 不终止后续调用，未被单步捕获的异常由外层处理。新增动作需同步类型、执行分支、参数 UI、摘要、本地化、图标映射和规格。
 
 目录动作按序异步等待。ExplorerWindowHelper 先按窗口类筛选，再通过 ShellWindows 匹配目录。未命中时，本地固定盘目录优先调用 Shell 的 explore 动词，其他路径或动词启动失败时使用 explorer.exe。仅启用放置的新窗口请求在 WPF 消息线程注册和释放 WinEvent 监听，回调只唤醒后台查询。后台以退避重试补偿漏报和路径登记延迟，确认新增窗口路径后立即定位，短时复核一次。约五秒的查找预算不限制单次 COM 调用耗时。

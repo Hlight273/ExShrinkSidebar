@@ -51,6 +51,7 @@ namespace ExShrinkSidebar
             }
 #endif
             ThemeManager.Initialize();
+            Platform.HiddenWindows.Restore();
             DockState.SetEdge(DockEdge.Top);
             var mainWindow = CreateMainWindow();
 
@@ -76,6 +77,7 @@ namespace ExShrinkSidebar
         }
         protected override void OnExit(ExitEventArgs e)
         {
+            DesktopLayoutManager.Stop();
             if (_notifyIcon != null)
             {
                 _notifyIcon.Visible = false;

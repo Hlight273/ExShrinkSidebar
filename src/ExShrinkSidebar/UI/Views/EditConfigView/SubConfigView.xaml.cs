@@ -76,13 +76,6 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
                 e.Handled = true;
             };
             TypeComboBox.SelectedValuePath = "Key";
-            TypeComboBox.ItemsSource = Enum.GetValues<ExConfigType>()
-                .Select(type => new
-                {
-                    Key = type,
-                    Value = LocalizationHelper.GetLocalizedString(type),
-                    IconPath = ResHelper.GetExConfigTypeIconPath(type)
-                }).ToArray();
             System.Windows.Automation.AutomationProperties.SetName(NameTextBox, UiTextCatalog.Get(UiTextCatalog.ConfigNameLabel));
             System.Windows.Automation.AutomationProperties.SetName(TypeComboBox, UiTextCatalog.Get(UiTextCatalog.FunctionLabel));
         }
@@ -104,6 +97,14 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
             IndentPad.Width = depth * INDENT_WIDTH;
             ChildDragHandle.ToolTip = UiTextCatalog.Get(UiTextCatalog.DragToReorder);
+            TypeComboBox.ItemsSource = Enum.GetValues<ExConfigType>()
+                .Where(type => depth == 0 || type != ExConfigType.DesktopLayout)
+                .Select(type => new
+                {
+                    Key = type,
+                    Value = LocalizationHelper.GetLocalizedString(type),
+                    IconPath = type == ExConfigType.DesktopLayout ? FindResource("Layout.ActionIcon") : ResHelper.GetExConfigTypeIconPath(type)
+                }).ToArray();
             TypeComboBox.SelectedValue = cfg.configType;
             NameTextBox.Text = cfg.name ?? string.Empty;
 
@@ -117,7 +118,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
             if (_cfg == null) return;
             var summary = BuildSummary();
             NameTextBox.ToolTip = summary;
-            bool group = _cfg.useChainLogic;
+            bool group = _cfg.useChainLogic || _cfg.configType == ExConfigType.DesktopLayout;
             bool missing = _cfg.configType is ExConfigType.OpenFolder or ExConfigType.Execute &&
                            string.IsNullOrWhiteSpace(_cfg.arg?.path);
             StatusBadge.Visibility = group || missing ? Visibility.Visible : Visibility.Collapsed;
@@ -134,6 +135,8 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
             switch (_cfg.configType)
             {
+                case ExConfigType.DesktopLayout:
+                    return UiTextCatalog.Format("WsCount", _cfg.desktopLayout?.Windows.Count ?? 0);
                 case ExConfigType.Combine:
                     return UiTextCatalog.Format(UiTextCatalog.SummarySteps, _cfg.logicChain?.Count ?? 0);
                 case ExConfigType.OpenFolder:
@@ -178,7 +181,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private bool NeedsDetailPanel(ExConfigType configType)
         {
-            return configType == ExConfigType.OpenFolder || configType == ExConfigType.Execute;
+            return configType is ExConfigType.OpenFolder or ExConfigType.Execute or ExConfigType.DesktopLayout;
         }
 
         private void RenderChildren()
@@ -211,6 +214,18 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
         private void MoreParamsBtn_Click(object sender, RoutedEventArgs e)
         {
+            if (ConfigNode.configType == ExConfigType.DesktopLayout)
+            {
+                var editor = new LayoutWindow(ConfigNode) { Owner = Window.GetWindow(this) };
+                if (editor.ShowDialog() == true)
+                {
+                    editor.Draft.Apply(ConfigNode);
+                    NameTextBox.Text = ConfigNode.name;
+                    RefreshNodeDisplay();
+                    EmitUpdate();
+                }
+                return;
+            }
             var detailWindow = new NodeDetailWindow
             {
                 Owner = Window.GetWindow(this)
@@ -270,6 +285,11 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
 
             if (TypeComboBox.SelectedValue is ExConfigType newType)
             {
+                if (newType == ExConfigType.DesktopLayout)
+                {
+                    if (_depth != 0) return;
+                    _cfg.desktopLayout ??= new();
+                }
                 _cfg.configType = newType;
 
                 if (_cfg.useChainLogic)

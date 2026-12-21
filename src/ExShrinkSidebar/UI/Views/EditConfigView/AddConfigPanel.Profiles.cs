@@ -177,7 +177,7 @@ public partial class AddConfigPanel
         {
             // 保存失败时也可能打开模态提示，整个决策期间都要阻止关闭重入。
             e.Cancel = prompt.ShowDialog() != true ||
-                (prompt.SaveRequested && !ConfigManager.Instance.UpdateAndSave(_workingConfig));
+                (prompt.SaveRequested && !ConfigManager.Instance.UpdateAndSave(_workingConfig, draftRevision: _draftRevision));
         }
         finally
         {

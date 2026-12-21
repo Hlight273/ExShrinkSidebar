@@ -1,5 +1,6 @@
 using ExShrinkSidebar.Core.Dock;
 using ExShrinkSidebar.Services;
+using ExShrinkSidebar.Models;
 using ExShrinkSidebar.Core.Events;
 using ExShrinkSidebar.Localization;
 using System;
@@ -56,6 +57,38 @@ namespace ExShrinkSidebar.UI.Views.ContextMenu
                 }
             };
             _menu.Items.Add(profiles);
+            var running=new ToolStripMenuItem(UiTextCatalog.Get("WsRunning"));
+            running.DropDownItems.Add(string.Empty);
+            running.DropDownOpening+=(_,_)=>{
+                running.DropDownItems.Clear();
+                foreach(var (key,session) in DesktopLayoutManager.Sessions)
+                {
+                    var profile=ConfigManager.Instance.Config.profiles.FirstOrDefault(p=>p.id==key.Profile);
+                    if(profile==null)continue;
+                    var label=$"{profile.name} / {session.Root.name} · {session.Status}";
+                    var entry=new ToolStripMenuItem(label.Replace("&","&&"));
+                    foreach(var action in new[]{"WsShow","WsMin","WsHide","WsApply","WsRetry"})
+                    {
+                        var command=entry.DropDownItems.Add(UiTextCatalog.Get(action),null,(_,_)=>{
+                            if(!DesktopLayoutManager.Sessions.TryGetValue(key,out var current) || current!=session)return;
+                            if(action is "WsMin" or "WsHide")
+                                DesktopLayoutManager.Activate(session.Root, false, profile:key.Profile, collapse: action=="WsMin"?CollapsePolicy.Minimize:CollapsePolicy.Hide);
+                            else
+                                DesktopLayoutManager.Activate(session.Root,false,action=="WsRetry",action=="WsApply",key.Profile);
+                        });
+                        command.Enabled=action switch
+                        {
+                            "WsApply"=>session.Wanted && !session.Busy,
+                            "WsRetry"=>session.Errors.Count>0 && !session.Busy,
+                            "WsShow"=>true,
+                            _=>session.Slots.Values.Any(s=>s.Window.Verified)
+                        };
+                    }
+                    running.DropDownItems.Add(entry);
+                }
+                running.DropDownItems.Add(UiTextCatalog.Get("WsRestore"),null,(_,_)=>Platform.HiddenWindows.Restore());
+            };
+            _menu.Items.Add(running);
             _menu.Items.Add(new ToolStripSeparator());
 
             //切换语言功能

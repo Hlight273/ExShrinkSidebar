@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:"
+    />
+    <title>桌面布局 · ExShrinkSidebar</title>
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/workspace.css" />
+    <script defer src="assets/fluent-icons.js"></script>
+    <script defer src="scripts/workspace.js"></script>
+  </head>
+  <body>
+    <header id="head"></header>
+    <nav id="tools" aria-label="布局工具"></nav>
+    <main>
+      <aside id="list" aria-label="窗口列表"></aside>
+      <section id="stage" aria-label="布局画布" tabindex="0">
+        <div id="scene"></div>
+        <div id="zoom"></div>
+      </section>
+      <aside id="props" aria-label="窗口属性"></aside>
+    </main>
+    <footer id="foot"></footer>
+    <dialog aria-labelledby="popup-title"></dialog>
+    <output role="status" hidden></output>
+  </body>
+</html>
