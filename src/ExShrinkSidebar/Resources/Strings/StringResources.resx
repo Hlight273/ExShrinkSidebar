@@ -378,11 +378,11 @@
   <data name="Ui_DockPreviewLog" xml:space="preserve">
     <value>异常日志：{0}</value>
   </data>
-  <data name="WsToggle" xml:space="preserve"><value>再次点击收起</value></data>
+  <data name="WsToggle" xml:space="preserve"><value>再次点击时收起</value></data>
   <data name="WsHide" xml:space="preserve"><value>隐藏</value></data>
   <data name="WsMin" xml:space="preserve"><value>最小化</value></data>
-  <data name="WsExclusive" xml:space="preserve"><value>启用互斥</value></data>
-  <data name="WsReapply" xml:space="preserve"><value>恢复时重新应用布局</value></data>
+  <data name="WsExclusive" xml:space="preserve"><value>启用工作区互斥</value></data>
+  <data name="WsReapply" xml:space="preserve"><value>按预设布局还原窗口位置和大小</value></data>
   <data name="WsApply" xml:space="preserve"><value>重新应用布局</value></data>
   <data name="WsUpdate" xml:space="preserve"><value>更新为当前布局</value></data>
   <data name="WsRetry" xml:space="preserve"><value>重试失败窗口</value></data>
@@ -394,18 +394,18 @@
   <data name="WsError" xml:space="preserve"><value>部分异常</value></data>
   <data name="WsTarget" xml:space="preserve"><value>请检查目标路径和参数</value></data>
   <data name="WsMissing" xml:space="preserve"><value>未找到可确认的窗口，请检查匹配条件</value></data>
-  <data name="WsAmbiguous" xml:space="preserve"><value>窗口不唯一或已被接管，请检查匹配条件和共享标识</value></data>
+  <data name="WsAmbiguous" xml:space="preserve"><value>无法确定要使用哪个窗口，或窗口已被占用。请检查匹配条件和共享名称。</value></data>
   <data name="WsDenied" xml:space="preserve"><value>无法核验或控制窗口，请检查权限</value></data>
   <data name="WsMismatch" xml:space="preserve"><value>应用未采用请求的尺寸或位置</value></data>
   <data name="WsScreenMissing" xml:space="preserve"><value>显示器不可用或布局无效，请重新指定</value></data>
   <data name="WsPath" xml:space="preserve"><value>程序路径</value></data>
   <data name="WsCwd" xml:space="preserve"><value>工作目录</value></data>
-  <data name="WsReuse" xml:space="preserve"><value>复用策略</value></data>
+  <data name="WsReuse" xml:space="preserve"><value>窗口复用策略</value></data>
   <data name="WsPrefer" xml:space="preserve"><value>优先复用</value></data>
-  <data name="WsNew" xml:space="preserve"><value>始终请求新建</value></data>
+  <data name="WsNew" xml:space="preserve"><value>始终新建</value></data>
   <data name="WsOnly" xml:space="preserve"><value>仅复用</value></data>
   <data name="WsClass" xml:space="preserve"><value>窗口类名</value></data>
-  <data name="WsShare" xml:space="preserve"><value>共享标识（留空不共享）</value></data>
+  <data name="WsShare" xml:space="preserve"><value>共享名称</value></data>
   <data name="WsPick" xml:space="preserve"><value>拾取窗口</value></data>
   <data name="WsChoose" xml:space="preserve"><value>选择运行窗口</value></data>
   <data name="WsAdd" xml:space="preserve"><value>从桌面添加</value></data>
@@ -445,15 +445,15 @@
   <data name="WsChanged" xml:space="preserve"><value>编辑器中存在不同的目标，请先确认草稿</value></data>
   <data name="ExConfigType_DesktopLayout" xml:space="preserve"><value>桌面布局</value></data>
   <data name="WsLayout" xml:space="preserve"><value>桌面布局</value></data>
-  <data name="WsSettings" xml:space="preserve"><value>布局设置</value></data>
+  <data name="WsSettings" xml:space="preserve"><value>高级设置</value></data>
   <data name="WsName" xml:space="preserve"><value>布局名称</value></data>
   <data name="WsGroup" xml:space="preserve"><value>互斥分组</value></data>
-  <data name="WsStrategy" xml:space="preserve"><value>被互斥时</value></data>
+  <data name="WsStrategy" xml:space="preserve"><value>切换工作区时</value></data>
   <data name="WsEdit" xml:space="preserve"><value>编辑桌面布局</value></data>
   <data name="WsShow" xml:space="preserve"><value>显示布局</value></data>
   <data name="WsRunning" xml:space="preserve"><value>运行中的桌面布局</value></data>
   <data name="WsCapture" xml:space="preserve"><value>从桌面创建布局</value></data>
-  <data name="WsAdvanced" xml:space="preserve"><value>高级窗口识别</value></data>
+  <data name="WsAdvanced" xml:space="preserve"><value>高级窗口匹配</value></data>
   <data name="WsTitle" xml:space="preserve"><value>窗口标题</value></data>
   <data name="WsEffect" xml:space="preserve"><value>收起方式</value></data>
   <data name="WsFollow" xml:space="preserve"><value>跟随收起方式</value></data>
@@ -474,4 +474,31 @@
   <data name="WsReloadFailed" xml:space="preserve"><value>配置文件读取或校验失败，本次操作已取消。请检查文件后重试。</value></data>
   <data name="WsDraftConflict" xml:space="preserve"><value>配置已被外部修改。请保留需要的草稿内容，放弃旧草稿并重新打开编辑器。</value></data>
   <data name="WsLayoutChanged" xml:space="preserve"><value>原布局已删除或当前方案已改变，请从最新配置重新选择。</value></data>
+  <data name="WsCollapseSection" xml:space="preserve"><value>窗口收起</value></data>
+  <data name="WsGroupSection" xml:space="preserve"><value>工作区互斥</value></data>
+  <data name="WsRestoreSection" xml:space="preserve"><value>窗口恢复方式</value></data>
+  <data name="WsKeep" xml:space="preserve"><value>保留上次的窗口位置和大小</value></data>
+  <data name="WsSharing" xml:space="preserve"><value>与其他工作区共享此窗口</value></data>
+  <data name="WsShareNote" xml:space="preserve"><value>在另一个工作区，给同一程序或文件夹填上相同的名称。</value></data>
+  <data name="WsShareError" xml:space="preserve"><value>请填写共享名称，或取消共享。</value></data>
+  <data name="WsTaskbar" xml:space="preserve"><value>任务栏 · {0} px</value></data>
+  <data name="WsHelp" xml:space="preserve"><value>查看说明</value></data>
+  <data name="WsToggleHelp" xml:space="preserve"><value>窗口都显示出来后，再点一次工作区按钮就能收起它们。</value></data>
+  <data name="WsEffectHelp" xml:space="preserve"><value>最小化后，点任务栏上的图标就能恢复窗口。隐藏后，任务栏上也看不到这个窗口了，再点工作区按钮就能恢复。</value></data>
+  <data name="WsExclusiveHelp" xml:space="preserve"><value>打开这个工作区时，同组的其他工作区会自动收起。两个工作区共用的窗口会留在桌面上。</value></data>
+  <data name="WsGroupHelp" xml:space="preserve"><value>组名相同的工作区属于同一组。比如“开发”和“设计”都填“工作”，打开“开发”时就会收起“设计”。</value></data>
+  <data name="WsStrategyHelp" xml:space="preserve"><value>切到同组的其他工作区时，默认按上面选的方式收起当前窗口。也可以在这里单独选最小化或隐藏。</value></data>
+  <data name="WsRestoreHelp" xml:space="preserve"><value>比如你把窗口拖到了右边。选“保留”后，下次恢复时它还在右边。选“按预设布局还原”后，它会回到你设置的位置和大小。</value></data>
+  <data name="WsReuseHelp" xml:space="preserve"><value>“优先复用”会先找已打开的窗口，找不到才新开。“始终新建”每次都尝试新开窗口。“仅复用”找不到就跳过。</value></data>
+  <data name="WsShareHelp" xml:space="preserve"><value>比如两个工作区都要用同一个文件夹，给它们填上相同的共享名称，就能共用一个窗口。切换时，窗口会按各自的布局摆放。</value></data>
+  <data name="WsAdvancedHelp" xml:space="preserve"><value>同一个程序开了好几个窗口时，可以填入标题里的一段文字来区分它们。选“完全匹配”时，需要填完整标题。</value></data>
+  <data name="WsRestoreSize" xml:space="preserve"><value>向下还原</value></data>
+  <data name="WsCloseWindow" xml:space="preserve"><value>关闭</value></data>
+  <data name="WsRelativePosition" xml:space="preserve"><value>相对位置</value></data>
+  <data name="WsRelativeSize" xml:space="preserve"><value>相对尺寸</value></data>
+  <data name="WsPixelPosition" xml:space="preserve"><value>像素位置</value></data>
+  <data name="WsPixelSize" xml:space="preserve"><value>像素尺寸</value></data>
+  <data name="WsFull" xml:space="preserve"><value>全</value></data>
+  <data name="WsWidthShort" xml:space="preserve"><value>宽</value></data>
+  <data name="WsHeightShort" xml:space="preserve"><value>高</value></data>
 </root>

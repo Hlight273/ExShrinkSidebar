@@ -12,7 +12,7 @@
                 <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Click="ClosePrompt"
                         Width="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}"
                         ToolTip="{Binding Content, ElementName=Cancel}" AutomationProperties.Name="{Binding Content, ElementName=Cancel}">
-                    <Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CloseGlyph}"/>
+                    <Rectangle Style="{StaticResource Icon.Filled}" OpacityMask="{StaticResource CloseGlyph}"/>
                 </Button>
                 <Border Background="Transparent" MouseLeftButtonDown="OnDragMove">
                     <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"

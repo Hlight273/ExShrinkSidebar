@@ -6,7 +6,12 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView;
 public partial class LayoutCaption : System.Windows.Controls.UserControl
 {
     /// <summary>加载标题、布局图标和窗口控制按钮。</summary>
-    public LayoutCaption() => InitializeComponent();
+    public LayoutCaption()
+    {
+        InitializeComponent();
+        ActionIcon.Source = new System.Windows.Media.Imaging.BitmapImage(
+            new System.Uri(ExShrinkSidebar.Resources.ResHelper.GetExConfigTypeIconPath(Models.ExConfigType.DesktopLayout)));
+    }
 
     /// <summary>最小化当前窗口，保留本层编辑状态。</summary>
     private void Minimize(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(Window.GetWindow(this));

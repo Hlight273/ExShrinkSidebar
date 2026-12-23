@@ -45,7 +45,7 @@
                     <Control.Template>
                         <ControlTemplate TargetType="Control">
                             <Border x:Name="GripBackground" Background="Transparent" CornerRadius="{StaticResource Radius.NodeGrip}">
-                                <Path x:Name="GripDots" Fill="{DynamicResource Brush.Node.Icon}" Data="{StaticResource GripGlyph}"
+                                <Rectangle x:Name="GripDots" Fill="{DynamicResource Brush.Node.Icon}" OpacityMask="{StaticResource GripGlyph}"
                                       Width="{StaticResource Size.Icon.Stroke}" Height="{StaticResource Size.Icon.Stroke}"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>

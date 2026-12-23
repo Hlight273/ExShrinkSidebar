@@ -104,7 +104,7 @@ namespace ExShrinkSidebar.Models
         {
             { ExConfigType.OpenFolder, "folder.ico" },
             { ExConfigType.Execute, "terminal.ico" },
-            { ExConfigType.DesktopLayout, "default.ico" },
+            { ExConfigType.DesktopLayout, "workspace.ico" },
             { ExConfigType.Notepad, "notepad.ico" },
             { ExConfigType.Combine, "combine.ico" }
         };

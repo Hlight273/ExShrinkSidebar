@@ -29,9 +29,7 @@ namespace ExShrinkSidebar.UI.Views.MainWindow
             _cfg = cfg;
             IconText.Text = cfg.name.TruncateWithEllipsis(8);
             IconText.ToolTip = cfg.name;
-            IconImage.Source = cfg.configType == ExConfigType.DesktopLayout && string.IsNullOrEmpty(cfg.icon)
-                ? (System.Windows.Media.ImageSource)FindResource("Layout.ActionIcon")
-                : new BitmapImage(new Uri(ResHelper.GetExConfigTypeIconPath(cfg)));
+            IconImage.Source = new BitmapImage(new Uri(ResHelper.GetExConfigTypeIconPath(cfg)));
             if(cfg.configType!=ExConfigType.DesktopLayout)return;
             var menu=new System.Windows.Controls.ContextMenu {Style=(Style)FindResource("Dock.Menu"), ItemContainerStyle=(Style)FindResource("Dock.MenuItem")};
             ContextMenu=menu;

@@ -84,7 +84,7 @@
                             Padding="{TemplateBinding Padding}">
                         <DockPanel LastChildFill="True">
                             <Grid DockPanel.Dock="Left" Width="{DynamicResource Size.IconButton}">
-                                <Path x:Name="Check" Data="{DynamicResource CheckGlyph}"
+                                <Rectangle x:Name="Check" OpacityMask="{DynamicResource CheckGlyph}"
                                       Width="{DynamicResource Size.Icon.Node}" Height="{DynamicResource Size.Icon.Node}"
                                       Fill="{DynamicResource Brush.Accent}" Stretch="Uniform"
                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"/>

@@ -4,15 +4,77 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:r="clr-namespace:ExShrinkSidebar.Asset.Properties"
  WindowStartupLocation="CenterScreen" FontFamily="{StaticResource Font.Editor}" FontSize="{StaticResource FontSize.Body}"
- Background="{DynamicResource Brush.Editor.Surface}" Foreground="{DynamicResource Brush.Text.Strong}"
+ Foreground="{DynamicResource Brush.Text.Strong}"
  Title="{x:Static r:StringResources.WsLayout}" Width="1210" Height="790" MinWidth="840" MinHeight="570">
  <Window.Resources>
   <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
    <Setter Property="Margin" Value="{StaticResource Margin.IconGap}"/>
    <Setter Property="Padding" Value="{StaticResource Padding.DetailAction}"/>
   </Style>
-  <Style TargetType="TextBox" BasedOn="{StaticResource Input.Text}"/>
-  <Style TargetType="ComboBox" BasedOn="{StaticResource EditorDropdown}"/>
+  <Style x:Key="Layout.Number" TargetType="TextBox" BasedOn="{StaticResource Layout.Input}">
+   <Setter Property="Margin" Value="{StaticResource Margin.Layout.Cell}"/>
+   <Setter Property="Padding" Value="{StaticResource Padding.Layout.Number}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="TextBox">
+      <Border x:Name="Frame" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+              Background="{TemplateBinding Background}" CornerRadius="{StaticResource Radius.Field}" Padding="{TemplateBinding Padding}">
+       <DockPanel TextElement.Foreground="{DynamicResource Brush.Text.Secondary}">
+        <TextBlock Text="{Binding Path=(AutomationProperties.Name),RelativeSource={RelativeSource TemplatedParent}}"
+                   Width="{StaticResource Size.Icon.Node}" VerticalAlignment="Center" FontSize="{StaticResource FontSize.Caption}"/>
+        <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding Tag}" VerticalAlignment="Center" FontSize="{StaticResource FontSize.Caption}"/>
+        <ScrollViewer x:Name="PART_ContentHost" TextElement.Foreground="{TemplateBinding Foreground}"/>
+       </DockPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.Field.BorderHover}"/>
+       </Trigger>
+       <Trigger Property="IsKeyboardFocusWithin" Value="True">
+        <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.Focus}"/>
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Layout.Mode" TargetType="RadioButton">
+   <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}"/>
+   <Setter Property="Height" Value="{StaticResource Size.Layout.Shortcut}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="RadioButton">
+      <Border x:Name="Segment" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{StaticResource Radius.Option}">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Segment" Property="Background" Value="{DynamicResource Brush.Option.Highlight}"/></Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Segment" Property="Background" Value="{DynamicResource Brush.Surface}"/>
+        <Setter TargetName="Segment" Property="BorderBrush" Value="{DynamicResource Brush.Border.Secondary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
+        <Setter Property="FontWeight" Value="{StaticResource FontWeight.Heading}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Layout.Shortcut" TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+   <Setter Property="Margin" Value="{StaticResource Margin.Layout.Cell}"/>
+   <Setter Property="Padding" Value="{StaticResource Padding.Icon}"/>
+   <Setter Property="Height" Value="{StaticResource Size.Layout.Shortcut}"/>
+   <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Strong}"/>
+   <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}"/>
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True">
+     <Setter Property="Background" Value="{DynamicResource Brush.Option.Selected}"/>
+     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+    </Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style TargetType="ComboBox" BasedOn="{StaticResource Layout.Dropdown}"/>
   <Style TargetType="CheckBox" BasedOn="{StaticResource Layout.Check}"/>
   <Style x:Key="Layout.Tool" TargetType="Button" BasedOn="{StaticResource Button.Icon}">
    <Setter Property="Padding" Value="{StaticResource Padding.Field}"/>
@@ -35,16 +97,16 @@
   <local:LayoutCaption x:Name="Caption" DockPanel.Dock="Top"/>
   <Border DockPanel.Dock="Top" Padding="{StaticResource Padding.Option}" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border.Secondary}">
    <DockPanel>
-    <Button x:Name="ListToggle" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsWindows}" Click="Tool"><Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsList}"/></Button>
-    <Button x:Name="Templates" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsTemplates}" Click="Tool"><StackPanel Orientation="Horizontal"><Path Margin="{StaticResource Margin.IconGap}" Style="{StaticResource WsGlyph}" Data="{StaticResource WsGrid}"/><TextBlock VerticalAlignment="Center" Text="{x:Static r:StringResources.WsTemplates}"/></StackPanel></Button>
-    <Button x:Name="Align" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsAlign}" Click="Tool"><StackPanel Orientation="Horizontal"><Path Margin="{StaticResource Margin.IconGap}" Style="{StaticResource WsGlyph}" Data="{StaticResource WsAlignIcon}"/><TextBlock VerticalAlignment="Center" Text="{x:Static r:StringResources.WsAlign}"/></StackPanel></Button>
-    <Button x:Name="Undo" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsUndo}" Click="Tool"><Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsUndo}"/></Button>
-    <Button x:Name="Redo" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsRedo}" Click="Tool"><Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsRedo}"/></Button>
+    <Button x:Name="ListToggle" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsWindows}" Click="Tool"><Rectangle Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsList}"/></Button>
+    <Button x:Name="Templates" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsTemplates}" Click="Tool"><StackPanel Orientation="Horizontal"><Rectangle Margin="{StaticResource Margin.IconGap}" Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsGrid}"/><TextBlock VerticalAlignment="Center" Text="{x:Static r:StringResources.WsTemplates}"/></StackPanel></Button>
+    <Button x:Name="Align" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsAlign}" Click="Tool"><StackPanel Orientation="Horizontal"><Rectangle Margin="{StaticResource Margin.IconGap}" Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsAlignIcon}"/><TextBlock VerticalAlignment="Center" Text="{x:Static r:StringResources.WsAlign}"/></StackPanel></Button>
+    <Button x:Name="Undo" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsUndo}" Click="Tool"><Rectangle Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsUndo}"/></Button>
+    <Button x:Name="Redo" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsRedo}" Click="Tool"><Rectangle Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsRedo}"/></Button>
     <CheckBox Content="{x:Static r:StringResources.WsSnap}" x:Name="Snap" IsChecked="True" VerticalAlignment="Center" Margin="{StaticResource Margin.ActionGap}"/>
-    <StackPanel HorizontalAlignment="Right"><Button x:Name="Props" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsProps}" Click="Tool"><Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsInspector}"/></Button></StackPanel>
+    <StackPanel HorizontalAlignment="Right"><Button x:Name="Props" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsProps}" Click="Tool"><Rectangle Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsInspector}"/></Button></StackPanel>
    </DockPanel>
   </Border>
-  <Border DockPanel.Dock="Bottom" Padding="{StaticResource Padding.Option}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Secondary}">
+  <Border DockPanel.Dock="Bottom" Padding="{StaticResource Padding.Layout.Footer}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Secondary}">
    <DockPanel>
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
      <Button x:Name="CancelLayout" Content="{x:Static r:StringResources.WsCancel}" IsCancel="True"/>
@@ -55,7 +117,7 @@
   </Border>
   <DockPanel DockPanel.Dock="Left" x:Name="Sidebar" Width="{StaticResource Size.Layout.List}" Margin="{StaticResource Padding.Popup}">
    <DockPanel DockPanel.Dock="Top" Margin="{StaticResource Padding.Card}">
-    <StackPanel DockPanel.Dock="Right"><Button x:Name="AddWindow" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsAddWindow}" Click="AddTarget"><Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsPlus}"/></Button></StackPanel>
+    <StackPanel DockPanel.Dock="Right"><Button x:Name="AddWindow" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsAddWindow}" Click="AddTarget"><Rectangle Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsPlus}"/></Button></StackPanel>
     <TextBlock x:Name="WindowCount" VerticalAlignment="Center" FontWeight="{StaticResource FontWeight.Heading}"/>
    </DockPanel>
    <Button DockPanel.Dock="Bottom" Margin="{StaticResource Padding.Card}" Content="{x:Static r:StringResources.WsAdd}" Click="CaptureWindows"/>
@@ -65,32 +127,48 @@
    <StackPanel Margin="{StaticResource Padding.Card}">
     <TextBlock Text="{x:Static r:StringResources.WsProps}" FontWeight="{StaticResource FontWeight.Heading}" Margin="{StaticResource Margin.RowGap}"/>
     <DockPanel Margin="{StaticResource Margin.RowGap}">
-     <StackPanel DockPanel.Dock="Right"><Button x:Name="EditTarget" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsParameters}" Click="EditParameters"><Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsPencil}"/></Button></StackPanel>
+     <StackPanel DockPanel.Dock="Right"><Button x:Name="EditTarget" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsParameters}" Click="EditParameters"><Rectangle Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsPencil}"/></Button></StackPanel>
      <Image x:Name="SelectionIcon" Width="{StaticResource Size.Layout.App}" Margin="{StaticResource Margin.ActionGap}"/>
      <TextBlock x:Name="SelectionTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
     </DockPanel>
     <StackPanel x:Name="Fields">
      <ComboBox x:Name="Display" SelectionChanged="DisplayChanged" Margin="{StaticResource Margin.RowGap}"/>
-     <TextBlock Text="{x:Static r:StringResources.WsPosition}" FontWeight="{StaticResource FontWeight.Heading}" Margin="{StaticResource Margin.RowGap}"/>
-     <UniformGrid Columns="2" Margin="{StaticResource Margin.RowGap}">
-      <RadioButton Style="{StaticResource ThemeSegment}" x:Name="Pixels" Foreground="{DynamicResource Brush.Text.Strong}" Content="{x:Static r:StringResources.WsPixel}" Click="FieldClick"/>
-      <RadioButton Style="{StaticResource ThemeSegment}" x:Name="Ratio" Foreground="{DynamicResource Brush.Text.Strong}" Content="{x:Static r:StringResources.WsRatio}" Click="FieldClick"/>
+     <DockPanel>
+      <TextBlock Text="{x:Static r:StringResources.WsPosition}" Style="{StaticResource Layout.Section}" Margin="{StaticResource Margin.ActionGap}"/>
+      <Border Height="1" Background="{DynamicResource Brush.Border.Secondary}" VerticalAlignment="Center"/>
+     </DockPanel>
+     <Border CornerRadius="{StaticResource Radius.Field}" Background="{DynamicResource Brush.Field.Surface}"
+             BorderBrush="{DynamicResource Brush.Border.Secondary}" BorderThickness="1" Padding="{StaticResource Padding.Icon}" Margin="{StaticResource Margin.Layout.Cell}">
+      <UniformGrid Columns="2">
+       <RadioButton Style="{StaticResource Layout.Mode}" x:Name="Pixels" Content="{x:Static r:StringResources.WsPixel}" Click="FieldClick"/>
+       <RadioButton Style="{StaticResource Layout.Mode}" x:Name="Ratio" Content="{x:Static r:StringResources.WsRatio}" Click="FieldClick"/>
+      </UniformGrid>
+     </Border>
+     <UniformGrid Columns="2">
+      <TextBox x:Name="Input0" Style="{StaticResource Layout.Number}" AutomationProperties.Name="X" PreviewLostKeyboardFocus="NumberChanged" KeyDown="NumberKey"/>
+      <TextBox x:Name="Input1" Style="{StaticResource Layout.Number}" AutomationProperties.Name="Y" PreviewLostKeyboardFocus="NumberChanged" KeyDown="NumberKey"/>
+      <TextBox x:Name="Input2" Style="{StaticResource Layout.Number}" AutomationProperties.Name="W" PreviewLostKeyboardFocus="NumberChanged" KeyDown="NumberKey"/>
+      <TextBox x:Name="Input3" Style="{StaticResource Layout.Number}" AutomationProperties.Name="H" PreviewLostKeyboardFocus="NumberChanged" KeyDown="NumberKey"/>
      </UniformGrid>
-     <UniformGrid Columns="2" Margin="{StaticResource Margin.RowGap}">
-      <DockPanel Margin="{StaticResource Padding.Popup}"><TextBlock Text="X" VerticalAlignment="Center" Margin="{StaticResource Margin.IconGap}"/><TextBox x:Name="Input0" Tag="0" PreviewLostKeyboardFocus="NumberChanged" KeyDown="NumberKey"/></DockPanel>
-<DockPanel Margin="{StaticResource Padding.Popup}"><TextBlock Text="Y" VerticalAlignment="Center" Margin="{StaticResource Margin.IconGap}"/><TextBox x:Name="Input1" Tag="1" PreviewLostKeyboardFocus="NumberChanged" KeyDown="NumberKey"/></DockPanel>
-<DockPanel Margin="{StaticResource Padding.Popup}"><TextBlock Text="W" VerticalAlignment="Center" Margin="{StaticResource Margin.IconGap}"/><TextBox x:Name="Input2" Tag="2" PreviewLostKeyboardFocus="NumberChanged" KeyDown="NumberKey"/></DockPanel>
-<DockPanel Margin="{StaticResource Padding.Popup}"><TextBlock Text="H" VerticalAlignment="Center" Margin="{StaticResource Margin.IconGap}"/><TextBox x:Name="Input3" Tag="3" PreviewLostKeyboardFocus="NumberChanged" KeyDown="NumberKey"/></DockPanel>
-     </UniformGrid>
-     <TextBlock x:Name="Units" TextWrapping="Wrap" Margin="{StaticResource Margin.RowGap}"/>
-     <CheckBox x:Name="Maximized" Content="{x:Static r:StringResources.WsMax}" Click="FieldClick"/>
-     <TextBlock Text="{x:Static r:StringResources.WsAnchor}" FontWeight="{StaticResource FontWeight.Heading}" Margin="{StaticResource Margin.RowGap}"/>
-     <UniformGrid Columns="3" x:Name="Anchors" Margin="{StaticResource Margin.RowGap}"/>
-     <TextBlock Text="{x:Static r:StringResources.WsSize}" FontWeight="{StaticResource FontWeight.Heading}" Margin="{StaticResource Margin.RowGap}"/>
+     <Grid Margin="{StaticResource Margin.Layout.Cell}" TextElement.Foreground="{DynamicResource Brush.Text.Secondary}" TextElement.FontSize="{StaticResource FontSize.Caption}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <TextBlock x:Name="UnitLabels" Margin="{StaticResource Margin.FieldGap}"/>
+      <TextBlock x:Name="Units" Grid.Column="1" TextWrapping="Wrap"/>
+     </Grid>
+     <CheckBox x:Name="Maximized" Margin="{StaticResource Margin.Layout.Cell}" Content="{x:Static r:StringResources.WsMax}" Click="FieldClick"/>
+     <DockPanel>
+      <TextBlock Text="{x:Static r:StringResources.WsAnchor}" Style="{StaticResource Layout.Section}" Margin="{StaticResource Margin.ActionGap}"/>
+      <Border Height="1" Background="{DynamicResource Brush.Border.Secondary}" VerticalAlignment="Center"/>
+     </DockPanel>
+     <UniformGrid Columns="3" x:Name="Anchors"/>
+     <DockPanel>
+      <TextBlock Text="{x:Static r:StringResources.WsSize}" Style="{StaticResource Layout.Section}" Margin="{StaticResource Margin.ActionGap}"/>
+      <Border Height="1" Background="{DynamicResource Brush.Border.Secondary}" VerticalAlignment="Center"/>
+     </DockPanel>
      <DockPanel>
       <UniformGrid DockPanel.Dock="Left" Rows="2" Margin="{StaticResource Margin.IconGap}">
-       <TextBlock VerticalAlignment="Center" Text="W"/>
-       <TextBlock VerticalAlignment="Center" Text="H"/>
+       <TextBlock VerticalAlignment="Center" Text="{x:Static r:StringResources.WsWidthShort}"/>
+       <TextBlock VerticalAlignment="Center" Text="{x:Static r:StringResources.WsHeightShort}"/>
       </UniformGrid>
       <UniformGrid Columns="5" x:Name="Sizes"/>
      </DockPanel>
@@ -98,6 +176,7 @@
    </StackPanel>
   </ScrollViewer>
 
+  <Border BorderThickness="1,0" BorderBrush="{DynamicResource Brush.Editor.Border}">
   <Grid>
   <Canvas x:Name="Surface" ClipToBounds="True" Focusable="True" AllowDrop="True" Drop="ListDrop"
           MouseDown="StartGesture" MouseMove="MoveGesture" MouseUp="FinishGesture" LostMouseCapture="LostGesture"
@@ -116,12 +195,13 @@
   <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Background="{DynamicResource Brush.Surface}" Margin="{StaticResource Padding.Profile}"
           BorderBrush="{DynamicResource Brush.Border.Secondary}" BorderThickness="1" CornerRadius="{StaticResource Radius.Card}" Padding="{StaticResource Padding.Popup}">
    <WrapPanel>
-    <Button x:Name="ZoomOut" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsZoomOut}" Click="Tool"><Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsMinus}"/></Button>
+    <Button x:Name="ZoomOut" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsZoomOut}" Click="Tool"><Rectangle Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsMinus}"/></Button>
     <TextBlock x:Name="ZoomLabel" VerticalAlignment="Center" Margin="{StaticResource Margin.IconGap}"/>
-    <Button x:Name="ZoomIn" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsZoomIn}" Click="Tool"><Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsPlus}"/></Button>
+    <Button x:Name="ZoomIn" Style="{StaticResource Layout.Tool}" ToolTip="{x:Static r:StringResources.WsZoomIn}" Click="Tool"><Rectangle Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsPlus}"/></Button>
     <Button x:Name="Fit" Content="{x:Static r:StringResources.WsFit}" Click="Tool" Style="{StaticResource Layout.Tool}"/>
    </WrapPanel>
   </Border>
   </Grid>
+  </Border>
  </DockPanel>
 </Window>

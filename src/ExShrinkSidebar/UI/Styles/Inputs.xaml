@@ -42,7 +42,7 @@
                 <ControlTemplate TargetType="ComboBoxItem">
                     <Border x:Name="OptionBorder" Background="Transparent" CornerRadius="{DynamicResource Radius.Option}" Padding="{TemplateBinding Padding}">
                         <DockPanel>
-                            <Path x:Name="Check" DockPanel.Dock="Right" Data="{DynamicResource CheckGlyph}"
+                            <Rectangle x:Name="Check" DockPanel.Dock="Right" OpacityMask="{DynamicResource CheckGlyph}"
                                   Width="{DynamicResource Size.Icon.Stroke}" Height="{DynamicResource Size.Icon.Stroke}"
                                   Fill="{DynamicResource Brush.Accent}" Visibility="Hidden"/>
                             <ContentPresenter VerticalAlignment="Center" ClipToBounds="True"/>
@@ -105,6 +105,22 @@
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- 布局表单单独加强常驻边框，不改动普通动作编辑器。 -->
+    <Style x:Key="Layout.Input" TargetType="TextBox" BasedOn="{StaticResource Input.Text}">
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Editor.Border}"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+    </Style>
+    <Style x:Key="Layout.Dropdown" TargetType="ComboBox" BasedOn="{StaticResource EditorDropdown}">
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Editor.Border}"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+    </Style>
+    <!-- 字典选项的弹层和收起态都只显示本地化文本。 -->
+    <Style x:Key="Layout.Choice" TargetType="ComboBox" BasedOn="{StaticResource Layout.Dropdown}">
+        <Setter Property="SelectedValuePath" Value="Key"/>
+        <Setter Property="ItemTemplate">
+            <Setter.Value><DataTemplate><TextBlock Text="{Binding Value}"/></DataTemplate></Setter.Value>
         </Setter>
     </Style>
 </ResourceDictionary>

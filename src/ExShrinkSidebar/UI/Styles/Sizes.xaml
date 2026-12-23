@@ -22,10 +22,20 @@
     <sys:Double x:Key="Size.Dock.CenterMark">2</sys:Double>
     <sys:Double x:Key="Size.Dock.CenterExtension">14</sys:Double>
     <!-- 桌面布局三栏按原型固定侧栏与窗口识别图标，中心画布自适应。 -->
+    <!-- 布局说明气泡的正文宽度，限制每行字数。 -->
+    <sys:Double x:Key="Size.Layout.Help">274</sys:Double>
     <sys:Double x:Key="Size.Layout.List">244</sys:Double>
     <sys:Double x:Key="Size.Layout.Props">284</sys:Double>
     <sys:Double x:Key="Size.Layout.App">27</sys:Double>
     <sys:Double x:Key="Size.Layout.Row">60</sys:Double>
     <!-- 自绘窗口头的拖动区域覆盖标题和上下留白，不侵入工具栏。 -->
+    <!-- 布局标题栏按钮的命中宽度和统一图标边长。 -->
+    <sys:Double x:Key="Size.Layout.CaptionButton">36</sys:Double>
+    <sys:Double x:Key="Size.Layout.CaptionIcon">17</sys:Double>
+    <!-- 快捷定位与尺寸按钮高度，兼顾较矮的编辑窗口。 -->
+    <sys:Double x:Key="Size.Layout.Shortcut">28</sys:Double>
+    <!-- 真实布局窗口的缩放热区，单位为 DIP，不影响画布内的模拟窗口。 -->
+    <sys:Double x:Key="Size.Layout.ResizeCorner">20</sys:Double>
+    <sys:Double x:Key="Size.Layout.ResizeEdge">6</sys:Double>
     <sys:Double x:Key="Size.Layout.Caption">48</sys:Double>
 </ResourceDictionary>

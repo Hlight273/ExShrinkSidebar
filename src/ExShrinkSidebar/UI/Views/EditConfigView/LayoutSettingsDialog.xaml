@@ -4,42 +4,52 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:r="clr-namespace:ExShrinkSidebar.Asset.Properties"
  WindowStartupLocation="CenterScreen" FontFamily="{StaticResource Font.Editor}" FontSize="{StaticResource FontSize.Body}"
- Background="{DynamicResource Brush.Editor.Surface}" Foreground="{DynamicResource Brush.Text.Strong}"
- Title="{x:Static r:StringResources.WsSettings}" Width="460" SizeToContent="Height" MaxHeight="620">
+ Foreground="{DynamicResource Brush.Text.Strong}"
+ Title="{x:Static r:StringResources.WsSettings}" Width="460" MinWidth="410" SizeToContent="Height" MaxHeight="680">
  <Window.Resources>
   <BooleanToVisibilityConverter x:Key="BoolVisibility"/>
   <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
    <Setter Property="Margin" Value="{StaticResource Margin.IconGap}"/>
    <Setter Property="Padding" Value="{StaticResource Padding.DetailAction}"/>
   </Style>
-  <Style TargetType="TextBox" BasedOn="{StaticResource Input.Text}"/>
-  <Style TargetType="ComboBox" BasedOn="{StaticResource EditorDropdown}"/>
-  <Style TargetType="CheckBox" BasedOn="{StaticResource Layout.Check}"/>
+  <Style TargetType="TextBox" BasedOn="{StaticResource Layout.Input}"/>
+  <Style TargetType="ComboBox" BasedOn="{StaticResource Layout.Choice}"/>
+  <Style TargetType="CheckBox" BasedOn="{StaticResource Layout.Check}">
+   <Setter Property="Margin" Value="{StaticResource Padding.Node}"/>
+  </Style>
  </Window.Resources>
  <DockPanel>
   <local:LayoutCaption DockPanel.Dock="Top"/>
  <DockPanel Margin="{StaticResource Padding.Profile}">
   <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="{StaticResource Padding.Popup}">
    <Button Content="{x:Static r:StringResources.WsCancel}" IsCancel="True"/>
-   <Button Style="{StaticResource Button.Primary}" Content="{x:Static r:StringResources.WsConfirm}" Click="Confirm"/>
+   <Button Style="{StaticResource Button.Primary}" Content="{x:Static r:StringResources.WsConfirm}" IsDefault="True" Click="Confirm"/>
   </StackPanel>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
  <StackPanel>
   <TextBlock Text="{x:Static r:StringResources.WsName}"/>
-  <TextBox x:Name="LayoutName" Margin="{StaticResource Margin.RowGap}"/>
-  <StackPanel>
-   <CheckBox Content="{x:Static r:StringResources.WsToggle}" IsChecked="{Binding Toggle}" x:Name="Toggle"/>
-   <TextBlock Text="{x:Static r:StringResources.WsEffect}"/>
-   <ComboBox x:Name="Behavior" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding Hide}" Margin="{StaticResource Margin.RowGap}"/>
-   <CheckBox Content="{x:Static r:StringResources.WsExclusive}" IsChecked="{Binding Exclusive}" x:Name="Exclusive"/>
-   <StackPanel Visibility="{Binding IsChecked,ElementName=Exclusive,Converter={StaticResource BoolVisibility}}">
-    <TextBlock Text="{x:Static r:StringResources.WsGroup}"/>
+  <TextBox Text="{Binding DraftName,RelativeSource={RelativeSource AncestorType=Window},UpdateSourceTrigger=PropertyChanged}" Margin="{StaticResource Margin.RowGap}"/>
+   <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Secondary}">
+    <TextBlock Style="{StaticResource Layout.Section}" Text="{x:Static r:StringResources.WsCollapseSection}"/>
+   </Border>
+   <DockPanel><local:LayoutHelp DockPanel.Dock="Right" Tag="{x:Static r:StringResources.WsToggleHelp}"/><CheckBox Content="{x:Static r:StringResources.WsToggle}" IsChecked="{Binding Toggle}"/></DockPanel>
+   <DockPanel><local:LayoutHelp DockPanel.Dock="Right" Tag="{x:Static r:StringResources.WsEffectHelp}"/><TextBlock VerticalAlignment="Center" Text="{x:Static r:StringResources.WsEffect}"/></DockPanel>
+   <ComboBox x:Name="Behavior" SelectedValue="{Binding Hide}" Margin="{StaticResource Margin.RowGap}"/>
+   <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Secondary}">
+    <TextBlock Style="{StaticResource Layout.Section}" Text="{x:Static r:StringResources.WsGroupSection}"/>
+   </Border>
+   <DockPanel><local:LayoutHelp DockPanel.Dock="Right" Tag="{x:Static r:StringResources.WsExclusiveHelp}"/><CheckBox Content="{x:Static r:StringResources.WsExclusive}" IsChecked="{Binding Exclusive}" x:Name="Exclusive"/></DockPanel>
+   <StackPanel Visibility="{Binding IsChecked,ElementName=Exclusive,Converter={StaticResource BoolVisibility}}" Margin="{StaticResource Margin.Layout.Nested}">
+    <DockPanel><local:LayoutHelp DockPanel.Dock="Right" Tag="{x:Static r:StringResources.WsGroupHelp}"/><TextBlock VerticalAlignment="Center" Text="{x:Static r:StringResources.WsGroup}"/></DockPanel>
     <TextBox Text="{Binding Group,UpdateSourceTrigger=PropertyChanged}" Margin="{StaticResource Margin.RowGap}"/>
-    <TextBlock Text="{x:Static r:StringResources.WsStrategy}"/>
-    <ComboBox x:Name="Policy" Margin="{StaticResource Margin.RowGap}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding Policy}"/>
+    <DockPanel><local:LayoutHelp DockPanel.Dock="Right" Tag="{x:Static r:StringResources.WsStrategyHelp}"/><TextBlock VerticalAlignment="Center" Text="{x:Static r:StringResources.WsStrategy}"/></DockPanel>
+    <ComboBox x:Name="Policy" SelectedValue="{Binding Policy}"/>
    </StackPanel>
-   <CheckBox Content="{x:Static r:StringResources.WsReapply}" IsChecked="{Binding Reapply}"/>
-  </StackPanel>
+   <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Secondary}">
+    <DockPanel><local:LayoutHelp DockPanel.Dock="Right" Tag="{x:Static r:StringResources.WsRestoreHelp}"/><TextBlock VerticalAlignment="Center" Style="{StaticResource Layout.Section}" Text="{x:Static r:StringResources.WsRestoreSection}"/></DockPanel>
+   </Border>
+   <RadioButton Style="{StaticResource Layout.Radio}" Content="{x:Static r:StringResources.WsKeep}" IsChecked="{Binding KeepPosition, RelativeSource={RelativeSource AncestorType=Window}}"/>
+   <RadioButton Style="{StaticResource Layout.Radio}" Content="{x:Static r:StringResources.WsReapply}" IsChecked="{Binding Reapply}"/>
  </StackPanel>
 </ScrollViewer>
  </DockPanel>

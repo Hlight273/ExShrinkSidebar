@@ -49,6 +49,8 @@ public partial class LayoutWindow : Window
     private Rect? box;
     private DesktopWindowConfig? hover;
     private double? guideX,guideY;
+    // 辅助线只贯穿当前目标屏的可用区，避免跨过任务栏和相邻屏。
+    private Rectangle guideArea;
     // 选中色按节点编号稳定映射，全部使用主题资源。
     private readonly string[] colors=Enumerable.Range(0,6).Select(i=>"Brush.Layout.Window"+i).ToArray();
     private readonly Dictionary<string,ImageSource> icons=new(StringComparer.OrdinalIgnoreCase);
@@ -68,21 +70,23 @@ public partial class LayoutWindow : Window
         Display.ItemsSource=Draft.Screens.Select((s,i)=>$"{Get("WsScreen")} {i+1} · {s.Bounds.Width} × {s.Bounds.Height}").ToArray();
         if(Draft.Items.Count>0)selected.Add(Draft.Items.Keys.First());
         var names=Get("WsAnchors").Split(';');
+        var shortcut=(Style)FindResource("Layout.Shortcut");
         for(int i=0;i<9;i++)
         {
             var dot=new Border{Width=7,Height=5,HorizontalAlignment=(System.Windows.HorizontalAlignment)(i%3),
                 VerticalAlignment=(VerticalAlignment)(i/3)};
-            dot.SetResourceReference(BackgroundProperty,"Brush.Text.Strong");
-            var frame=new Border{Width=20,Height=14,BorderThickness=new Thickness(1),Child=dot};
-            frame.SetResourceReference(BorderBrushProperty,"Brush.Node.Icon");
-            var b=new Button{Tag=i,Content=frame,ToolTip=names[i]};
-            System.Windows.Automation.AutomationProperties.SetName(b,names[i]);
+            dot.SetResourceReference(Border.BackgroundProperty,"Brush.Accent");
+            var frame=new Border{Width=20,Height=15,BorderThickness=new Thickness(1),Padding=new Thickness(1),Child=dot};
+            frame.SetResourceReference(Border.BorderBrushProperty,"Brush.Node.Icon");
+            var b=new Button{Style=shortcut,Tag=i,Content=frame,ToolTip=names[i]};
             b.Click+=FieldClick;
             Anchors.Children.Add(b);
         }
+        string[] fractions=["¼","⅓","½","⅔",Get("WsFull")];
         for(int i=0;i<10;i++)
         {
-            var b=new Button{Tag=i+9,Content=new[]{"¼","⅓","½","⅔","1"}[i%5],ToolTip=Get(i<5?"Ui_DetailWidth":"Ui_DetailHeight")};
+            var b=new Button{Style=shortcut,Tag=i+9,Content=fractions[i%5],
+                ToolTip=Get(i<5?"Ui_DetailWidth":"Ui_DetailHeight")+" · "+fractions[i%5]};
             b.Click+=FieldClick;
             Sizes.Children.Add(b);
         }
@@ -109,7 +113,7 @@ public partial class LayoutWindow : Window
             if(selected.Contains(node)) row.SetResourceReference(BackgroundProperty,"Brush.Option.Selected");
             var body=new DockPanel{VerticalAlignment=VerticalAlignment.Center};
             row.Child=body;
-            var grip=new System.Windows.Shapes.Path{Data=(Geometry)FindResource("WsGrip"),Style=(Style)FindResource("WsGlyph"),
+            var grip=new System.Windows.Shapes.Rectangle{OpacityMask=(System.Windows.Media.Brush)FindResource("WsGrip"),Style=(Style)FindResource("WsIcon"),
                 Cursor=Cursors.SizeNS, ToolTip=Get("WsSort")};
             body.Children.Add(grip);
             var image=new Image{Source=IconFor(node)};
@@ -212,13 +216,23 @@ public partial class LayoutWindow : Window
             foreach(var input in inputs) input.IsEnabled=Display.SelectedIndex>=0;
             Pixels.IsChecked=!l.Relative; Ratio.IsChecked=l.Relative;
             double[] numbers=[l.X,l.Y,l.Width,l.Height];
-            for(int i=0;i<4;i++)inputs[i].Text=(numbers[i]*(l.Relative?100:1)).ToString("0.####");
+            for(int i=0;i<inputs.Length;i++)
+            {
+                inputs[i].Tag=l.Relative?"%":"px";
+                inputs[i].Text=(numbers[i]*(l.Relative?100:1)).ToString("0.##");
+            }
             var r=Draft.Bounds(node);
-            if(Display.SelectedIndex<0||r.IsEmpty) Units.Text=Get("WsScreenMissing");
+            if(Display.SelectedIndex<0||r.IsEmpty)
+            {
+                UnitLabels.Text="";
+                Units.Text=Get("WsScreenMissing");
+            }
             else
             {
                 var a=Draft.Screens[Display.SelectedIndex].WorkingArea;
-                Units.Text=l.Relative?$"X {r.X-a.X}   Y {r.Y-a.Y}   ·   {r.Width} × {r.Height} px":
+                UnitLabels.Text=l.Relative?Get("WsPixelPosition")+"\n"+Get("WsPixelSize"):
+                    Get("WsRelativePosition")+"\n"+Get("WsRelativeSize");
+                Units.Text=l.Relative?$"X {r.X-a.X}   Y {r.Y-a.Y}\n{r.Width} × {r.Height} px":
                     $"X {(r.X-a.X)*100d/a.Width:0.##}%   Y {(r.Y-a.Y)*100d/a.Height:0.##}%\n{r.Width*100d/a.Width:0.##}% × {r.Height*100d/a.Height:0.##}%";
             }
         }
@@ -243,10 +257,34 @@ public partial class LayoutWindow : Window
         Brush Color(string key)=>(Brush)FindResource(key);
         foreach(var s in Draft.Screens)
         {
-            var r=Project(s.Bounds);
-            Place(new Border{Background=Color("Brush.Editor.Border")},r);
-            Place(new Border{Background=Color("Brush.Surface"),BorderThickness=new Thickness(2),BorderBrush=Color("Brush.Node.Icon")},Project(s.WorkingArea));
-            Place(new TextBlock{Text=$"{Get("WsScreen")} {Array.IndexOf(Draft.Screens,s)+1} · {s.Bounds.Width} × {s.Bounds.Height} {(s.Primary?Get("WsPrimary"):"")}",
+            var bounds=s.Bounds;
+            var area=s.WorkingArea;
+            var r=Project(bounds);
+            var caption=$"{Get("WsScreen")} {Array.IndexOf(Draft.Screens,s)+1} · {bounds.Width} × {bounds.Height} {(s.Primary?Get("WsPrimary"):"")}";
+            // 仅绘制系统实际预留的条带，自动隐藏且未占用工作区时不额外预留空间。
+            foreach(var strip in new[]{
+                Rectangle.FromLTRB(bounds.Left,bounds.Top,bounds.Right,area.Top),
+                Rectangle.FromLTRB(bounds.Left,area.Bottom,bounds.Right,bounds.Bottom),
+                Rectangle.FromLTRB(bounds.Left,area.Top,area.Left,area.Bottom),
+                Rectangle.FromLTRB(area.Right,area.Top,bounds.Right,area.Bottom)})
+            {
+                if(strip.Width<=0 || strip.Height<=0)continue;
+                var projected=Project(strip);
+                string title=Format("WsTaskbar",Math.Min(strip.Width,strip.Height));
+                var bar=new Border{Background=Color("Brush.Option.Selected"),BorderBrush=Color("Brush.Editor.Border"),
+                    BorderThickness=new Thickness(1),ToolTip=title,ClipToBounds=true};
+                var label=new TextBlock{Text=title,FontSize=(double)FindResource("FontSize.NodeHint"),
+                    Foreground=Color("Brush.Text.Strong"),VerticalAlignment=VerticalAlignment.Center,
+                    HorizontalAlignment=System.Windows.HorizontalAlignment.Center};
+                if(strip.Height>strip.Width)label.LayoutTransform=new RotateTransform(-90);
+                label.Measure(new System.Windows.Size(double.PositiveInfinity,double.PositiveInfinity));
+                if(label.DesiredSize.Width+2<=projected.Width && label.DesiredSize.Height+2<=projected.Height)
+                    bar.Child=label;
+                else caption+=" · "+title;
+                Place(bar,projected);
+            }
+            Place(new Border{Background=Color("Brush.Surface"),BorderThickness=new Thickness(2),BorderBrush=Color("Brush.Node.Icon")},Project(area));
+            Place(new TextBlock{Text=caption,ToolTip=caption,
                 TextTrimming=TextTrimming.CharacterEllipsis},new(r.X,r.Y-29,r.Width,26));
         }
         foreach(var node in Draft.Items.Keys.OrderBy(n=>selected.Contains(n)?1:0).ThenBy(n=>n==hover))
@@ -280,8 +318,9 @@ public partial class LayoutWindow : Window
             }
         }
         if(box.HasValue)Place(new Border{BorderBrush=Color("Brush.Accent"),BorderThickness=new Thickness(1)},box.Value);
-        if(guideX.HasValue)Place(new Border{Background=Color("Brush.Profile.Error")},new(guideX.Value,0,1,Surface.ActualHeight));
-        if(guideY.HasValue)Place(new Border{Background=Color("Brush.Profile.Error")},new(0,guideY.Value,Surface.ActualWidth,1));
+        var guides=Project(guideArea);
+        if(guideX.HasValue)Place(new Border{Background=Color("Brush.Profile.Error")},new(guideX.Value,guides.Top,1,guides.Height));
+        if(guideY.HasValue)Place(new Border{Background=Color("Brush.Profile.Error")},new(guides.Left,guideY.Value,guides.Width,1));
     }
 
     /// <summary>单击、框选、控制点、平移共享一次鼠标捕获，右键仅交换几何。</summary>
@@ -389,6 +428,9 @@ public partial class LayoutWindow : Window
             }
             if(Snap.IsChecked==true && !Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) && selected.Count==1)
             {
+                guideArea=a;
+                // 先限位再找最近参考线，越过任务栏时仍标出最终贴合的内边缘。
+                r=Clamp(r,a);
                 var peers=before.Where(p=>p.Key!=node&&p.Value.Device==screen.DeviceName).Select(p=>Draft.Bounds(p.Key)).ToList();
                 for(int axis=0;axis<2;axis++)
                 {
@@ -471,11 +513,12 @@ public partial class LayoutWindow : Window
         var input=(TextBox)sender;
         if(e.NewFocus==CancelLayout)return;
         invalidField=null;
-        int i=int.Parse((string)input.Tag);
+        int i=Array.IndexOf(inputs,input);
         var a=Draft.Screens[Display.SelectedIndex].WorkingArea;
         var l=Draft.Items[node];
         double[] values=[l.X,l.Y,l.Width,l.Height];
-        if(input.Text==(values[i]*(l.Relative?100:1)).ToString("0.####"))return;
+        // 未编辑时不把显示精度写回草稿，避免三等分等比例在焦点切换时漂移。
+        if(input.Text==(values[i]*(l.Relative?100:1)).ToString("0.##"))return;
         bool valid=double.TryParse(input.Text,out double n)&&double.IsFinite(n)&&n>=0;
         values[i]=l.Relative?n/100:Math.Round(n);
         double w=l.Relative?a.Width:1,h=l.Relative?a.Height:1;

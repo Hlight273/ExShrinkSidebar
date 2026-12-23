@@ -9,10 +9,13 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView;
 public partial class LayoutTargetDialog : Window
 {
     internal DesktopWindowConfig Result { get; }
+    /// <summary>仅本次编辑使用的共享开关，临时取消勾选不丢失输入。</summary>
+    public bool Sharing { get; set; }
 
     /// <summary>保留已捕获的目标与识别规则，目录不暴露程序参数。</summary>
     internal LayoutTargetDialog(DesktopWindowConfig source)
     {
+        Sharing = !string.IsNullOrWhiteSpace(source.Rules.Share);
         InitializeComponent();
         Result = source with { Rules = source.Rules with {} };
         PathLabel.Text = Get(source.Folder ? "WsFolder" : "WsPath");
@@ -58,6 +61,12 @@ public partial class LayoutTargetDialog : Window
             Error.Text = Get("WsTarget");
             return;
         }
+        if (Sharing && string.IsNullOrWhiteSpace(Result.Rules.Share))
+        {
+            Error.Text = Get("WsShareError");
+            return;
+        }
+        Result.Rules.Share = Sharing ? Result.Rules.Share.Trim() : "";
         DialogResult = true;
     }
 }

@@ -103,7 +103,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
                 {
                     Key = type,
                     Value = LocalizationHelper.GetLocalizedString(type),
-                    IconPath = type == ExConfigType.DesktopLayout ? FindResource("Layout.ActionIcon") : ResHelper.GetExConfigTypeIconPath(type)
+                    IconPath = ResHelper.GetExConfigTypeIconPath(type)
                 }).ToArray();
             TypeComboBox.SelectedValue = cfg.configType;
             NameTextBox.Text = cfg.name ?? string.Empty;

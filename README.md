@@ -35,7 +35,7 @@
 
 - **四边停靠**：拖动任一端的手柄，吸附到屏幕四边。右键手柄可切换显示器或沿边居中。
 - **组合动作**：例如把“打开项目目录”和“启动编辑器”放进同一个入口。各步骤按顺序发起，不等待上一个程序退出。
-- **桌面布局（开发版）**：在根节点配置应用与文件夹窗口，按显示器排布。再次点击可最小化或隐藏，布局不会关闭外部窗口。详见[桌面布局与限制](docs/UsageAndRelease.md#桌面布局)。
+- **桌面布局（开发版）**：按显示器可用区域排布应用与文件夹窗口。在「高级设置」选择恢复时保留手动调整，或还原预设的位置和大小。收起仅最小化或隐藏，不关闭外部窗口。详见[桌面布局与限制](docs/UsageAndRelease.md#桌面布局)。
 - **多套方案**：为工作和日常使用分别配置入口，在托盘切换方案。编辑器支持同级拖拽排序和跨方案复制。
 - **外观与语言**：在编辑器标题栏切换深色或浅色主题，以及简体中文或英文。
 
@@ -81,6 +81,10 @@ msbuild ExShrinkSidebar.sln /restore /p:Configuration=Debug
 </details>
 
 本项目的[开发工作流](docs/AIContextAndCodingWorkflow.md)使用 AI 辅助。
+
+### 开发时替换图标
+
+工作区类型图标为 [workspace.ico](src/ExShrinkSidebar/Resources/ButtonIcons/workspace.ico)，建议保留多尺寸。静态工具图标位于 [Icons](src/ExShrinkSidebar/Resources/Icons/) 的 `Common`、`Editor`、`Workspace` 子目录，使用透明 PNG 遮罩，颜色跟随主题。替换同名文件后重新构建；分发时重新发布 Full 和 Lite，无需随 EXE 附带图片目录。
 
 ## 相关文档
 

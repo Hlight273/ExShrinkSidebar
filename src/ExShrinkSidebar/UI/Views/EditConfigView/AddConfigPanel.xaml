@@ -48,7 +48,7 @@
 
             <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="OnDragMove">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="22,0,0,0">
-                    <Path Style="{StaticResource Icon.Filled}" Data="{StaticResource EditGlyph}"
+                    <Rectangle Style="{StaticResource Icon.Filled}" OpacityMask="{StaticResource EditGlyph}"
                           Width="{StaticResource Size.Icon.Title}" Height="{StaticResource Size.Icon.Title}"
                           Fill="{DynamicResource Brush.Accent}" Margin="{StaticResource Margin.ActionGap}"/>
                     <TextBlock x:Name="TitleText" Foreground="{DynamicResource Brush.Text.Strong}"
@@ -62,7 +62,7 @@
                     <Button x:Name="ThemeBtn" Style="{StaticResource Button.Icon}" Click="OnThemeClick"
                             Width="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}"
                             AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
-                        <Path x:Name="ThemeGlyph" Stretch="Uniform" Style="{StaticResource Icon.Filled}" Fill="{DynamicResource Brush.Node.Icon}"
+                        <Rectangle x:Name="ThemeGlyph" Stretch="Uniform" Style="{StaticResource Icon.Filled}" Fill="{DynamicResource Brush.Node.Icon}"
                               Width="{StaticResource Size.Icon.Node}" Height="{StaticResource Size.Icon.Node}"/>
                     </Button>
                 </StackPanel>
@@ -78,7 +78,7 @@
                         VerticalContentAlignment="Center"
                         HorizontalAlignment="Right"
                         Margin="{StaticResource Margin.FieldGap}">
-                    <Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CloseGlyph}"/>
+                    <Rectangle Style="{StaticResource Icon.Filled}" OpacityMask="{StaticResource CloseGlyph}"/>
                 </Button>
             </Grid>
 
@@ -118,7 +118,7 @@
                 <Button ToolTip="{x:Static res:StringResources.WsCapture}" Click="CreateDesktopLayout"
                         AutomationProperties.Name="{Binding ToolTip,RelativeSource={RelativeSource Self}}"
                         Style="{StaticResource Button.Icon}" Margin="{StaticResource Margin.FieldGap}">
-                    <Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsMonitor}"/>
+                    <Rectangle Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsMonitor}"/>
                 </Button>
                 <Button x:Name="AddRootBtn"
                         Click="OnAddRootClick"

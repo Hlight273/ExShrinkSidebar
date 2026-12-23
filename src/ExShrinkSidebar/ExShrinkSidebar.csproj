@@ -46,7 +46,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Resources\Themes\*.json;Resources\Icons\*.png;Resources\Textures\Common\*.png" />
+    <Resource Include="Resources\Themes\*.json;Resources\Icons\**\*.png;Resources\Textures\Common\*.png" />
     <Resource Include="$(RepositoryRoot)docs\ui-preview\assets\Fluent-LICENSE" Link="Resources\Themes\Fluent-LICENSE" />
     <!-- 磁盘位置与用户配置存储的旧相对路径保持一致。 -->
     <Content Include="Resources\ButtonIcons\*.ico" CopyToOutputDirectory="PreserveNewest"

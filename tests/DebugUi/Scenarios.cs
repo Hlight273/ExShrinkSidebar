@@ -91,7 +91,7 @@ internal static partial class UiAcceptance
                 Capture(editor, "editor-dark");
                 Click(editor.ThemeBtn);
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-                Check(ThemeManager.Current == ThemeManager.Light && editor.ThemeGlyph.Data == editor.FindResource("MoonGlyph") &&
+                Check(ThemeManager.Current == ThemeManager.Light && editor.ThemeGlyph.OpacityMask == editor.FindResource("MoonGlyph") &&
                     first.NameTextBox.Background != dark && darkDock.Background != surface, "编辑器与 Dock 未同步切换");
                 Capture(editor, "editor-light");
                 Capture(dock, "dock-light");
@@ -101,7 +101,7 @@ internal static partial class UiAcceptance
                 // 独占偏好文件，使同目录原子替换在 Windows 上真实失败。
                 using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
                     Click(editor.ThemeBtn);
-                Check(ThemeWarnings == 1 && ThemeManager.Current == ThemeManager.Light && editor.ThemeGlyph.Data == editor.FindResource("MoonGlyph"),
+                Check(ThemeWarnings == 1 && ThemeManager.Current == ThemeManager.Light && editor.ThemeGlyph.OpacityMask == editor.FindResource("MoonGlyph"),
                     "写入失败后主题未回滚");
                 Click(editor.ThemeBtn);
                 Check(ThemeManager.Current == ThemeManager.Dark && roots[0].name == first.NameTextBox.Text &&

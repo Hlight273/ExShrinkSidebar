@@ -36,7 +36,9 @@
 
 ## 图标与发布
 
-- 工具按钮使用项目图片或矢量资源。纯图标按钮提供本地化 ToolTip 和 AutomationProperties.Name；确认、取消、删除需有不同的可辨识图形。
+- 动作类型使用 `Resources/ButtonIcons/*.ico`，在 `ButtonConfigDefine.TypeIconMap` 注册文件名，统一经 `ResHelper.GetExConfigTypeIconPath` 解析。Dock 传节点以保留自定义图标，类型选择器和布局标题传类型。
+- 静态工具图标优先使用 `Resources/Icons/{Common,Editor,Workspace}/` 下的独立透明 PNG。单色图标用 [Icons.xaml](../src/ExShrinkSidebar/UI/Styles/Icons.xaml) 的 ImageBrush 作为 OpacityMask，透明度定义形状，主题画刷决定颜色。替换时建议使用 64×64 透明底图片，避免不透明背景显示成色块。简单控件几何和动态画布可保留矢量绘制。
+- 纯图标按钮提供本地化 ToolTip 和 AutomationProperties.Name；确认、取消、删除需有不同的可辨识图形。
 - 在 DataTemplate、ControlTemplate 和弹层内显式引用图标样式。检查 Path 的尺寸、Stroke 或 Fill、绑定来源及对比度；遮罩检查图片 URI、前景和透明度。确认禁用与正常状态都能辨识。
 - 对照 [工程文件](../src/ExShrinkSidebar/ExShrinkSidebar.csproj) 区分 WPF Resource、编译的 XAML 字典和运行时 Content。单文件内嵌资源不能只靠目录清单判断，必须进入发布版目标窗口查看。资源存在、图形实际被绘制、按钮响应是三个不同结论。
 

@@ -12,6 +12,21 @@ const esc = (s) =>
 const icon = (k) => fluentIcons[k] || "",
   btn = (id, name, k = "", style = "", disabled = false) =>
     `<button type="button" data-act="${id}" title="${name}" aria-label="${name}" class="${style}" ${disabled ? "disabled" : ""}>${icon(k)}${style.includes("icon") ? "" : name}</button>`;
+// 与已有关闭图标同源的 Fluent UI System Icons 1.1.310，许可见 assets/Fluent-LICENSE。
+Object.assign(fluentIcons, {
+  minus: '<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M3 10c0-.28.22-.5.5-.5h13a.5.5 0 0 1 0 1h-13A.5.5 0 0 1 3 10Z"/></svg>',
+  square: '<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M3 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6Zm3-2a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6Z"/></svg>',
+  restore: '<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M6.09 4H5.05A2.5 2.5 0 0 1 7.5 2H14a4 4 0 0 1 4 4v6.5a2.5 2.5 0 0 1-2 2.45v-1.04c.58-.2 1-.76 1-1.41V6a3 3 0 0 0-3-3H7.5c-.65 0-1.2.42-1.41 1ZM4.5 5A2.5 2.5 0 0 0 2 7.5v8A2.5 2.5 0 0 0 4.5 18h8a2.5 2.5 0 0 0 2.5-2.5v-8A2.5 2.5 0 0 0 12.5 5h-8ZM3 7.5C3 6.67 3.67 6 4.5 6h8c.83 0 1.5.67 1.5 1.5v8c0 .83-.67 1.5-1.5 1.5h-8A1.5 1.5 0 0 1 3 15.5v-8Z"/></svg>',
+});
+// 离线预览只切换页面内窗口状态，主窗关闭沿用放弃布局草稿的流程。
+function captionControls(host) {
+  const collapsed = host.classList.contains("collapsed");
+  const expanded = host.classList.contains("expanded");
+  return '<div class="caption-controls">' +
+    btn("fold", collapsed ? "还原" : "最小化", collapsed ? "restore" : "minus", "icon") +
+    btn("expand", expanded && !collapsed ? "向下还原" : "最大化", expanded && !collapsed ? "restore" : "square", "icon") +
+    btn(host === dialog ? "close" : "cancel", "关闭", "x", "icon dismiss") + "</div>";
+}
 const sep = '<i class="sep"></i>',
   space = '<div class="spacer"></div>';
 // 画布中的应用标志只标识模拟数据，不从本机读取图标。
@@ -26,9 +41,15 @@ const logo = (w) =>
   `<svg class="app" viewBox="0 0 32 32">${logos[w.type]}</svg>`;
 // 每台模拟屏幕按物理像素定义，任务栏不参与排布。
 const screens = [
-  { w: 2560, h: 1400, H: 1440 },
-  { w: 1920, h: 1040, H: 1080 },
+  { W: 2560, H: 1440, edge: "bottom", bar: 40 },
+  { W: 1920, H: 1080, edge: "left", bar: 64 },
 ];
+// 坐标、吸附、分区共用可用区；自动隐藏时 bar 为零，不人为扣减。
+for (const s of screens) {
+  s.vertical = ["left", "right"].includes(s.edge);
+  s.w = s.W - (s.vertical ? s.bar : 0);
+  s.h = s.H - (s.vertical ? 0 : s.bar);
+}
 const colors = [
   "#3982f5",
   "#e69b23",
@@ -133,7 +154,7 @@ function edit(fn) {
 function render() {
   selection = selection.filter((id) => draft.wins.some((w) => w.id === id));
   $("#head").innerHTML =
-    `<div class="brand">${icon("panels-top-left")}</div><strong>桌面布局</strong><span class="path muted">/</span><span class="path elide">${esc(draft.name)}</span>${space}${btn("config", "配置编辑器", "list-tree", "wide")}${btn("runtime", "运行布局", "monitor", "icon")}${btn("settings", "布局设置", "settings-2", "outline")}${sep}${btn("theme", "切换主题", body.classList.contains("dark") ? "sun" : "moon", "icon")}${btn("focus", "切换专注视图", "maximize", "icon narrow")}`;
+    `<div class="brand">${icon("panels-top-left")}</div><strong>桌面布局</strong><span class="path muted">/</span><span class="path elide">${esc(draft.name)}</span>${space}${btn("config", "配置编辑器", "list-tree", "wide")}${btn("runtime", "运行布局", "monitor", "icon")}${btn("settings", "高级设置", "settings-2", "outline")}${sep}${btn("theme", "切换主题", body.classList.contains("dark") ? "sun" : "moon", "icon")}${btn("focus", "切换专注视图", "maximize", "icon narrow")}${captionControls(body)}`;
   $("#tools").innerHTML =
     btn("list", "窗口列表", "panel-left", "icon") +
     sep +
@@ -182,15 +203,23 @@ function properties() {
     r = a.map((v, i) => pct(v / (i % 2 ? s.h : s.w))),
     fields = a.map(
       (v, i) =>
-        `<label class="field">${["X", "Y", "宽", "高"][i]}<input aria-label="${["X", "Y", "宽", "高"][i]}" data-field="${i}" type="number" step="any" value="${w.ratio ? r[i] : v}">${w.ratio ? "%" : "px"}</label>`,
+        `<label class="field"><span>${"XYWH"[i]}</span><input aria-label="${["横向位置", "纵向位置", "宽度", "高度"][i]}" data-field="${i}" type="number" step="any" value="${w.ratio ? r[i] : v}"><span>${w.ratio ? "%" : "px"}</span></label>`,
     );
   const section = (name, html) =>
     `<div class="block"><h3>${name}</h3>${html}</div>`;
-  p.innerHTML += `<div class="block"><div class="identity">${logo(w)}<div class="label"><b>${esc(w.name)}</b><small>${w.type === 1 ? "文件夹窗口" : "应用窗口"}</small></div>${btn("detail:" + w.id, "编辑参数", "pencil", "icon")}</div><select aria-label="目标显示器" id="monitor">${screens.map((s, i) => `<option value="${i}" ${i === w.m ? "selected" : ""} ${i && !dual ? "disabled" : ""}>显示器 ${i + 1} · ${i ? (dual ? "扩展屏" : "未连接") : "主屏"}　${s.w} × ${s.H}</option>`).join("")}</select>${btn("maximize", w.normal ? "还原窗口" : "最大化", "maximize", "outline")}</div>`;
+  p.innerHTML += `<div class="block"><div class="identity">${logo(w)}<div class="label"><b>${esc(w.name)}</b><small>${w.type === 1 ? "文件夹窗口" : "应用窗口"}</small></div>${btn("detail:" + w.id, "编辑参数", "pencil", "icon")}</div><select aria-label="目标显示器" id="monitor">${screens.map((s, i) => `<option value="${i}" ${i === w.m ? "selected" : ""} ${i && !dual ? "disabled" : ""}>显示器 ${i + 1}${i && !dual ? "（未连接）" : ""} · ${s.W} × ${s.H}</option>`).join("")}</select></div>`;
+  const summary = w.ratio
+    ? [["像素位置", `X ${a[0]}　Y ${a[1]}`], ["像素尺寸", `${a[2]} × ${a[3]} px`]]
+    : [["相对位置", `X ${r[0]}%　Y ${r[1]}%`], ["相对尺寸", `${r[2]}% × ${r[3]}%`]];
   p.innerHTML +=
     section(
       "位置与尺寸",
-      `<div class="tabs">${btn("px", "固定像素", "", !w.ratio ? "on" : "")}${btn("ratio", "比例", "", w.ratio ? "on" : "")}</div><div class="pair">${fields.join("")}</div><div class="muted">位置　${w.ratio ? a[0] + ", " + a[1] + " px" : r[0] + "%, " + r[1] + "%"}<small>尺寸　${w.ratio ? a[2] + " × " + a[3] + " px" : r[2] + "% × " + r[3] + "%"}</small></div>`,
+      `<div class="tabs" role="group" aria-label="单位">
+        <button data-act="px" aria-pressed="${!w.ratio}">固定像素</button>
+        <button data-act="ratio" aria-pressed="${w.ratio}">比例</button>
+      </div><div class="pair">${fields.join("")}</div>
+      <div class="readout muted">${summary.map(([name,value]) => `<span>${name}</span><span>${value}</span>`).join("")}</div>
+      <label class="checkline"><input id="max-window" type="checkbox" ${w.normal ? "checked" : ""}>最大化</label>`,
     ) +
     section(
       "快捷定位",
@@ -210,8 +239,8 @@ function properties() {
           (t, j) =>
             '<div class="fractions">' +
             t +
-            ["1/4", "1/3", "1/2", "2/3", "全" + t]
-              .map((v, i) => btn("size:" + (j * 5 + i), v))
+            ["¼", "⅓", "½", "⅔", "全"]
+              .map((v, i) => `<button data-act="size:${j * 5 + i}" title="${t}度 · ${v}" aria-label="${t}度 · ${v}">${v}</button>`)
               .join("") +
             "</div>",
         )
@@ -234,14 +263,20 @@ function draw() {
   frames = screens.slice(0, dual ? 2 : 1).map((s, m) => ({
     ...s,
     k,
-    x: left + (m ? 2560 * k + gap : 0),
-    y: top + ((1440 - s.H) * k) / 2,
+    left: left + (m ? 2560 * k + gap : 0),
+    top: top + ((1440 - s.H) * k) / 2,
   }));
   scene.innerHTML = frames
-    .map(
-      (f, m) =>
-        `<div class="screen" style="${rect(f.x, f.y, f.w * k, f.H * k)}"><div class="caption">${icon("monitor")}<b>显示器 ${m + 1}</b>${f.w * k > 215 ? f.w + " × " + f.H : ""}${m || f.w * k < 190 ? "" : '<span class="pill">主屏</span>'}</div><div class="taskbar" style="height:${(f.H - f.h) * k}px">${"<i></i>".repeat(5)}</div></div>`,
-    )
+    .map((f, m) => {
+      const thickness = f.bar * k, label = `任务栏 · ${f.bar} px`;
+      f.x = f.left + (f.edge === "left" ? thickness : 0);
+      f.y = f.top + (f.edge === "top" ? thickness : 0);
+      const bar = f.bar ? `<div class="taskbar ${f.edge}" title="${label}"
+        style="${f.vertical ? "width" : "height"}:${thickness}px">${thickness >= 15 && (f.vertical ? f.H : f.W) * k >= 100 ? label : ""}</div>` : "";
+      return `<div class="screen" style="${rect(f.left, f.top, f.W * k, f.H * k)}">
+        <div class="caption">${icon("monitor")}<b>显示器 ${m + 1}</b>${f.W * k > 215 ? f.W + " × " + f.H : ""}${m || f.W * k < 250 ? "" : '<span class="pill">主屏</span>'}
+          ${thickness > 0 && thickness < 15 && f.W * k > 360 ? label : ""}</div>${bar}</div>`;
+    })
     .join("");
   const wins = visible();
   scene.innerHTML += wins
@@ -284,7 +319,7 @@ const point = (e) => {
 };
 const target = ([x, y]) =>
   frames.findIndex(
-    (f) => x >= f.x && y >= f.y && x <= f.x + f.w * f.k && y <= f.y + f.H * f.k,
+    (f) => x >= f.x && y >= f.y && x <= f.x + f.w * f.k && y <= f.y + f.h * f.k,
   );
 function choose(id, ctrl) {
   selection = ctrl
@@ -546,6 +581,15 @@ document.onchange = (e) => {
     w = current(),
     i = +el.dataset.field;
   if (dialog.open) return;
+  if (el.id === "max-window") return edit(() => {
+    if (el.checked) {
+      w.normal = box(w);
+      geometry(w, [0, 0, screens[w.m].w, screens[w.m].h]);
+    } else {
+      geometry(w, w.normal);
+      w.normal = null;
+    }
+  });
   if (el.id === "monitor") edit(() => {
     if (w.normal) geometry(w, w.normal);
     moveScreen(w, +el.value);
@@ -612,7 +656,8 @@ const tile = (arr) =>
     .join("") +
   "</span>";
 function popup(title, html, submit, label = "确定") {
-  dialog.innerHTML = `<form><header><h2 id="popup-title">${title}</h2>${space}${btn("close", "关闭", "x", "icon")}</header><div class="content">${html}</div>${submit ? "<footer>" + btn("close", "取消", "", "outline") + '<button class="primary">' + label + "</button></footer>" : ""}</form>`;
+  dialog.classList.remove("expanded", "collapsed");
+  dialog.innerHTML = `<form><header><h2 id="popup-title">${title}</h2>${space}${captionControls(dialog)}</header><div class="content">${html}</div>${submit ? "<footer>" + btn("close", "取消", "", "outline") + '<button class="primary">' + label + "</button></footer>" : ""}</form>`;
   dialog.querySelector("form").onsubmit = (e) => {
     e.preventDefault();
     if (submit && submit(Object.fromEntries(new FormData(e.target))) !== false)
@@ -626,24 +671,63 @@ const field = (id, text, value = "", required = false) =>
   `<label>${text}<input name="${id}" value="${esc(value)}" ${required ? 'required pattern=".*\\S.*"' : ""}></label>`;
 const select = (id, text, list, value) =>
   `<label>${text}<select name="${id}">${list.map((v) => `<option ${v === value ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>`;
+// 独立的说明按钮不放在表单标签内，避免展开说明时误切换选项。
+const explained = (control, name, description) =>
+  `<div class="explained">${control}
+    <button class="hint" type="button" popovertarget="help-${name}" aria-label="${name}说明" aria-describedby="help-${name}">
+      <span aria-hidden="true">i</span>
+    </button>
+    <div class="bubble" popover="auto" id="help-${name}"><p>${description}</p></div></div>`;
+
+// 气泡在顶层显示，不占用表单空间。靠近底部时向上弹出，尖角仍指向按钮。
+dialog.addEventListener("toggle", (event) => {
+  const bubble = event.target;
+  if (!bubble.matches(".bubble:popover-open")) return;
+  const anchor = bubble.previousElementSibling.getBoundingClientRect();
+  const center = anchor.left + anchor.width / 2;
+  const left = clamp(center - bubble.offsetWidth / 2, 12, innerWidth - bubble.offsetWidth - 12);
+  const above = anchor.bottom + bubble.offsetHeight + 20 > innerHeight && anchor.top > innerHeight - anchor.bottom;
+  bubble.classList.toggle("above", above);
+  bubble.style.left = left + "px";
+  bubble.style.top = (above ? anchor.top - bubble.offsetHeight - 8 : anchor.bottom + 8) + "px";
+  bubble.style.setProperty("--tip", center - left + "px");
+  bubble.style.visibility = "visible";
+}, true);
+// 滚动或调整窗口大小后，原坐标不再对应说明按钮。
+dialog.addEventListener("scroll", (event) => {
+  if (event.target.matches(".content")) dialog.querySelector(".bubble:popover-open")?.hidePopover();
+}, true);
+window.addEventListener("resize", () => dialog.querySelector(".bubble:popover-open")?.hidePopover());
 function settings() {
   const a = draft.settings;
   popup(
-    "布局设置",
+    icon("settings-2") + "高级设置",
     field("name", "布局名称", draft.name, true) +
-      check("toggle", "重复点击收起", a.toggle) +
-      select("effect", "收起方式", ["最小化", "隐藏"], a.effect) +
-      check("restore", "恢复时重新应用布局", a.restore) +
-      check("exclusive", "参与互斥", a.exclusive) +
+      '<section class="settings-group"><h3>窗口收起</h3>' +
+      explained(check("toggle", "再次点击时收起", a.toggle), "再次点击时收起",
+        "窗口都显示出来后，再点一次工作区按钮就能收起它们。") +
+      explained(select("effect", "收起方式", ["最小化", "隐藏"], a.effect), "收起方式",
+        "最小化后，点任务栏上的图标就能打开窗口。隐藏后，任务栏上也看不到这个窗口了，再点工作区按钮就能恢复。") +
+      '</section><section class="settings-group"><h3>工作区互斥</h3>' +
+      explained(check("exclusive", "启用工作区互斥", a.exclusive), "工作区互斥",
+        "打开这个工作区时，同组的其他工作区会自动收起。两个工作区共用的窗口会留在桌面上。") +
       '<div class="exclusive options">' +
-      field("group", "互斥分组", a.group) +
+      explained(field("group", "互斥分组", a.group), "互斥分组",
+        "组名相同的工作区属于同一组。比如“开发”和“设计”都填“工作”，打开“开发”时就会收起“设计”。") +
       '<datalist id="groups">' + [...new Set(["默认组", ...layouts.map((l) => l.settings.group)])]
         .map((g) => `<option value="${esc(g)}"></option>`).join("") + '</datalist>' +
-      select("strategy", "被互斥时", ["跟随收起方式", "最小化", "隐藏"], a.strategy) +
-      "</div>",
+      explained(select("strategy", "切换工作区时", ["跟随收起方式", "最小化", "隐藏"], a.strategy),
+        "切换工作区时", "切到同组的其他工作区时，默认按上面选的方式收起当前窗口。也可以在这里单独选最小化或隐藏。") +
+      '</div></section><section class="settings-group">' +
+      explained(`<div role="radiogroup" aria-labelledby="restore-title" class="options">
+        <h3 id="restore-title">窗口恢复方式</h3>
+        <label class="checkline"><input type="radio" name="restore" value="keep" ${a.restore ? "" : "checked"}>保留上次的窗口位置和大小</label>
+        <label class="checkline"><input type="radio" name="restore" value="apply" ${a.restore ? "checked" : ""}>按预设布局还原窗口位置和大小</label></div>`,
+        "窗口恢复方式", "比如你把窗口拖到了右边。选“保留”后，下次恢复时它还在右边。选“按预设布局还原”后，它会回到你设置的位置和大小。") +
+      "</section>",
     ({ name, ...data }) => edit(() => {
       draft.name = name.trim();
-      draft.settings = { ...data, group: data.group.trim() || "默认组" };
+      draft.settings = { ...data, restore: data.restore === "apply", group: data.group.trim() || "默认组" };
     }),
   );
   dialog.querySelector('[name="group"]').setAttribute("list", "groups");
@@ -655,20 +739,30 @@ function detail(w, add = false) {
     field("name", "名称", w.name, true) +
       field("path", folder ? "文件夹路径" : "程序路径", w.path, true) +
       (folder ? "" : field("args", "启动参数", w.args) + field("cwd", "工作目录", w.cwd)) +
-      select("reuse", "启动策略", ["优先复用", "始终新建", "仅复用"], w.reuse) +
-      field("share", "跨布局共享标识（留空不共享）", w.share) +
-      (folder ? "" : '<details><summary>高级窗口识别</summary><div class="options">' +
+      explained(select("reuse", "窗口复用策略", ["优先复用", "始终新建", "仅复用"], w.reuse),
+        "窗口复用策略", "“优先复用”会先找已打开的窗口，找不到才新开。“始终新建”每次都尝试新开窗口。“仅复用”找不到就跳过。") +
+      explained(check("sharing", "与其他工作区共享此窗口", w.share),
+        "共享窗口", "比如两个工作区都要用同一个文件夹，给它们填上相同的共享名称，就能共用一个窗口。切换时，窗口会按各自的布局摆放。") +
+      '<div class="sharing options">' + field("share", "共享名称", w.share, true) +
+      '<small>在另一个工作区，给同一程序或文件夹填上相同的名称。</small></div>' +
+      explained('<details><summary>高级窗口匹配</summary><div class="options">' +
         select("match", "标题匹配", ["包含", "完全匹配"], w.match) +
         field("title", "窗口标题", w.title) +
-        field("cls", "窗口类名", w.cls) + "</div></details>") +
+        field("cls", "窗口类名", w.cls) + "</div></details>", "高级窗口匹配",
+        "同一个程序开了好几个窗口时，可以填入标题里的一段文字来区分它们。选“完全匹配”时，需要填完整标题。") +
       `<div class="row">${tile([[w.x / screens[w.m].w, w.y / screens[w.m].h, w.w / screens[w.m].w, w.h / screens[w.m].h]])}显示器 ${w.m + 1} · ${w.w} × ${w.h}</div>`,
-    (data) => edit(() => {
+    ({ sharing, share, ...data }) => edit(() => {
       if (add) draft.wins.push(w);
-      Object.assign(w, data, { share: data.share.trim() });
+      Object.assign(w, data, { share: sharing ? share.trim() : "" });
       selection = [w.id];
     }),
     "确定并返回布局",
   );
+  const { sharing, share } = dialog.querySelector("form").elements;
+  share.disabled = !sharing.checked;
+  sharing.onchange = () => { share.disabled = !sharing.checked; };
+  share.oninvalid = () => share.setCustomValidity("请填写共享名称，或取消共享。");
+  share.oninput = () => share.setCustomValidity("");
 }
 const nextId = () => Math.max(5, ...draft.wins.map((w) => w.id)) + 1;
 function capture(mode) {
@@ -835,6 +929,18 @@ document.onclick = (e) => {
     s = w && screens[w.m],
     b = draft.wins.find((w) => w.id === i);
   switch (action) {
+    case "fold":
+    case "expand": {
+      const host = button.closest("dialog") || body;
+      if (action === "fold") host.classList.toggle("collapsed");
+      else {
+        const wasCollapsed = host.classList.contains("collapsed");
+        host.classList.remove("collapsed");
+        host.classList.toggle("expanded", wasCollapsed || !host.classList.contains("expanded"));
+      }
+      button.closest(".caption-controls").outerHTML = captionControls(host);
+      return;
+    }
     case "theme":
       body.classList.toggle("dark");
       break;
@@ -886,6 +992,7 @@ document.onclick = (e) => {
       future = [];
       return config();
     case "cancel":
+      body.classList.remove("collapsed");
       openLayout(Math.min(index, layouts.length - 1));
       return config();
     case "discard":
@@ -899,16 +1006,6 @@ document.onclick = (e) => {
       return openLayout(layouts.length, { name: "新桌面布局", wins: [], settings: { ...defaults } });
     case "close":
       return dialog.close();
-    case "maximize":
-      return edit(() => {
-        if (w.normal) {
-          geometry(w, w.normal);
-          w.normal = null;
-        } else {
-          w.normal = box(w);
-          geometry(w, [0, 0, s.w, s.h]);
-        }
-      });
     case "px":
     case "ratio":
       return edit(() => (w.ratio = action === "ratio"));
@@ -1089,7 +1186,7 @@ document.onclick = (e) => {
   render();
 };
 document.onkeydown = (e) => {
-  if (dialog.open) return;
+  if (dialog.open || body.classList.contains("collapsed")) return;
   if (e.key === "Escape") return finish(true);
   if (e.target.matches("input,select")) {
     if (e.key === "Enter") e.target.blur();

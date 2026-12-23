@@ -14,13 +14,41 @@
     <SolidColorBrush x:Key="Brush.Layout.Window3" Color="#9B73EB"/>
     <SolidColorBrush x:Key="Brush.Layout.Window4" Color="#EC6587"/>
     <SolidColorBrush x:Key="Brush.Layout.Window5" Color="#149FC5"/>
-    <!-- 布局工具采用独立键，避免替换普通节点的图标模板。 -->
-    <Geometry x:Key="WsGrid">M2,3 H18 V17 H2 Z M10,3 V17 M10,10 H18</Geometry>
-    <Geometry x:Key="WsAlignIcon">M3,2 V18 M6,5 H18 V8 H6 Z M6,12 H14 V15 H6 Z</Geometry>
-    <Geometry x:Key="WsList">M2,3 H18 V17 H2 Z M7,3 V17</Geometry>
-    <Geometry x:Key="WsInspector">M2,3 H18 V17 H2 Z M13,3 V17</Geometry>
-    <Geometry x:Key="WsPencil">M3,13 L13,3 L17,7 L7,17 L3,17 Z M11,5 L15,9</Geometry>
-    <Geometry x:Key="WsGrip">M7,4 h1 M12,4 h1 M7,10 h1 M12,10 h1 M7,16 h1 M12,16 h1</Geometry>
+    <!-- 布局表单的次级字段与上方勾选文字对齐。 -->
+    <Thickness x:Key="Margin.Layout.Nested">22,0,0,10</Thickness>
+    <!-- 说明气泡通过轻阴影与输入区分层。 -->
+    <DropShadowEffect x:Key="Layout.HelpShadow" BlurRadius="9" ShadowDepth="2" Opacity="0.22"/>
+    <Style x:Key="Layout.Section" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="{StaticResource FontWeight.Heading}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="{StaticResource Padding.Node}"/>
+    </Style>
+    <Style x:Key="Layout.Radio" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Strong}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <DockPanel Background="Transparent" Margin="{StaticResource Padding.Node}">
+                        <Grid Width="{StaticResource Size.Icon.Node}" Height="{StaticResource Size.Icon.Node}" Margin="{StaticResource Margin.IconGap}">
+                            <Ellipse x:Name="Ring" Stroke="{DynamicResource Brush.Node.Icon}" Fill="{DynamicResource Brush.Field.Surface}"/>
+                            <Ellipse x:Name="Dot" Fill="{DynamicResource Brush.OnAccent}" Visibility="Hidden" Margin="{StaticResource Padding.Popup}"/>
+                        </Grid>
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Ring" Property="Fill" Value="{DynamicResource Brush.Accent}"/>
+                            <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.Accent}"/>
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.Focus}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="Layout.Check" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Strong}"/>
         <Setter Property="Margin" Value="{StaticResource Margin.RowGap}"/>
@@ -46,24 +74,6 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <!-- 布局屏幕、设置、历史及视口工具使用统一的 20 单位图标。 -->
-    <Geometry x:Key="WsMonitor">M2,3 H18 V14 H2 Z M10,14 V17 M6,17 H14</Geometry>
-    <Geometry x:Key="WsSettings">M2,5 H6 M10,5 H18 M8,3 A2,2 0 1 1 7.99,3 M2,14 H10 M14,14 H18 M12,12 A2,2 0 1 1 11.99,12</Geometry>
-    <Geometry x:Key="WsUndo">M7,3 L2,8 L7,13 M2,8 H12 Q18,8 18,16</Geometry>
-    <Geometry x:Key="WsRedo">M13,3 L18,8 L13,13 M18,8 H8 Q2,8 2,16</Geometry>
-    <Geometry x:Key="WsPlus">M2,10 H18 M10,2 V18</Geometry>
-    <Geometry x:Key="WsMinus">M2,10 H18</Geometry>
-    <!-- 根类型和 Dock 共用图标，用户指定的磁盘图标仍优先。 -->
-    <DrawingImage x:Key="Layout.ActionIcon">
-        <DrawingImage.Drawing>
-            <DrawingGroup>
-                <GeometryDrawing Brush="{StaticResource Brush.Layout.Window0}" Geometry="M0,1 H18 V15 H0 Z"/>
-                <GeometryDrawing Brush="{StaticResource Brush.Layout.Window2}" Geometry="M20,1 H32 V7 H20 Z"/>
-                <GeometryDrawing Brush="{StaticResource Brush.Layout.Window1}" Geometry="M20,9 H32 V15 H20 Z"/>
-                <GeometryDrawing Brush="{StaticResource Brush.Layout.Window0}" Geometry="M0,17 H32 V20 H18 V23 H24 V25 H8 V23 H14 V20 H0 Z"/>
-            </DrawingGroup>
-        </DrawingImage.Drawing>
-    </DrawingImage>
     <Style x:Key="WsGlyph" TargetType="Path">
         <Setter Property="Width" Value="{StaticResource Size.Icon.Node}"/>
         <Setter Property="Height" Value="{StaticResource Size.Icon.Node}"/>
@@ -72,20 +82,67 @@
         <Setter Property="StrokeThickness" Value="1.5"/>
     </Style>
     <!-- 使用系统非客户区命中测试保留拖动、双击最大化及边缘缩放，标题内容由项目绘制。 -->
+    <!-- 关闭按钮悬停时使用固定警示色，图标保持高对比度。 -->
+    <SolidColorBrush x:Key="Brush.Layout.CloseHover" Color="#C42B1C"/>
+    <SolidColorBrush x:Key="Brush.Layout.OnCloseHover" Color="#FFFFFF"/>
+    <!-- 属性面板相邻控件各留一半空隙。 -->
+    <Thickness x:Key="Margin.Layout.Cell">3</Thickness>
+    <Thickness x:Key="Padding.Layout.Number">7,0</Thickness>
+    <!-- 右侧按钮避开上下两个斜向缩放热区。 -->
+    <Thickness x:Key="Padding.Layout.Caption">10,0,20,0</Thickness>
+    <Thickness x:Key="Padding.Layout.Footer">10,8,20,8</Thickness>
+    <Style x:Key="Layout.ResizeCorner" TargetType="Border">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Width" Value="{StaticResource Size.Layout.ResizeCorner}"/>
+        <Setter Property="Height" Value="{StaticResource Size.Layout.ResizeCorner}"/>
+    </Style>
     <Style x:Key="Layout.Window" TargetType="Window">
         <Setter Property="WindowStyle" Value="None"/>
+        <!-- 由内层边框绘制抗锯齿圆角，外层透明，避免原生区域再次裁切边缘。 -->
+        <Setter Property="AllowsTransparency" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
         <Setter Property="WindowChrome.WindowChrome">
             <Setter.Value>
-                <WindowChrome CaptionHeight="{StaticResource Size.Layout.Caption}" GlassFrameThickness="0"
+                <!-- 缩放方向由模板显式指定，避免最大化后残留默认缩放边界。 -->
+                <WindowChrome CaptionHeight="{StaticResource Size.Layout.Caption}" ResizeBorderThickness="0" GlassFrameThickness="0"
                               CornerRadius="0" UseAeroCaptionButtons="False"/>
             </Setter.Value>
         </Setter>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Window">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Brush.Editor.Border}" BorderThickness="1">
-                        <AdornerDecorator><ContentPresenter/></AdornerDecorator>
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Frame" CornerRadius="{StaticResource Radius.Editor}"
+                                Background="{DynamicResource Brush.Editor.Surface}" BorderBrush="{DynamicResource Brush.Editor.Border}" BorderThickness="1">
+                            <AdornerDecorator><ContentPresenter/></AdornerDecorator>
+                        </Border>
+                        <!-- 中间留空使内容正常接收输入，角落后绘制以优先命中斜向缩放。 -->
+                        <Grid x:Name="ResizeHandles">
+                            <Border WindowChrome.ResizeGripDirection="Left" HorizontalAlignment="Left"
+                                    Width="{StaticResource Size.Layout.ResizeEdge}" Background="Transparent"/>
+                            <Border WindowChrome.ResizeGripDirection="Right" HorizontalAlignment="Right"
+                                    Width="{StaticResource Size.Layout.ResizeEdge}" Background="Transparent"/>
+                            <Border WindowChrome.ResizeGripDirection="Top" VerticalAlignment="Top"
+                                    Height="{StaticResource Size.Layout.ResizeEdge}" Background="Transparent"/>
+                            <Border WindowChrome.ResizeGripDirection="Bottom" VerticalAlignment="Bottom"
+                                    Height="{StaticResource Size.Layout.ResizeEdge}" Background="Transparent"/>
+                            <Border Style="{StaticResource Layout.ResizeCorner}" WindowChrome.ResizeGripDirection="TopLeft"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                            <Border Style="{StaticResource Layout.ResizeCorner}" WindowChrome.ResizeGripDirection="TopRight"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                            <Border Style="{StaticResource Layout.ResizeCorner}" WindowChrome.ResizeGripDirection="BottomLeft"
+                                    HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
+                            <Border Style="{StaticResource Layout.ResizeCorner}" WindowChrome.ResizeGripDirection="BottomRight"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <Setter TargetName="ResizeHandles" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="Frame" Property="CornerRadius" Value="0"/>
+                            <Setter TargetName="Frame" Property="BorderThickness" Value="0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

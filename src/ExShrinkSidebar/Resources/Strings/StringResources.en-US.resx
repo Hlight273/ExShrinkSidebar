@@ -381,8 +381,8 @@
   <data name="WsToggle" xml:space="preserve"><value>Collapse on second click</value></data>
   <data name="WsHide" xml:space="preserve"><value>Hide</value></data>
   <data name="WsMin" xml:space="preserve"><value>Minimize</value></data>
-  <data name="WsExclusive" xml:space="preserve"><value>Exclusive group</value></data>
-  <data name="WsReapply" xml:space="preserve"><value>Reapply layout on restore</value></data>
+  <data name="WsExclusive" xml:space="preserve"><value>Collapse other workspaces in this group</value></data>
+  <data name="WsReapply" xml:space="preserve"><value>Restore the saved window positions and sizes</value></data>
   <data name="WsApply" xml:space="preserve"><value>Reapply layout</value></data>
   <data name="WsUpdate" xml:space="preserve"><value>Capture current layout</value></data>
   <data name="WsRetry" xml:space="preserve"><value>Retry failed windows</value></data>
@@ -394,18 +394,18 @@
   <data name="WsError" xml:space="preserve"><value>Needs attention</value></data>
   <data name="WsTarget" xml:space="preserve"><value>Check the target and arguments</value></data>
   <data name="WsMissing" xml:space="preserve"><value>No verified window. Check the matching rules.</value></data>
-  <data name="WsAmbiguous" xml:space="preserve"><value>Ambiguous or managed window. Check filters and sharing.</value></data>
+  <data name="WsAmbiguous" xml:space="preserve"><value>Window is ambiguous or already in use. Check matching rules and sharing names.</value></data>
   <data name="WsDenied" xml:space="preserve"><value>Unable to verify or control the window. Check permissions.</value></data>
   <data name="WsMismatch" xml:space="preserve"><value>The app did not accept the requested bounds.</value></data>
   <data name="WsScreenMissing" xml:space="preserve"><value>Display unavailable or invalid bounds. Select a display.</value></data>
   <data name="WsPath" xml:space="preserve"><value>Executable</value></data>
   <data name="WsCwd" xml:space="preserve"><value>Working directory</value></data>
-  <data name="WsReuse" xml:space="preserve"><value>Reuse policy</value></data>
+  <data name="WsReuse" xml:space="preserve"><value>Window reuse</value></data>
   <data name="WsPrefer" xml:space="preserve"><value>Prefer existing</value></data>
-  <data name="WsNew" xml:space="preserve"><value>Request new</value></data>
+  <data name="WsNew" xml:space="preserve"><value>Always new</value></data>
   <data name="WsOnly" xml:space="preserve"><value>Existing only</value></data>
   <data name="WsClass" xml:space="preserve"><value>Window class</value></data>
-  <data name="WsShare" xml:space="preserve"><value>Share key (blank for private)</value></data>
+  <data name="WsShare" xml:space="preserve"><value>Sharing name</value></data>
   <data name="WsPick" xml:space="preserve"><value>Pick window</value></data>
   <data name="WsChoose" xml:space="preserve"><value>Select running window</value></data>
   <data name="WsAdd" xml:space="preserve"><value>Add from desktop</value></data>
@@ -445,15 +445,15 @@
   <data name="WsChanged" xml:space="preserve"><value>The draft target differs. Review the draft first.</value></data>
   <data name="ExConfigType_DesktopLayout" xml:space="preserve"><value>Desktop layout</value></data>
   <data name="WsLayout" xml:space="preserve"><value>Desktop layout</value></data>
-  <data name="WsSettings" xml:space="preserve"><value>Layout settings</value></data>
+  <data name="WsSettings" xml:space="preserve"><value>Advanced settings</value></data>
   <data name="WsName" xml:space="preserve"><value>Layout name</value></data>
   <data name="WsGroup" xml:space="preserve"><value>Exclusive group</value></data>
-  <data name="WsStrategy" xml:space="preserve"><value>When switched out</value></data>
+  <data name="WsStrategy" xml:space="preserve"><value>When switching workspaces</value></data>
   <data name="WsEdit" xml:space="preserve"><value>Edit desktop layout</value></data>
   <data name="WsShow" xml:space="preserve"><value>Show layout</value></data>
   <data name="WsRunning" xml:space="preserve"><value>Running layouts</value></data>
   <data name="WsCapture" xml:space="preserve"><value>Create layout from desktop</value></data>
-  <data name="WsAdvanced" xml:space="preserve"><value>Advanced matching</value></data>
+  <data name="WsAdvanced" xml:space="preserve"><value>Advanced window matching</value></data>
   <data name="WsTitle" xml:space="preserve"><value>Window title</value></data>
   <data name="WsEffect" xml:space="preserve"><value>Collapse mode</value></data>
   <data name="WsFollow" xml:space="preserve"><value>Use collapse mode</value></data>
@@ -474,4 +474,31 @@
   <data name="WsReloadFailed" xml:space="preserve"><value>Could not read or validate the configuration. Check the file and retry.</value></data>
   <data name="WsDraftConflict" xml:space="preserve"><value>The configuration changed externally. Copy any edits you need, discard the old draft and reopen the editor.</value></data>
   <data name="WsLayoutChanged" xml:space="preserve"><value>The layout was removed or the active profile changed. Select the layout again.</value></data>
+  <data name="WsCollapseSection" xml:space="preserve"><value>Collapsing windows</value></data>
+  <data name="WsGroupSection" xml:space="preserve"><value>Workspace groups</value></data>
+  <data name="WsRestoreSection" xml:space="preserve"><value>Restoring windows</value></data>
+  <data name="WsKeep" xml:space="preserve"><value>Keep the last window positions and sizes</value></data>
+  <data name="WsSharing" xml:space="preserve"><value>Share this window with other workspaces</value></data>
+  <data name="WsShareNote" xml:space="preserve"><value>Use the same name for this app or folder in the other workspace.</value></data>
+  <data name="WsShareError" xml:space="preserve"><value>Enter a sharing name or turn off sharing.</value></data>
+  <data name="WsTaskbar" xml:space="preserve"><value>Taskbar · {0} px</value></data>
+  <data name="WsHelp" xml:space="preserve"><value>Show help</value></data>
+  <data name="WsToggleHelp" xml:space="preserve"><value>Once all windows are visible, click the workspace button again to put them away.</value></data>
+  <data name="WsEffectHelp" xml:space="preserve"><value>Minimized windows stay on the taskbar. Hidden windows disappear from it. Click the workspace button to bring them back.</value></data>
+  <data name="WsExclusiveHelp" xml:space="preserve"><value>Opening this workspace puts away the others in its group. Shared windows stay visible.</value></data>
+  <data name="WsGroupHelp" xml:space="preserve"><value>Use the same group name to link workspaces. For example, put Coding and Design in the Work group. Opening Coding will then put Design away.</value></data>
+  <data name="WsStrategyHelp" xml:space="preserve"><value>When you switch to another workspace in this group, windows normally use the setting above. Choose a different option here to override it.</value></data>
+  <data name="WsRestoreHelp" xml:space="preserve"><value>If you move a window to the right, Keep leaves it there next time. Restore moves it back to its saved position and size.</value></data>
+  <data name="WsReuseHelp" xml:space="preserve"><value>Prefer existing opens a window only if none matches. Always new requests a new window. Existing only skips the window if none matches.</value></data>
+  <data name="WsShareHelp" xml:space="preserve"><value>To use one folder window in two workspaces, give it the same sharing name in both. Each workspace can place it differently.</value></data>
+  <data name="WsAdvancedHelp" xml:space="preserve"><value>When an app has several windows, enter part of the title to tell them apart. Exact matching needs the full title.</value></data>
+  <data name="WsRestoreSize" xml:space="preserve"><value>Restore down</value></data>
+  <data name="WsCloseWindow" xml:space="preserve"><value>Close</value></data>
+  <data name="WsRelativePosition" xml:space="preserve"><value>Relative position</value></data>
+  <data name="WsRelativeSize" xml:space="preserve"><value>Relative size</value></data>
+  <data name="WsPixelPosition" xml:space="preserve"><value>Pixel position</value></data>
+  <data name="WsPixelSize" xml:space="preserve"><value>Pixel size</value></data>
+  <data name="WsFull" xml:space="preserve"><value>Full</value></data>
+  <data name="WsWidthShort" xml:space="preserve"><value>W</value></data>
+  <data name="WsHeightShort" xml:space="preserve"><value>H</value></data>
 </root>

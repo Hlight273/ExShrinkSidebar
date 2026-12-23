@@ -943,11 +943,20 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 高级窗口识别 的本地化字符串。
+        ///   查找类似 高级窗口匹配 的本地化字符串。
         /// </summary>
         public static string WsAdvanced {
             get {
                 return ResourceManager.GetString("WsAdvanced", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 同一个程序开了好几个窗口时，可以填入标题里的一段文字来区分它们。选“完全匹配”时，需要填完整标题。 的本地化字符串。
+        /// </summary>
+        public static string WsAdvancedHelp {
+            get {
+                return ResourceManager.GetString("WsAdvancedHelp", resourceCulture);
             }
         }
 
@@ -970,7 +979,7 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 窗口不唯一或已被接管，请检查匹配条件和共享标识 的本地化字符串。
+        ///   查找类似 无法确定要使用哪个窗口，或窗口已被占用。请检查匹配条件和共享名称。 的本地化字符串。
         /// </summary>
         public static string WsAmbiguous {
             get {
@@ -1087,11 +1096,29 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 关闭 的本地化字符串。
+        /// </summary>
+        public static string WsCloseWindow {
+            get {
+                return ResourceManager.GetString("WsCloseWindow", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 已收起 的本地化字符串。
         /// </summary>
         public static string WsCollapsed {
             get {
                 return ResourceManager.GetString("WsCollapsed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 窗口收起 的本地化字符串。
+        /// </summary>
+        public static string WsCollapseSection {
+            get {
+                return ResourceManager.GetString("WsCollapseSection", resourceCulture);
             }
         }
 
@@ -1186,6 +1213,15 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 最小化后，点任务栏上的图标就能恢复窗口。隐藏后，任务栏上也看不到这个窗口了，再点工作区按钮就能恢复。 的本地化字符串。
+        /// </summary>
+        public static string WsEffectHelp {
+            get {
+                return ResourceManager.GetString("WsEffectHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 未选择窗口 的本地化字符串。
         /// </summary>
         public static string WsEmpty {
@@ -1213,11 +1249,20 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 启用互斥 的本地化字符串。
+        ///   查找类似 启用工作区互斥 的本地化字符串。
         /// </summary>
         public static string WsExclusive {
             get {
                 return ResourceManager.GetString("WsExclusive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 打开这个工作区时，同组的其他工作区会自动收起。两个工作区共用的窗口会留在桌面上。 的本地化字符串。
+        /// </summary>
+        public static string WsExclusiveHelp {
+            get {
+                return ResourceManager.GetString("WsExclusiveHelp", resourceCulture);
             }
         }
 
@@ -1249,11 +1294,56 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 全 的本地化字符串。
+        /// </summary>
+        public static string WsFull {
+            get {
+                return ResourceManager.GetString("WsFull", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 互斥分组 的本地化字符串。
         /// </summary>
         public static string WsGroup {
             get {
                 return ResourceManager.GetString("WsGroup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 组名相同的工作区属于同一组。比如“开发”和“设计”都填“工作”，打开“开发”时就会收起“设计”。 的本地化字符串。
+        /// </summary>
+        public static string WsGroupHelp {
+            get {
+                return ResourceManager.GetString("WsGroupHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 工作区互斥 的本地化字符串。
+        /// </summary>
+        public static string WsGroupSection {
+            get {
+                return ResourceManager.GetString("WsGroupSection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 高 的本地化字符串。
+        /// </summary>
+        public static string WsHeightShort {
+            get {
+                return ResourceManager.GetString("WsHeightShort", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 查看说明 的本地化字符串。
+        /// </summary>
+        public static string WsHelp {
+            get {
+                return ResourceManager.GetString("WsHelp", resourceCulture);
             }
         }
 
@@ -1281,6 +1371,15 @@ namespace ExShrinkSidebar.Asset.Properties {
         public static string WsInvalidGroup {
             get {
                 return ResourceManager.GetString("WsInvalidGroup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 保留上次的窗口位置和大小 的本地化字符串。
+        /// </summary>
+        public static string WsKeep {
+            get {
+                return ResourceManager.GetString("WsKeep", resourceCulture);
             }
         }
 
@@ -1357,7 +1456,7 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 始终请求新建 的本地化字符串。
+        ///   查找类似 始终新建 的本地化字符串。
         /// </summary>
         public static string WsNew {
             get {
@@ -1429,6 +1528,24 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 像素位置 的本地化字符串。
+        /// </summary>
+        public static string WsPixelPosition {
+            get {
+                return ResourceManager.GetString("WsPixelPosition", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 像素尺寸 的本地化字符串。
+        /// </summary>
+        public static string WsPixelSize {
+            get {
+                return ResourceManager.GetString("WsPixelSize", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 位置与尺寸 的本地化字符串。
         /// </summary>
         public static string WsPosition {
@@ -1483,7 +1600,7 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 恢复时重新应用布局 的本地化字符串。
+        ///   查找类似 按预设布局还原窗口位置和大小 的本地化字符串。
         /// </summary>
         public static string WsReapply {
             get {
@@ -1497,6 +1614,24 @@ namespace ExShrinkSidebar.Asset.Properties {
         public static string WsRedo {
             get {
                 return ResourceManager.GetString("WsRedo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 相对位置 的本地化字符串。
+        /// </summary>
+        public static string WsRelativePosition {
+            get {
+                return ResourceManager.GetString("WsRelativePosition", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 相对尺寸 的本地化字符串。
+        /// </summary>
+        public static string WsRelativeSize {
+            get {
+                return ResourceManager.GetString("WsRelativeSize", resourceCulture);
             }
         }
 
@@ -1519,6 +1654,33 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 比如你把窗口拖到了右边。选“保留”后，下次恢复时它还在右边。选“按预设布局还原”后，它会回到你设置的位置和大小。 的本地化字符串。
+        /// </summary>
+        public static string WsRestoreHelp {
+            get {
+                return ResourceManager.GetString("WsRestoreHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 窗口恢复方式 的本地化字符串。
+        /// </summary>
+        public static string WsRestoreSection {
+            get {
+                return ResourceManager.GetString("WsRestoreSection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 向下还原 的本地化字符串。
+        /// </summary>
+        public static string WsRestoreSize {
+            get {
+                return ResourceManager.GetString("WsRestoreSize", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 恢复中 的本地化字符串。
         /// </summary>
         public static string WsResume {
@@ -1537,11 +1699,20 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 复用策略 的本地化字符串。
+        ///   查找类似 窗口复用策略 的本地化字符串。
         /// </summary>
         public static string WsReuse {
             get {
                 return ResourceManager.GetString("WsReuse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 “优先复用”会先找已打开的窗口，找不到才新开。“始终新建”每次都尝试新开窗口。“仅复用”找不到就跳过。 的本地化字符串。
+        /// </summary>
+        public static string WsReuseHelp {
+            get {
+                return ResourceManager.GetString("WsReuseHelp", resourceCulture);
             }
         }
 
@@ -1609,7 +1780,7 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 布局设置 的本地化字符串。
+        ///   查找类似 高级设置 的本地化字符串。
         /// </summary>
         public static string WsSettings {
             get {
@@ -1618,11 +1789,47 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 共享标识（留空不共享） 的本地化字符串。
+        ///   查找类似 共享名称 的本地化字符串。
         /// </summary>
         public static string WsShare {
             get {
                 return ResourceManager.GetString("WsShare", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请填写共享名称，或取消共享。 的本地化字符串。
+        /// </summary>
+        public static string WsShareError {
+            get {
+                return ResourceManager.GetString("WsShareError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 比如两个工作区都要用同一个文件夹，给它们填上相同的共享名称，就能共用一个窗口。切换时，窗口会按各自的布局摆放。 的本地化字符串。
+        /// </summary>
+        public static string WsShareHelp {
+            get {
+                return ResourceManager.GetString("WsShareHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 在另一个工作区，给同一程序或文件夹填上相同的名称。 的本地化字符串。
+        /// </summary>
+        public static string WsShareNote {
+            get {
+                return ResourceManager.GetString("WsShareNote", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 与其他工作区共享此窗口 的本地化字符串。
+        /// </summary>
+        public static string WsSharing {
+            get {
+                return ResourceManager.GetString("WsSharing", resourceCulture);
             }
         }
 
@@ -1663,11 +1870,20 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 被互斥时 的本地化字符串。
+        ///   查找类似 切换工作区时 的本地化字符串。
         /// </summary>
         public static string WsStrategy {
             get {
                 return ResourceManager.GetString("WsStrategy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 切到同组的其他工作区时，默认按上面选的方式收起当前窗口。也可以在这里单独选最小化或隐藏。 的本地化字符串。
+        /// </summary>
+        public static string WsStrategyHelp {
+            get {
+                return ResourceManager.GetString("WsStrategyHelp", resourceCulture);
             }
         }
 
@@ -1690,6 +1906,15 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
+        ///   查找类似 任务栏 · {0} px 的本地化字符串。
+        /// </summary>
+        public static string WsTaskbar {
+            get {
+                return ResourceManager.GetString("WsTaskbar", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 布局模板 的本地化字符串。
         /// </summary>
         public static string WsTemplates {
@@ -1708,11 +1933,20 @@ namespace ExShrinkSidebar.Asset.Properties {
         }
 
         /// <summary>
-        ///   查找类似 再次点击收起 的本地化字符串。
+        ///   查找类似 再次点击时收起 的本地化字符串。
         /// </summary>
         public static string WsToggle {
             get {
                 return ResourceManager.GetString("WsToggle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 窗口都显示出来后，再点一次工作区按钮就能收起它们。 的本地化字符串。
+        /// </summary>
+        public static string WsToggleHelp {
+            get {
+                return ResourceManager.GetString("WsToggleHelp", resourceCulture);
             }
         }
 
@@ -1740,6 +1974,15 @@ namespace ExShrinkSidebar.Asset.Properties {
         public static string WsVisible {
             get {
                 return ResourceManager.GetString("WsVisible", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 宽 的本地化字符串。
+        /// </summary>
+        public static string WsWidthShort {
+            get {
+                return ResourceManager.GetString("WsWidthShort", resourceCulture);
             }
         }
 

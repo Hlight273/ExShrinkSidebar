@@ -398,7 +398,7 @@ namespace ExShrinkSidebar.UI.Views.EditConfigView
         private void RefreshThemeButton()
         {
             bool dark = ThemeManager.Current == ThemeManager.Dark;
-            ThemeGlyph.SetResourceReference(System.Windows.Shapes.Path.DataProperty, dark ? "SunGlyph" : "MoonGlyph");
+            ThemeGlyph.SetResourceReference(System.Windows.UIElement.OpacityMaskProperty, dark ? "SunGlyph" : "MoonGlyph");
             ThemeBtn.ToolTip = UiTextCatalog.Get(dark ? "Ui_ThemeLight" : "Ui_ThemeDark");
         }
 

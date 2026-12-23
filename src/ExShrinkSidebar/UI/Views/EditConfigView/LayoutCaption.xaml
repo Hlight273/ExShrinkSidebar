@@ -5,41 +5,57 @@
  Height="{StaticResource Size.Layout.Caption}">
  <UserControl.Resources>
   <Style x:Key="Caption.Action" TargetType="Button" BasedOn="{StaticResource Button.Icon}">
-   <Setter Property="Width" Value="{StaticResource Size.IconButton}"/>
+   <Setter Property="Width" Value="{StaticResource Size.Layout.CaptionButton}"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="BorderThickness" Value="0"/>
    <Setter Property="Height" Value="{StaticResource Size.IconButton}"/>
    <Setter Property="Focusable" Value="False"/>
    <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}"/>
   </Style>
-  <Geometry x:Key="Caption.Maximize">M3,3 H17 V17 H3 Z</Geometry>
-  <Geometry x:Key="Caption.Restore">M2,6 H14 V18 H2 Z M6,6 V2 H18 V14 H14</Geometry>
+  <Style x:Key="Caption.Glyph" TargetType="Rectangle" BasedOn="{StaticResource Icon.Filled}">
+   <Setter Property="Width" Value="{StaticResource Size.Layout.CaptionIcon}"/>
+   <Setter Property="Height" Value="{StaticResource Size.Layout.CaptionIcon}"/>
+  </Style>
+  <Style x:Key="Caption.Size" TargetType="Button" BasedOn="{StaticResource Caption.Action}">
+   <Setter Property="ToolTip" Value="{x:Static r:StringResources.WsMax}"/>
+   <Setter Property="Tag" Value="{StaticResource WsMaximizeIcon}"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding WindowState,RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+     <Setter Property="ToolTip" Value="{x:Static r:StringResources.WsRestoreSize}"/>
+     <Setter Property="Tag" Value="{StaticResource WsRestoreIcon}"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="Caption.Close" TargetType="Button" BasedOn="{StaticResource Caption.Action}">
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True">
+     <Setter Property="Foreground" Value="{StaticResource Brush.Layout.OnCloseHover}"/>
+     <Setter Property="Background" Value="{StaticResource Brush.Layout.CloseHover}"/>
+    </Trigger>
+   </Style.Triggers>
+  </Style>
  </UserControl.Resources>
- <Border Padding="{StaticResource Padding.Field}" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border.Secondary}">
+ <Border Padding="{StaticResource Padding.Layout.Caption}" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border.Secondary}">
   <DockPanel>
    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
     <Button x:Name="Settings" Visibility="Collapsed" Style="{StaticResource Button.Secondary}"
-            Margin="{StaticResource Margin.ActionGap}" Content="{x:Static r:StringResources.WsSettings}"/>
+            Margin="{StaticResource Margin.ActionGap}">
+     <StackPanel Orientation="Horizontal">
+      <Rectangle Style="{StaticResource WsIcon}" OpacityMask="{StaticResource WsSettingsIcon}" Margin="{StaticResource Margin.IconGap}"/>
+      <TextBlock Text="{x:Static r:StringResources.WsSettings}"/>
+     </StackPanel>
+    </Button>
     <Button Style="{StaticResource Caption.Action}" Click="Minimize" ToolTip="{x:Static r:StringResources.WsMin}">
-     <Path Style="{StaticResource WsGlyph}" Data="{StaticResource WsMinus}"/>
+     <Rectangle Style="{StaticResource Caption.Glyph}" OpacityMask="{StaticResource WsMinimizeIcon}"/>
     </Button>
-    <Button Style="{StaticResource Caption.Action}" Click="ToggleSize" ToolTip="{x:Static r:StringResources.WsMax}">
-     <Path>
-      <Path.Style>
-       <Style TargetType="Path" BasedOn="{StaticResource WsGlyph}">
-        <Setter Property="Data" Value="{StaticResource Caption.Maximize}"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding WindowState,RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
-          <Setter Property="Data" Value="{StaticResource Caption.Restore}"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </Path.Style>
-     </Path>
+    <Button Style="{StaticResource Caption.Size}" Click="ToggleSize">
+     <Rectangle Style="{StaticResource Caption.Glyph}" OpacityMask="{Binding Tag,RelativeSource={RelativeSource AncestorType=Button}}"/>
     </Button>
-    <Button x:Name="CloseButton" Style="{StaticResource Caption.Action}" Click="Cancel" ToolTip="{x:Static r:StringResources.WsCancel}">
-     <Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CloseGlyph}"/>
+    <Button x:Name="CloseButton" Style="{StaticResource Caption.Close}" Click="Cancel" ToolTip="{x:Static r:StringResources.WsCloseWindow}">
+     <Rectangle Style="{StaticResource Caption.Glyph}" OpacityMask="{StaticResource CloseGlyph}"/>
     </Button>
    </StackPanel>
-   <Image Source="{StaticResource Layout.ActionIcon}" Width="{StaticResource Size.Icon.Title}" Height="{StaticResource Size.Icon.Title}" Margin="{StaticResource Margin.ActionGap}"/>
+   <Image x:Name="ActionIcon" Width="{StaticResource Size.Icon.Title}" Height="{StaticResource Size.Icon.Title}" Margin="{StaticResource Margin.ActionGap}"/>
    <TextBlock VerticalAlignment="Center" FontWeight="{StaticResource FontWeight.Heading}" FontSize="{StaticResource FontSize.EditorTitle}"
               Foreground="{DynamicResource Brush.Text.Strong}" TextTrimming="CharacterEllipsis"
               Text="{Binding Title,RelativeSource={RelativeSource AncestorType=Window}}"/>

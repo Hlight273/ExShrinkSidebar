@@ -24,7 +24,7 @@
             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Click="CancelBtn_Click"
                     Width="{StaticResource Size.IconButton}" Height="{StaticResource Size.IconButton}"
                     ToolTip="{Binding Content, ElementName=CancelBtn}" AutomationProperties.Name="{Binding Content, ElementName=CancelBtn}">
-                <Path Style="{StaticResource Icon.Filled}" Data="{StaticResource CloseGlyph}"/>
+                <Rectangle Style="{StaticResource Icon.Filled}" OpacityMask="{StaticResource CloseGlyph}"/>
             </Button>
             <DockPanel Background="Transparent" MouseLeftButtonDown="OnDragMove">
                 <Image x:Name="TypeIcon" Width="{StaticResource Size.Icon.Title}" Height="{StaticResource Size.Icon.Title}"

@@ -6,9 +6,9 @@
     Title="{x:Static r:StringResources.WsParameters}" WindowStartupLocation="CenterScreen"
     Width="510" MinWidth="410" MaxHeight="740" SizeToContent="Height"
     FontFamily="{StaticResource Font.Editor}" FontSize="{StaticResource FontSize.Body}"
-    Background="{DynamicResource Brush.Editor.Surface}" Foreground="{DynamicResource Brush.Text.Strong}">
+    Foreground="{DynamicResource Brush.Text.Strong}">
     <Window.Resources>
-        <Style TargetType="TextBox" BasedOn="{StaticResource Input.Text}">
+        <Style TargetType="TextBox" BasedOn="{StaticResource Layout.Input}">
             <Setter Property="Margin" Value="{StaticResource Margin.RowGap}"/>
         </Style>
         <BooleanToVisibilityConverter x:Key="VisibleIf"/>
@@ -36,11 +36,15 @@
                 <TextBlock Text="{x:Static r:StringResources.WsCwd}"/>
                 <TextBox Text="{Binding Rules.Directory,UpdateSourceTrigger=PropertyChanged}"/>
                 </StackPanel>
-                <TextBlock Text="{x:Static r:StringResources.WsReuse}"/>
-                <ComboBox x:Name="Reuse" Style="{StaticResource EditorDropdown}" Margin="{StaticResource Margin.RowGap}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Rules.Reuse}"/>
-                <TextBlock Text="{x:Static r:StringResources.WsShare}"/>
-                <TextBox Text="{Binding Rules.Share,UpdateSourceTrigger=PropertyChanged}"/>
-                <CheckBox x:Name="Advanced" Style="{StaticResource Layout.Check}" Content="{x:Static r:StringResources.WsAdvanced}"/>
+                <DockPanel><local:LayoutHelp DockPanel.Dock="Right" Tag="{x:Static r:StringResources.WsReuseHelp}"/><TextBlock VerticalAlignment="Center" Text="{x:Static r:StringResources.WsReuse}"/></DockPanel>
+                <ComboBox x:Name="Reuse" Style="{StaticResource Layout.Choice}" Margin="{StaticResource Margin.RowGap}" SelectedValue="{Binding Rules.Reuse}"/>
+                <DockPanel><local:LayoutHelp DockPanel.Dock="Right" Tag="{x:Static r:StringResources.WsShareHelp}"/><CheckBox x:Name="Shared" Style="{StaticResource Layout.Check}" Margin="{StaticResource Padding.Node}" Content="{x:Static r:StringResources.WsSharing}" IsChecked="{Binding Sharing, RelativeSource={RelativeSource AncestorType=Window}}"/></DockPanel>
+                <StackPanel Visibility="{Binding IsChecked,ElementName=Shared,Converter={StaticResource VisibleIf}}" Margin="{StaticResource Margin.Layout.Nested}">
+                    <TextBlock Text="{x:Static r:StringResources.WsShare}"/>
+                    <TextBox Text="{Binding Rules.Share,UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="{x:Static r:StringResources.WsShareNote}" TextWrapping="Wrap" FontSize="{StaticResource FontSize.Caption}" Foreground="{DynamicResource Brush.Text.Secondary}"/>
+                </StackPanel>
+                <DockPanel><local:LayoutHelp DockPanel.Dock="Right" Tag="{x:Static r:StringResources.WsAdvancedHelp}"/><CheckBox x:Name="Advanced" Style="{StaticResource Layout.Check}" Margin="{StaticResource Padding.Node}" Content="{x:Static r:StringResources.WsAdvanced}"/></DockPanel>
                 <StackPanel Visibility="{Binding IsChecked,ElementName=Advanced,Converter={StaticResource VisibleIf}}">
                 <TextBlock Text="{x:Static r:StringResources.WsTitle}"/>
                 <TextBox Text="{Binding Rules.Title,UpdateSourceTrigger=PropertyChanged}"/>
